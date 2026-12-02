@@ -2,7 +2,7 @@
 
 A browser prototype of an arena shooter: 2v2 Zone attack/defense, 1v1/2v2/4v4 deathmatch, and two-player Zombie Rumble co-op. The twist in Zone is the respawn rule: the arena is split into five zones, and the closer to the enemy side you come back in, the less health you return with.
 
-The whole game is one file, `index.html`, with a bundled copy of Three.js r186.1 built as an IIFE with esbuild. There is no CDN dependency and no build step to run it.
+The game is `index.html` plus a bundled copy of Three.js r186.1 (`js/three-<hash>.js`, an IIFE built with esbuild) and its recorded sounds (`a/<hash>.mp3|wav`). There is no CDN dependency and no build step to run it; `tools/extract-assets.py` moves any sound pasted in as base64 out to `a/`.
 
 ## Play it
 
@@ -214,13 +214,13 @@ To post an update, publish a GitHub release on `main` with a version tag and pla
 
 ## Tech notes
 
-- Three.js r186.1 and the postprocessing addons the game uses (bloom, FXAA and others) are bundled into `index.html` as a minified IIFE (`__ZA3`); there is no CDN or import map. The bundle's comment gives the rebuild recipe: esbuild with `--format=iife --global-name=__ZA3 --minify`.
+- Three.js r186.1 and the postprocessing addons the game uses (bloom, FXAA and others) are bundled into `js/three-<hash>.js` as a minified IIFE (`__ZA3`), loaded by a deferred script before the game module; there is no CDN or import map. The bundle's comment gives the rebuild recipe: esbuild with `--format=iife --global-name=__ZA3 --minify`.
 - Lighting uses Three.js's physically based units, matched by eye to the old r128 look. Only two point lights exist (muzzle flash, armed-site alarm, `MUZZLE_I` and `SITE_I`) because each one costs every lit pixel. The neon wall lamps' light is painted on as additive glow pools (`POOL_FLOOR`, `POOL_WALL`).
 - The effect composer's render targets are flagged like WebXR targets so materials tone-map as they render, which keeps `toneMapped:false` neon fully saturated under bloom. A small sRGB pass does the final output.
 - **Time of day** in Settings switches between Night (the neon look, the default) and Day: a clear blue sky with sun and clouds, sunlit city towers, lighter haze and toned-down neon. Rain is a separate on/off toggle and works with either. Low LED boards along the foot of the long walls carry made-up sponsors (backlit at night), and the walls have procedural wear: cracks, chipped concrete, scorch marks, bullet pocks, drips and floor grime. The choice is per player and saved in the browser.
 - The arena walls are 8 m tall, with grandstands behind both long walls. The crowd (about 2,300 fans) is one `InstancedMesh` animated in its vertex shader. Fans sway, cheer for their team's downs, revives, center captures, charge arms and round wins, and start a wave every so often. A richer per-fan idle routine was tried and reverted because it hurt performance; keep the shader animation cheap. **Crowd size** in Settings scales the fan count, down to none.
 - Fonts from Google Fonts.
-- Gunshots, clicks and the rest of the sound are synthesized in code. The bolt sounds, footsteps and the slide are real recordings, embedded in `index.html` as base64 WAV (`BOLT_WAV`, `STEP_WAV`, `SLIDE_WAV`).
+- Gunshots, clicks and the rest of the sound are synthesized in code. The bolt sounds, footsteps and the slide are real recordings, kept as files in `a/` and named in the script by path (`BOLT_WAV`, `STEP_WAV`, `SLIDE_WAV`); `b64Audio()` fetches them.
 - Footsteps change with how you move: walking, sprinting (louder, quicker), crouch-walking (very quiet and muffled), wallrunning (lighter, thinner steps), jumping (a push-off step) and landing (both feet, heavier the further you fell). Other players' footsteps, slides and landings are positional: panned, quieter and duller with distance, and delayed by the speed of sound, so you can hear where someone is. Crouch-walking enemies are only audible up close. The Footsteps slider in Settings controls all of them.
 
 ## Sound credits

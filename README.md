@@ -78,13 +78,14 @@ music/         MP3 tracks loaded at runtime (see below)
 relay/         Cloudflare Worker: WebSocket relay for online play
 ```
 
-`index.html` is about 11.4 MB and has three script blocks:
+`index.html` is about 1.2 MB and loads two script blocks plus one file:
 
 1. A boot check that shows an error panel if WebGL 2 or the game script fails.
-2. A bundled copy of three.js r186.1 and its addons, so no CDN is needed. Its comment gives the rebuild recipe: esbuild with `--format=iife --global-name=__ZA3 --minify`.
+2. `js/three-<hash>.js`: a bundled copy of three.js r186.1 and its addons, so no CDN is needed. Its comment gives the rebuild recipe: esbuild with `--format=iife --global-name=__ZA3 --minify`. If you rebuild it, save it under a new name (the hash), because `vercel.json` caches `js/` for a year.
 3. The game itself, as an ES module. It holds the rules (`CFG`), maps (`MAPS`), weapons, bots, Zombie Rumble logic, UI, audio, key bindings (`KB_ACTS`) and networking.
 
 **External resources**
+- `a/<hash>.mp3|wav`: every recorded sound. The game script refers to them by path (`'a/3f2c….mp3'`) and `b64Audio()` fetches and decodes them when they are first needed, so the page itself stays small. To add a sound you can still paste it into the script as base64; then run `python3 tools/extract-assets.py`, which moves any inline sound (and an inline three.js bundle) out to these files. Sounds need the folder served over http; opened from disk the game is silent.
 - Google Fonts: Saira Condensed and IBM Plex Mono (the game falls back to system fonts if blocked).
 - `music/*.mp3`: eleven tracks referenced by `MATCH_LIST` (`dark-synthwave-loka`, `neon-nights`, `oblivion-echo`, `spectral`, `neon-synthwave-vibe`, `dark-synthwave-kulakovka`, `war-cyberpunk`, `cyberpunk-neon-city`, `downtown-80s-club`, `darkish-focus-80s`, `supercars-action`). One more track, "Evasion", is embedded in the file. A missing MP3 is skipped, not fatal.
 
