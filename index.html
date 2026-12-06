@@ -3269,6 +3269,7 @@ function applyTod(){const k=TODS[TOD.force]?TOD.force:TODS[OPT.tod]?OPT.tod:'nig
   for(const m of wallMats)m.color.setScalar(P.wall);
   rain.material.color.copy(lin(P.rain));rain.material.opacity=P.rainOp;GLASS.tod(day);}
 function applyGfx(){
+  try{gunSurfGfx();}catch(e){}
   const sh=OPT.shadows|0,en=sh>0,size=[0,1024,2048,4096,4096][sh]||2048,chg=renderer.shadowMap.enabled!==en;
   sun.shadow.radius=sh>=4?2.6:1;
   renderer.shadowMap.enabled=en;sun.castShadow=en;
@@ -3642,8 +3643,34 @@ function limb(a,b,t,m,parent,shadow){const A=new THREE.Vector3(...a),B=new THREE
    P (optional) picks the attachment models: {sight,barrel,muzzle,mag,stock} part ids from PARTS; without it the gun gets its stock parts. */
 const GUNGLOW={rifle:NEON.cy,smg:NEON.am,br:NEON.mg,sg:0x4dff6a,lmg:0xff5a2a,sniper:NEON.vi,hc:0xffc23d,bc:0x5ff2ff,asg:0xff3d6e,mp:0xff4dd8,lance:0xc9a2ff,arc:0x6fe3ff,gl:0xffe14d,ember:0xff5518};
 MAT.gunPlate=smat(0x171a27,0.42,0.7);MAT.gunTrim=smat(0x6a7290,0.28,0.9);MAT.gunDeep=smat(0x07080d,0.6,0.3);MAT.gunBrass=smat(0xb8913c,0.32,0.9);
+/* Gun surface detail. The arena scene has no environment map, so the guns' metal had nothing to reflect and read as flat black.
+   GUNENV is a tiny neon room (cyan and magenta strips, a warm key, dark walls) baked once with PMREM and used only by gun materials.
+   gunSurf() also adds worn, brighter edges on every box face (a fixed width in screen pixels, from the face UVs, faded out past
+   ~2.5 m so third-person guns stay clean) and fine object-space grain in the roughness. Low preset: no env map, no wear. */
+const GUNENV=(()=>{try{const sc=new THREE.Scene(),bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide}),em=(c,k)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)});
+  sc.add(new THREE.Mesh(new THREE.BoxGeometry(10,6,10),bm(0x0b0a14)));
+  const pn=(w,h,c,k,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),em(c,k));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);sc.add(m);};
+  pn(7,2.5,0xe8ecff,2.2,0,2.9,0,0,Math.PI/2);pn(8,0.3,0x27e6ff,2.5,-4.9,1.6,0,Math.PI/2);pn(8,0.3,0xff2bd6,2.2,4.9,1.6,0,-Math.PI/2);
+  pn(4,1.2,0xc9d4ff,1.6,0,1.4,-4.9);pn(4,1.2,0xc9d4ff,1.2,0,1.4,4.9,Math.PI);pn(10,10,0x2a2838,1,0,-2.9,0,0,-Math.PI/2);
+  const pm=new THREE.PMREMGenerator(renderer),t=pm.fromScene(sc,0.02).texture;pm.dispose();return t;}catch(e){return null;}})();
+const GSURF={on:null,mats:[],u:{gEdge:{value:1}}};
+function gunSurf(m,edge){if(m.userData.gs)return m;m.userData.gs=1;m.userData.gEnvI=m.metalness>0.5?2.4:1.0;
+  m.onBeforeCompile=sh=>{sh.uniforms.gEdge=GSURF.u.gEdge;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec2 vGU;').replace('#include <uv_vertex>','#include <uv_vertex>\nvGP=position;vGU=uv;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float gEdge;varying vec3 vGP;varying vec2 vGU;float gHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}')
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  float gD=length(vViewPosition),gK=gEdge*(1.0-smoothstep(1.2,2.6,gD));
+  if(gK>0.0){vec2 fw=max(fwidth(vGU),vec2(1e-5)),e2=min(vGU,1.0-vGU)/fw;float ed=1.0-smoothstep(0.6,${edge||'2.2'},min(e2.x,e2.y));
+    float gr=gHash(floor(vGP*900.0)),sc=gHash(floor(vGP*vec3(60.0,60.0,700.0)+0.5));
+    roughnessFactor=clamp(roughnessFactor*(0.86+0.28*gr)-ed*0.25*gK,0.05,1.0);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.6+0.05,ed*0.75*gK);diffuseColor.rgb*=1.0-0.12*gK*step(0.985,sc);}`);};
+  m.customProgramCacheKey=()=>'gsurf'+(edge||'');GSURF.mats.push(m);gunSurfSet(m);return m;}
+function gunSurfSet(m){const on=GSURF.on!==false;m.envMap=on?GUNENV:null;m.envMapIntensity=m.userData.gEnvI;m.needsUpdate=true;}
+function gunSurfGfx(){const on=OPT.preset!=='low';if(GSURF.on===on)return;GSURF.on=on;GSURF.u.gEdge.value=on?1:0;for(const m of GSURF.mats)gunSurfSet(m);}
+for(const k of ['gunPlate','gunTrim','gunDeep','gunBrass','gunMetal','gunPoly','gunAcc'])gunSurf(MAT[k]);
+gunSurfGfx();
 const GACC={};/* each glow colour's accent plate material, shared by every gun that uses it */
-function gunAcc(hex){return GACC[hex]||(GACC[hex]=new THREE.MeshStandardMaterial({color:lin(hex).multiplyScalar(0.28),roughness:0.4,metalness:0.6}));}
+function gunAcc(hex){return GACC[hex]||(GACC[hex]=gunSurf(new THREE.MeshStandardMaterial({color:lin(hex).multiplyScalar(0.28),roughness:0.4,metalness:0.6})));}
 const GSPEC={
   rifle:{rw:0.056,rl:0.34,gl:0.27,gw:0.062,gh:0.066,bl:0.17,br:0.011,hg:'slits',mag:'box',mw:0.036,mh:0.16,md:0.07,mrot:0.22,stock:'std',sight:'dot'},
   smg:{rw:0.05,rl:0.3,gl:0.2,gw:0.056,gh:0.06,bl:0.06,br:0.012,hg:'ports',mag:'box',mw:0.03,mh:0.2,md:0.046,mrot:0.04,stock:'stub',sight:'iron'},
@@ -3839,6 +3866,32 @@ function buildGun(parent,shadow,kind,P,hex,noMerge){
     const gp=B(0.038,0.06,0.03,A,0,-0.104,0.103);gp.rotation.x=-0.32;
     if(G.bl>=0.2&&G.hg!=='pump'&&G.hg!=='tube'&&G.hg!=='coil'){const sl=Math.min(0.14,BL*0.38),sz=gEnd-sl/2-0.004,sr=Math.max(0.017,br*1.75);cy(sr,sr,sl,M.gunPlate,0,0.006,sz,g,shadow,12);
       for(let i=0;i<3;i++)B(0.012,0.006,sl*0.18,M.gunDeep,0,0.006+sr,sz-sl*0.3+i*sl*0.3,false);cy(sr+0.002,sr+0.002,0.008,A,0,0.006,sz-sl/2,g,false,12);}}
+  // signature parts for the newer guns, so each reads as its own weapon and not a reskinned rifle
+  {const A=gunAcc(hex==null?NEON.cy:hex);
+    if(kind==='asg'){// Turnstile: a side shell carrier (brass heads, coloured hulls) and a four-vane rotary muzzle
+      B(0.008,0.05,0.13,M.gunPlate,-(hw+0.006),-0.004,zF+G.rl*0.45);
+      for(let i=0;i<5;i++){const z=zF+G.rl*0.45-0.052+i*0.026,sh=cy(0.0095,0.0095,0.038,i%2?A:M.gunPlate,-(hw+0.02),-0.004,z,g,false,8);sh.rotation.set(0,0,0);cy(0.0105,0.0105,0.008,M.gunBrass,-(hw+0.02),-0.025,z,g,false,8).rotation.set(0,0,0);}
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,v=B(0.006,0.03,0.05,M.gunTrim,Math.cos(a)*0.028,0.006+Math.sin(a)*0.028,tipZ+0.03,false);v.rotation.z=a+Math.PI/2;}
+      L(0.004,0.004,0.004,0,0.006+0.04,tipZ+0.03);}
+    else if(kind==='arc'){// Arc Caster: ceramic insulator stack on the emitter, copper coil wrap, exposed bus bars
+      const cer=MAT.gunCer||(MAT.gunCer=gunSurf(smat(0xd9d2c4,0.35,0.05))),cu=MAT.gunCu||(MAT.gunCu=gunSurf(smat(0xc8743c,0.3,0.95)));
+      B(0.012,0.012,0.012,M.gunTrim,0,-0.044,zF-G.gl*0.5,false);for(let i=0;i<4;i++){cy(0.013-i*0.001,0.013-i*0.001,0.008,cer,0,-0.056-i*0.012,zF-G.gl*0.5,g,false,12).rotation.x=0;}L(0.006,0.006,0.006,0,-0.1,zF-G.gl*0.5);
+      for(let i=0;i<7;i++){const r=cy(G.gw*0.56,G.gw*0.56,0.005,cu,0,0.004,zF-0.012-i*0.011,g,false,14);r.rotation.x=Math.PI/2;}
+      for(const sx of [-1,1])B(0.006,0.006,G.gl*0.9,cu,sx*(G.gw/2+0.006),-0.024,zF-G.gl*0.5,false);}
+    else if(kind==='gl'){// Encore: range dial, ribbed grip collar on the tube, a hazard band and a sling loop
+      {const dl=cy(0.016,0.016,0.012,M.gunTrim,-(hw+0.008),0.016,gEnd+0.03,g,false,14);dl.rotation.set(0,0,Math.PI/2);const dg=cy(0.012,0.012,0.014,glow,-(hw+0.009),0.016,gEnd+0.03,g,false,14);dg.rotation.set(0,0,Math.PI/2);}
+      for(let i=0;i<5;i++)cy(G.br+0.0165,G.br+0.0165,0.006,M.gunDeep,0,0.016,gEnd-0.03-i*0.014,g,false,16);
+      cy(G.br+0.0135,G.br+0.0135,0.03,A,0,0.016,gEnd-G.bl*0.55,g,false,16);
+      const lp=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.0025,6,12),M.gunTrim);lp.position.set(-(hw+0.004),-0.02,zR-0.02);lp.rotation.y=Math.PI/2;g.add(lp);}
+    else if(kind==='ember'){// Ember: fuel canister under the handguard, feed hose, pilot nozzle with a lit flame jet
+      const tk=cy(0.018,0.018,0.11,A,0,-0.052,zF-0.06,g,false,12);cy(0.0185,0.0185,0.012,M.gunTrim,0,-0.052,zF-0.012,g,false,12);cy(0.0185,0.0185,0.012,M.gunTrim,0,-0.052,zF-0.108,g,false,12);
+      cy(0.006,0.004,0.016,M.gunBrass,0,-0.052,zF-0.122,g,false,8);L(0.003,0.03,0.05,0.019,-0.052,zF-0.06);
+      const hs=cy(0.004,0.004,0.08,M.gunDeep,-(hw+0.004),-0.03,zF+0.02,g,false,6);hs.rotation.set(0.5,0,0);
+      cy(0.006,0.006,0.03,M.gunBrass,0,-0.022,bEnd+0.01,g,false,8);L(0.004,0.004,0.012,0,-0.022,bEnd-0.01);}
+    else if(kind==='lance'){// Reach Lance: heat-sink fins on the capacitor block
+      for(let i=0;i<5;i++)B(0.04,0.006,0.004,M.gunTrim,0,0.004+G.gh*0.6+0.012,zF-0.04-i*0.02,false);}
+    else if(kind==='bc'){// Tribune: a burst counter window (three lit pips) and a rear sight rail
+      B(0.004,0.016,0.04,M.gunDeep,hw+0.003,-0.012,zR-0.03,false);for(let i=0;i<3;i++)L(0.003,0.008,0.008,hw+0.005,-0.012,zR-0.042+i*0.012);}}
   // sights
   const red=()=>new THREE.MeshBasicMaterial({color:raw(0xff2a2a),toneMapped:false});
   if(P.sight==='dot'){
