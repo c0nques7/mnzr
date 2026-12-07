@@ -3458,6 +3458,13 @@ function mlFinish(grp,K,M){for(const k in K){if(!K[k].length)continue;const geos
     if(M[k].transparent)mesh.renderOrder=1;grp.add(mesh);if(k==='flick'||k==='furn')ML.flick.push({m:M[k],base:M[k].color.clone(),k,id:grp.userData.id});}}
 function mlFloorDecal(grp,mat,x,z,w,d,rot){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.set(-Math.PI/2,0,rot||0);m.position.set(x,0.022,z);m.renderOrder=1;m.userData.noMerge=true;grp.add(m);return m;}
 function mlWallDecal(grp,mat,f,u,y,w,h,off){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.userData.noMerge=true;m.renderOrder=1;onWall(m,f,u,y,off||0.08);scene.remove(m);grp.add(m);return m;}
+/* detail pass 2026-12: a wall-mounted piece that turns about the wall normal (gears, clock hands, rings), and a stencil drawn on the floor */
+function mlSpinner(grp,f,u,y,off,v){const h=new THREE.Group();onWall(h,f,u,y,off);scene.remove(h);grp.add(h);const s=new THREE.Group();h.add(s);ML.spin.push({o:s,v,id:grp.userData.id,axis:'z'});return s;}
+function mlStencil(w,h,draw,op){const m=mlBoard(w,h,draw,0);m.opacity=op||0.55;m.roughness=0.9;return m;}
+function mlGear(r,teeth,th,m){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,th,24).rotateX(Math.PI/2),m);g.add(c);
+  for(let i=0;i<teeth;i++){const a=i/teeth*Math.PI*2,t=new THREE.Mesh(new THREE.BoxGeometry(r*0.22,r*0.2,th),m);t.position.set(Math.cos(a)*(r+r*0.08),Math.sin(a)*(r+r*0.08),0);t.rotation.z=a+Math.PI/2;g.add(t);}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.28,r*0.28,th*1.6,12).rotateX(Math.PI/2),m);g.add(hub);
+  for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*1.6,r*0.12,th*0.6),m);s.rotation.z=i*Math.PI/4;g.add(s);}mergeByMat(g);return g;}
 const [WF_S,WF_N,WF_W,WF_E]=WALL_FACES;
 const ML_BUILD={
   /* Neon Yard: a container yard at night. Chain-link fence along the long walls, floodlight rigs on the wall tops, stencilled lane numbers */
@@ -3560,8 +3567,17 @@ const ML_BUILD={
       for(const u of [-34,-14,14,34]){mlWall(K.steel,f,u,6.9,0.36,0.36,0.22);const b=new THREE.SphereGeometry(0.14,10,8);const [x,z]=mlAt(f,u,0.34);b.translate(x,7.12,z);K.flick.push(b);}}
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#e2a81c';g.fillRect(0,0,W,H);g.strokeStyle='#151515';g.lineWidth=10;g.strokeRect(8,8,W-16,H-16);foTrefoil(g,W/2,H*0.42,H*0.27,'#151515');
       g.font=`700 ${Math.round(H*0.12)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#151515';g.textAlign='center';g.fillText('RADIATION AREA',W/2,H*0.86);},0.35);
-    for(const f of [WF_S,WF_N])for(const u of [-24,24])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-30,30])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: valve wheels on the coolant main, drain grates and RAD SAFE stencils at the wall foot, drip stains under the pipes
+    {const vm=smat(0xc8302a,0.5,0.3);for(const f of [WF_S,WF_N])for(let u=-42;u<=42;u+=12){const w=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.03,6,14),vm);const sp=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.03,0.03),vm);w.add(sp);const sp2=sp.clone();sp2.rotation.z=Math.PI/2;w.add(sp2);
+        const sg=mlSpinner(grp,f,u+2,4.75,0.46,0);sg.add(w);}
+      const grate=mlStencil(2.4,0.9,(g,W,H)=>{g.fillStyle='#1b1d20';g.fillRect(0,0,W,H);g.fillStyle='#5a5f66';for(let x=10;x<W-10;x+=18)g.fillRect(x,10,8,H-20);g.strokeStyle='#8a8f96';g.lineWidth=6;g.strokeRect(3,3,W-6,H-6);},0.8);
+      const safe=mlStencil(4,0.8,(g,W,H)=>{for(let x=-H;x<W;x+=H*0.9){g.fillStyle='#e2a81c';g.beginPath();g.moveTo(x,H);g.lineTo(x+H*0.45,H);g.lineTo(x+H*0.9+H*0.45,0);g.lineTo(x+H*0.9,0);g.fill();}
+        g.fillStyle='rgba(0,0,0,.75)';g.fillRect(W*0.25,H*0.12,W*0.5,H*0.76);g.font=`700 ${Math.round(H*0.5)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e2a81c';g.textAlign='center';g.textBaseline='middle';g.fillText('RAD SAFE LINE',W/2,H/2+2);},0.5);
+      for(const sz of [-1,1])for(const x of [-36,-12,12,36]){mlFloorDecal(grp,grate,x,sz*18.6,2.4,0.9,0);mlFloorDecal(grp,safe,x+6,sz*18.4,4,0.8,0);}
+      const drip=mlStencil(0.6,2.4,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(90,70,30,.8)');gr.addColorStop(1,'rgba(90,70,30,0)');g.fillStyle=gr;for(let i=0;i<5;i++){const x=W*(0.15+i*0.17);g.fillRect(x,0,W*0.07,H*(0.4+((i*37)%5)/8));}},0.7);
+      for(const f of [WF_S,WF_N])for(let u=-40;u<=40;u+=10)mlWallDecal(grp,drip,f,u+1,3.6,0.6,2.0,0.06);}
     mlFinish(grp,K,M);},
   /* Chronofield: Reach temporal capacitor columns along the walls, glowing cyan/gold ring emitters, TEMPORAL BAY boards */
   chrono(grp){const K={steel:[],brass:[],flick:[],cyan:[]},M={steel:smat(0x28363e,0.45,0.7),brass:smat(0x9a7d3a,0.35,0.85),flick:mlGlowM(0xffc857),cyan:mlGlowM(0x3ef0d4)};
@@ -3572,8 +3588,20 @@ const ML_BUILD={
       g.strokeStyle='#ffc857';g.lineWidth=6;g.beginPath();g.arc(W/2,H*0.41,H*0.24,0,7);g.stroke();
       g.beginPath();g.moveTo(W/2,H*0.41);g.lineTo(W/2,H*0.24);g.moveTo(W/2,H*0.41);g.lineTo(W/2+H*0.14,H*0.47);g.stroke();
       g.font=`700 ${Math.round(H*0.115)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#d8fff6';g.textAlign='center';g.fillText('CHRONOFIELD · REACH',W/2,H*0.86);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-22,22])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-30,30])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: brass clock faces with turning hands, turning gear trains beside them, and a time-grid stencil at the wall foot
+    {const face=mlBoard(2.4,2.4,(g,W,H)=>{g.fillStyle='#0c1e24';g.beginPath();g.arc(W/2,H/2,W*0.48,0,7);g.fill();g.strokeStyle='#ffc857';g.lineWidth=10;g.stroke();
+        for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r0=W*(i%5?0.42:0.36),r1=W*0.45;g.lineWidth=i%5?3:7;g.strokeStyle=i%5?'#3ef0d4':'#ffc857';g.beginPath();g.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);g.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);g.stroke();}
+        g.strokeStyle='rgba(62,240,212,.35)';g.lineWidth=3;for(const r of [0.16,0.26]){g.beginPath();g.arc(W/2,H/2,W*r,0,7);g.stroke();}},0.35);
+      const hm=mlGlowM(0xffc857),hc=mlGlowM(0x3ef0d4);
+      for(const f of [WF_S,WF_N])for(const u of [-10,10]){mlWallDecal(grp,face,f,u,6.4,2.4,2.4,0.1);
+        const a=mlSpinner(grp,f,u,6.4,0.13,-0.5);a.add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.95,0.03).translate(0,0.4,0),hm));
+        const b=mlSpinner(grp,f,u,6.4,0.15,-0.06);b.add(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.6,0.03).translate(0,0.26,0),hc));
+        const g1=mlSpinner(grp,f,u+2.1*Math.sign(u),5.2,0.12,0.4);g1.add(mlGear(0.5,14,0.08,M.brass));const g2=mlSpinner(grp,f,u-2.0*Math.sign(u),5.7,0.12,-0.6);g2.add(mlGear(0.34,10,0.08,M.brass));}
+      const grid=mlStencil(3,1.2,(g,W,H)=>{g.strokeStyle='#3ef0d4';g.lineWidth=3;for(let x=6;x<W;x+=24){g.beginPath();g.moveTo(x,6);g.lineTo(x,H-6);g.stroke();}g.lineWidth=5;g.strokeRect(4,4,W-8,H-8);
+        g.font=`700 ${Math.round(H*0.32)}px "Saira Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(12,30,36,.85)';g.fillRect(W*0.2,H*0.28,W*0.6,H*0.44);g.fillStyle='#ffc857';g.fillText('T-SYNC ±0.000',W/2,H/2+2);},0.45);
+      for(const sz of [-1,1])for(const x of [-30,0,30])mlFloorDecal(grp,grid,x,sz*18.5,3,1.2,0);}
     mlFinish(grp,K,M);},
   /* Low Orbit: pressurized bulkhead trusses, EVA orange strips, airlock frames and LOW ORBIT 0.45G boards */
   orbit(grp){const K={hull:[],trim:[],flick:[],cyan:[]},M={hull:smat(0x525c6c,0.42,0.7),trim:smat(0xd8621c,0.5,0.4),flick:mlGlowM(0xff7b29),cyan:mlGlowM(0x7ee8ff)};
@@ -3583,8 +3611,17 @@ const ML_BUILD={
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#101824';g.fillRect(0,0,W,H);g.strokeStyle='#7ee8ff';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);
       g.fillStyle='#ff7b29';g.fillRect(20,24,W-40,16);g.strokeStyle='#7ee8ff';g.lineWidth=5;g.beginPath();g.arc(W/2,H*0.5,H*0.2,0,7);g.stroke();
       g.font=`700 ${Math.round(H*0.115)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e8f6ff';g.textAlign='center';g.fillText('LOW ORBIT · 0.45G',W/2,H*0.87);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-20,20])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-31.5,31.5])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: portholes with a slowly turning planet view between the trusses, hull rivet bands and EVA guide chevrons on the floor
+    {const view=mlBoard(1.2,1.2,(g,W,H)=>{g.fillStyle='#02040a';g.fillRect(0,0,W,H);const r=mlRnd(7);g.fillStyle='#fff';for(let i=0;i<90;i++){const s=r()*2.2;g.globalAlpha=0.4+r()*0.6;g.fillRect(r()*W,r()*H,s,s);}g.globalAlpha=1;
+        const gr=g.createRadialGradient(W*0.62,H*1.05,W*0.2,W*0.6,H*1.1,W*0.75);gr.addColorStop(0,'#2b6fd8');gr.addColorStop(0.75,'#1a3c7a');gr.addColorStop(0.92,'#7ec8ff');gr.addColorStop(1,'rgba(126,200,255,0)');g.fillStyle=gr;g.beginPath();g.arc(W*0.6,H*1.12,W*0.72,0,7);g.fill();},0.55);
+      const rim=smat(0xb8c2d0,0.3,0.85);
+      for(const f of [WF_S,WF_N])for(let u=-38.5;u<=38.6;u+=7){if(Math.abs(u)<4)continue;const sp=mlSpinner(grp,f,u,4.7,0.07,0.03*(u>0?1:-1));sp.add(new THREE.Mesh(new THREE.CircleGeometry(0.33,28),view));
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.05,8,28),rim);ring.position.z=0.02;sp.parent.add(ring);for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.025,6,4),rim);const a=i/8*Math.PI*2;b.position.set(Math.cos(a)*0.36,Math.sin(a)*0.36,0.06);sp.parent.add(b);}}
+      for(const f of [WF_S,WF_N])for(const y of [4.45,7.55])mlPipe(K.trim,f,-46,46,y,0.025,0.05,6);
+      const chev=mlStencil(2,0.8,(g,W,H)=>{g.fillStyle='#ff7b29';for(let i=0;i<3;i++){const x=W*(0.12+i*0.28);g.beginPath();g.moveTo(x,H*0.1);g.lineTo(x+H*0.35,H*0.5);g.lineTo(x,H*0.9);g.lineTo(x+H*0.18,H*0.9);g.lineTo(x+H*0.53,H*0.5);g.lineTo(x+H*0.18,H*0.1);g.fill();}},0.5);
+      for(const sz of [-1,1])for(const x of [-30,-15,15,30])mlFloorDecal(grp,chev,x,sz*18.6,2,0.8,x>0?Math.PI:0);}
     mlFinish(grp,K,M);},
   /* Event Horizon: gravimetric coil rings along the long walls, violet field emitters, gold beacons, GRAVITY WELL boards */
   horizon(grp){const K={steel:[],coil:[],flick:[],vio:[]},M={steel:smat(0x2c2a38,0.5,0.7),coil:smat(0x8a6a3a,0.35,0.85),flick:mlGlowM(0xffa040),vio:mlGlowM(0xb47cff)};
@@ -3594,8 +3631,16 @@ const ML_BUILD={
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#14101e';g.fillRect(0,0,W,H);g.strokeStyle='#b47cff';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);
       g.strokeStyle='#ffa040';g.lineWidth=6;for(let i=0;i<4;i++){g.beginPath();g.arc(W/2,H*0.4,H*(0.06+i*0.06),0,7);g.stroke();}g.fillStyle='#000';g.beginPath();g.arc(W/2,H*0.4,H*0.06,0,7);g.fill();
       g.font=`700 ${Math.round(H*0.12)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e6dcff';g.textAlign='center';g.fillText('GRAVITY WELL',W/2,H*0.86);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-20,20])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-27,27])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: a pulsing violet conduit through the coils, turning gravimetric rings, and lensing-grid stencils at the wall foot
+    {K.furn=[];M.furn=mlGlowM(0xb47cff);for(const f of [WF_S,WF_N])mlPipe(K.furn,f,-46,46,4.5,0.05,0.4,8);
+      const rm=smat(0x8a6a3a,0.35,0.85),gm=mlGlowM(0xffa040);
+      for(const f of [WF_S,WF_N])for(const u of [-33,-13,-7,7,13,33]){const r=mlSpinner(grp,f,u,7.35,0.25,(u%2?0.5:-0.5));
+        r.add(new THREE.Mesh(new THREE.TorusGeometry(0.38,0.05,8,24),rm));for(let i=0;i<3;i++){const n=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),gm);const a=i/3*Math.PI*2;n.position.set(Math.cos(a)*0.38,Math.sin(a)*0.38,0);r.add(n);}}
+      const lens=mlStencil(2.6,1.3,(g,W,H)=>{g.strokeStyle='#b47cff';g.lineWidth=3;for(let i=0;i<9;i++){const y=H*(0.1+i*0.1);g.beginPath();for(let x=0;x<=W;x+=6){const d=(x-W/2)/W;g.lineTo(x,y+Math.exp(-d*d*18)*(H*0.5-y)*0.5);}g.stroke();}
+        g.fillStyle='#000';g.beginPath();g.arc(W/2,H*0.5,H*0.12,0,7);g.fill();g.strokeStyle='#ffa040';g.lineWidth=4;g.stroke();},0.4);
+      for(const sz of [-1,1])for(const x of [-34,-12,12,34])mlFloorDecal(grp,lens,x,sz*18.4,2.6,1.3,0);}
     mlFinish(grp,K,M);}};
 /* show one map's look: surfaces, its dressing group (built on first use) and the air particles */
 function mlApply(id){if(!ML_BUILD[id])id='yard';
