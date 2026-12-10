@@ -150,6 +150,8 @@ body{background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--disp
 #zrsb .c small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap}
 #zrsb .bar{grid-column:1/-1;height:3px;margin-top:5px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}#zrsb .bar i{display:block;height:100%;background:#ff6a5a;transition:width .2s}
 body.zrmode #score,body.zrmode #tickets{display:none}
+/* kill house runs: only the run's own bar, the minimap and the feed up top */
+body.khmode #topbar,body.khmode #netpill,body.khmode #rgread,body.khmode #tTune,body.khmode #tWheel{display:none!important}body.khmode #khhud{top:calc(14px + env(safe-area-inset-top,0px));font-size:19px;white-space:normal;text-align:center;max-width:min(760px,calc(100vw - 2*var(--miniW,220px) - 60px))}
 body:not(.zrmode) #zrsb{display:none}
 #score .s{font-size:28px;font-weight:700;line-height:1}
 #score .t0{color:var(--team0)} #score .t1{color:var(--team1)}
@@ -6030,7 +6032,7 @@ const rgRole=()=>S&&S.armed?'def':'atk';
 function rgSiteTick(dt){for(const p of S.players){if(p.bot||p.st!=='alive')continue;
     zrDashHit(p,dt);
     // after arming or defusing, F has to be let go before the next one starts
-    if(p.rgRel){if(p.use){p.ak=null;p.ap=0;p.at=-1;continue;}p.rgRel=false;}const was=!!S.armed;actions(p,dt,rgRole());if(!!S.armed!==was)p.rgRel=true;}
+    if(p.rgRel){if(p.use){p.ak=null;p.ap=0;p.at=-1;continue;}p.rgRel=false;}if(KH.on){p.ak=null;p.ap=0;p.at=-1;continue;}/* no bomb sites inside a kill house */const was=!!S.armed;actions(p,dt,rgRole());if(!!S.armed!==was)p.rgRel=true;}
   if(S.armed){S.armed.t-=dt;if(S.armed.t<=0){const k=S.armed.site;S.armed=null;feed(`Charge detonated at ${k}`);blastGo(k);}}khTick(dt);}
 function rgArm(k){if(!rgOn()||S.armed)return;S.armed={site:k,t:CFG.fuse};feed(`Charge armed at ${k} (sandbox)`);}
 function rgGoSite(k){const P=sbMe();if(!P||P.st!=='alive')return;const st=SITES[k];me.x=st.x-2;me.z=st.z;me.y=0;me.vy=me.vx=me.vz=0;P.x=me.x;P.z=me.z;me.yaw=-Math.PI/2;me.pitch=-0.25;}
@@ -6168,7 +6170,9 @@ function khHit(it){if(it.downT>=1e8)return;it.downT=1e9;it.dead=true;
   if(it.ns){KH.ns++;feed(`Don't-shoot board hit: +${KH.pen} s`);$('confirm').classList.remove('multi');$('confirm').textContent=`+${KH.pen} s`;confirmT=1.1;}}
 function khLeft(r){let n=0;for(const it of RG.list)if(it.kh===r&&!it.ns&&!it.dead)n++;for(const z of KH.zs)if(z.kh===r&&z.st!=='dead')n++;return n;}
 /* host side, every tick while the range is live */
-function khTick(dt){if(!KH.on)return;if(!KH.boxes.length||BOXES.indexOf(KH.boxes[0])<0){khStop();return;}
+function khTick(dt){if(!KH.on)return;
+  /* the map's boxes were rebuilt under us (start-up map prewarm, a settings reload): put the walls back on Yard, give up elsewhere */
+  if(!KH.boxes.length||BOXES.indexOf(KH.boxes[0])<0){if(MAP.id!=='yard'||!KH.boxes.length){khStop();return;}for(const b of KH.boxes)if(BOXES.indexOf(b)<0)BOXES.push(b);rebuildGrid();renderer.shadowMap.needsUpdate=true;}
   for(const it of RG.list){if(it.kh==null)continue;
     if(it.rise<1){it.rise=Math.min(1,it.rise+dt/0.3);it.g.position.y=-1.6*(1-it.rise)*(1-it.rise);}
     if(it.dead&&it.fall<1){it.fall=Math.min(1,it.fall+dt/0.25);if(it.kind==='dummy'&&it.fig)it.fig.rotation.x=-1.5*it.fall;else it.g.position.y=-1.5*it.fall;}}
@@ -9623,7 +9627,7 @@ function hud(dt){
   /* the center only earns a line while someone is taking it; who holds it shows on the minimap */
   if(!dm&&!S.range&&S.phase==='live'&&!S.armed&&C.cap>=0&&C.p>0)$('objective').textContent=cTxt[0].toUpperCase()+cTxt.slice(1);
   $('tickets').textContent=P&&S.range?`Bot kills ${P.k|0} · deaths ${P.d|0}`:'';
-  document.body.classList.toggle('zrmode',zr);
+  document.body.classList.toggle('zrmode',zr);document.body.classList.toggle('khmode',!!(KH.on&&S.range));
   if(zr)zrHud(P);else zrHide();
   // feed
   const fd=$('feed');const items=S.feed.filter(f=>S.clock-f.t<6).slice(-(TOUCH.on?3:4));const fk=items.map(f=>f.t+f.m).join('|');
@@ -9641,7 +9645,7 @@ function hud(dt){
   if(P&&P.st==='alive'&&S.phase==='live'){
     const mate=S.players.find(o=>o.team===myTeam&&o!==P&&o.st==='down'&&hyp(o.x,o.z,me.x,me.z)<2.2);
     if(mate)prompt=`Hold <kbd>F</kbd> to revive ${esc(mate.name)} (gets up at ${zr?CFG.zrRevHP:returnHP(roleOf(mate.team,S.round),zoneOf(mate.x))} HP)`;
-    else if(prole==='atk'&&!S.armed){for(const k of ['A','B'])if(hyp(me.x,me.z,SITES[k].x,SITES[k].z)<3)prompt=`Hold <kbd>F</kbd> to arm the charge at ${k}`;}
+    else if(prole==='atk'&&!S.armed&&!KH.on){for(const k of ['A','B'])if(hyp(me.x,me.z,SITES[k].x,SITES[k].z)<3)prompt=`Hold <kbd>F</kbd> to arm the charge at ${k}`;}
     else if(prole==='def'&&S.armed&&hyp(me.x,me.z,SITES[S.armed.site].x,SITES[S.armed.site].z)<3)prompt='Hold <kbd>F</kbd> to defuse';
   }
   if(prompt&&PAD.on)prompt=prompt.replace('<kbd>F</kbd>',pk('x'));
