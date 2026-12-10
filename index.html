@@ -9712,7 +9712,7 @@ function drawMini(P,myTeam,role){
   g.strokeStyle='#9aa4ab';g.lineWidth=1.5;for(const b of BOXES){if(b.wall&&!b.solid)continue;if(b.y1<=0.01){if(b.rb)g.strokeRect(b.x0*sc,b.z0*sc,(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);continue;}g.globalAlpha=b.solid?0.85:b.stage===1?0.5:1;g.fillRect(b.x0*sc,b.z0*sc,(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);}
   g.globalAlpha=1;
   if(S.mode==='zr'){g.fillStyle='#8dff9a';for(const z of ZB.list){if(z.st==='dead')continue;g.globalAlpha=z.st==='rise'?0.4:0.9;g.beginPath();g.fillStyle=ZTYPES[z.t].boss?'#ff3030':z.elite?'#ffd040':'#8dff9a';g.arc(z.x*sc,z.z*sc,ZTYPES[z.t].boss?10:ZTYPES[z.t].bloat?6:3.5,0,Math.PI*2);g.fill();}g.globalAlpha=1;}
-  if(S.mode==='zone'||S.range)for(const k of ['A','B']){const s=SITES[k];const armed=S.armed&&S.armed.site===k;g.strokeStyle=armed&&(S.clock*2|0)%2?'#e3584d':'#ffd27a';g.lineWidth=3;g.beginPath();g.arc(s.x*sc,s.z*sc,3*sc,0,Math.PI*2);g.stroke();g.fillStyle='#ffd27a';g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k,s.x*sc,s.z*sc);}
+  if(S.mode==='zone'||(S.range&&!KH.on))for(const k of ['A','B']){const s=SITES[k];const armed=S.armed&&S.armed.site===k;g.strokeStyle=armed&&(S.clock*2|0)%2?'#e3584d':'#ffd27a';g.lineWidth=3;g.beginPath();g.arc(s.x*sc,s.z*sc,3*sc,0,Math.PI*2);g.stroke();g.fillStyle='#ffd27a';g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k,s.x*sc,s.z*sc);}
   const s=mySlot();
   for(let i=0;i<S.players.length;i++){const p=S.players[i];if(p.st==='dead'||i===s)continue;const a=avatars[i];
     if(P&&p.team!==myTeam){const seen=losPts(me.x,me.y+1.6,me.z,a.rx,a.ry+1,a.rz)||S.players.some(o=>o.team===myTeam&&o!==P&&o.st==='alive'&&losPts(avatars[o.s].rx,avatars[o.s].ry+1.5,avatars[o.s].rz,a.rx,a.ry+1,a.rz));if(!seen)continue;}
@@ -9787,7 +9787,7 @@ function blastLight(){const a=BL.age;
 
 /* Zombie Rumble has no bomb sites, so the pads are hidden there (shown again in every other mode and on the menu) */
 function siteShow(on){for(const k of ['A','B'])if(siteGrp[k].visible!==on)siteGrp[k].visible=on;}
-function siteFx(){siteShow(S.mode!=='zr');alarm.intensity=S.armed?(1.5+Math.sin(performance.now()/120)*1.2)*SITE_I:0;if(S.armed)alarm.position.set(SITES[S.armed.site].x,2,SITES[S.armed.site].z);
+function siteFx(){siteShow(S.mode!=='zr'&&!KH.on);alarm.intensity=S.armed?(1.5+Math.sin(performance.now()/120)*1.2)*SITE_I:0;if(S.armed)alarm.position.set(SITES[S.armed.site].x,2,SITES[S.armed.site].z);
   for(const k of ['A','B']){const m=siteMeshes[k];const armed=S.armed&&S.armed.site===k;m.core.material.emissive.setHex(armed?0x661100:0x000000,THREE.LinearSRGBColorSpace);m.capM.color.copy(lin(armed?0xff2020:NEON.am));m.ring.material.color.copy(lin(armed?0xff2020:NEON.am));}
   blastLight();}
 
