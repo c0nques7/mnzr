@@ -338,7 +338,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #banner h2{margin:0;font-size:34px;letter-spacing:.04em;text-wrap:balance}
 #banner p{margin:4px 0 0;color:var(--muted);font-size:17px}
 #khhud{left:50%;top:calc(196px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:.02em;color:var(--fg);background:var(--panel);padding:5px 16px;border-radius:10px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-#zrlocklist .zlkhn{display:block;color:#ffd34d;font-size:12.5px;margin-top:2px}#zrlocklist .zlkh{margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1px solid #e0705c;color:#ffb3a5;font-size:14px}#zrlocklist .zlkh.ok{border-color:#ffd34d;color:#ffd34d}
+#zrlocklist .zlkhn{display:block;color:#ffd34d;font-size:12.5px;margin-top:2px}#zrlocklist .zlkh{margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1px solid #e0705c;color:#ffb3a5;font-size:14px}#zrlocklist .zlkh.ok{border-color:#ffd34d;color:#ffd34d}#zrlocklist .zlkh.part{border-color:#dfe6ee;color:#dfe6ee}
 #khhud.gold{color:#ffd34d;border-color:#ffd34d}#khhud.silver{color:#dfe6ee;border-color:#dfe6ee}#khhud.bronze{color:#e09a5c;border-color:#e09a5c}
 #rgread{left:50%;bottom:calc(44px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:14px;color:var(--fg);background:var(--panel);padding:3px 12px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #sbpanel .rglist{display:flex;flex-direction:column;gap:4px}#sbpanel .rgrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}#sbpanel .rgrow .btn{padding:2px 8px}
@@ -838,7 +838,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
-<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, anything less loses the Credits. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
+<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
 <div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
@@ -6118,7 +6118,7 @@ const KH_LAYOUTS=[
       [{k:'t',x:-11,z:7},{k:'d',x:-11,z:2,m:'strafe'},{k:'t',x:-5,z:4},{k:'ns',x:-6,z:6.5},{k:'t',x:-2,z:-6.5},{k:'ns',x:-12,z:-6.5}],
       [{k:'t',x:8,z:-4},{k:'ns',x:8,z:3},{k:'d',x:12,z:-6.5,m:'adad'},{k:'t',x:12.5,z:6.5},{k:'t',x:2,z:6.5}],
       [{k:'z',t:'sham',x:22,z:0},{k:'z',t:'sprint',x:27,z:0},{k:'t',x:21.5,z:6.5},{k:'ns',x:23,z:6.5},{k:'t',x:21.5,z:-6.5},{k:'z',t:'sham',x:27,z:-6,e:1},{k:'z',t:'sham',x:27,z:6}]]}];
-const KH={trial:null,prevMap:null,sel:'shoot',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
+const KH={refund:0.5,trial:null,prevMap:null,sel:'shoot',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
 function khL(){return KH.L||KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0];}
 function khSave(){if(KH.save)return KH.save;let o=null;try{o=JSON.parse(localStorage.getItem('za-kh')||'null');}catch(e){}o=(o&&typeof o==='object')?o:{};if(!o.b||typeof o.b!=='object')o.b={};return KH.save=o;}
 let KHM=null;
@@ -6196,14 +6196,14 @@ const khClock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=true;return;}let s,cls='';
   const T=KH.trial,back=`Esc, then Back to Locker`;
   if(T&&KH.done){const L=ZLOCK[T.k];cls=KH.done.fail?'':KH.done.md;s=T.ok?`GOLD · ${KH.done.tot.toFixed(2)} s · ${L.n} level ${T.lv} earned · ${back}`:
-    `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv} and ${T.cost} Credits lost · ${back}`;}
+    `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv}${T.ref?` lost, ${T.ref} of ${T.cost} Credits back`:` and ${T.cost} Credits lost`} · ${back}`;}
   else if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
   else if(KH.done){const d=KH.done;cls=d.md;s=`${d.md.toUpperCase()} · ${d.tot.toFixed(2)} s${KH.ns?` (${d.t.toFixed(2)} + ${KH.ns}×${KH.pen} s)`:''}${d.pb?' · new best':''} · Range tab (T) to run it again`;}
   else if(!KH.go)s=T?`${khL().n} · ${ZLOCK[T.k].n} level ${T.lv} · gold under ${khGold()} s · walk through the doorway to start`:`${khL().n} · gold under ${khGold()} s · walk through the doorway to start the clock`;
   else{const pen=KH.ns*KH.pen;s=`${khL().n} · room ${KH.room+1}/${khL().x.length-1}${khWaves(KH.room)>1?` wave ${KH.wave+1}/${khWaves(KH.room)}`:''} · ${khLeft(KH.room)} left · ${khClock(KH.t+pen)}${pen?` (+${pen} s)`:''}`;}
   if(s!==KH.hudS||force){KH.hudS=s;el.textContent=s;el.className='hud '+cls;}el.hidden=false;}
 /* Locker trials: every Locker upgrade is earned in the kill house. The Credits are paid when the run starts; gold grants the
-   level, anything else (or going down, or leaving) loses the Credits and the upgrade. Runs like the Workshop's range test
+   level, silver refunds KH.refund of the Credits, anything else (bronze, going down, leaving) loses them. Runs like the Workshop's range test
    (SB.on with no dev tools), on Yard, with no god mode or infinite ammo. The last result shows in the Locker (ZCAMP.khr). */
 function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Math.min(L.cost.length,o[k]|0);if(lv>=L.cost.length||!zcShelfOpen(L.shelf||1))return;
   const cost=L.cost[lv];if((ZCAMP.cr|0)<cost)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.khr={k,lv:lv+1,cost,md:'left',at:Date.now()};zcSave();
@@ -6214,6 +6214,7 @@ function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Mat
 function khTrialLay(k,lv){const i=Math.max(0,ZLOCKK.indexOf(k));return KH_LAYOUTS[(i*2+lv-1)%KH_LAYOUTS.length];}
 function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
   ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,lay:khL().n,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
+  if(md==='silver'){T.ref=Math.round(T.cost*KH.refund);ZCAMP.cr=(ZCAMP.cr|0)+T.ref;ZCAMP.khr.ref=T.ref;}
   if(T.ok){ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[T.k]=Math.max(ZCAMP.lk[T.k]|0,T.lv);feed(`${ZLOCK[T.k].n} level ${T.lv} earned`);}else feed(`${ZLOCK[T.k].n} level ${T.lv} lost`);zcSave();}
 /* leaving the match: put the menu's map back, end any Locker trial (a run left unfinished is lost), back to the Locker */
 function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
@@ -7209,11 +7210,11 @@ function lockUI(){const el=$('zrlocklist');if(!el)return;const mk=(t,c,x)=>{cons
       const info=mk('div','zlinfo'),KL=khTrialLay(k,lv+1),KG=Math.max(Math.round(KL.g*0.7),KL.g-3*lv);info.append(mk('b','',L.n),mk('span','',L.d),pips);
       if(open&&!max)info.append(mk('span','zlkhn',`Level ${lv+1} kill house: ${KL.n} · gold under ${KG} s`));
       const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Kill house · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
-      if(open&&!max){b.title=`Pay ${cost} Credits to run ${KL.n}. Gold (under ${KG} s) earns level ${lv+1}; anything less loses the Credits`;}
+      if(open&&!max){b.title=`Pay ${cost} Credits to run ${KL.n}. Gold (under ${KG} s) earns level ${lv+1}; silver gets ${Math.round(cost*KH.refund)} back; bronze or worse loses the Credits`;}
       b.addEventListener('click',()=>{if(b.disabled)return;blip(980,0.04,0.02,false,'ui');khTrial(k);});
       row.append(info,b);nodes.push(row);}}
-  {const r=ZCAMP.khr;if(r&&ZLOCK[r.k]){const L=ZLOCK[r.k],d=mk('div','zlkh'+(r.md==='gold'?' ok':''));
-    d.textContent=r.md==='gold'?`Last kill house${r.lay?' ('+r.lay+')':''}: gold in ${r.t} s · ${L.n} level ${r.lv} earned`:`Last kill house${r.lay?' ('+r.lay+')':''}: ${r.md==='down'?'went down':r.md==='left'?'left before the end':`${r.md} in ${r.t} s (gold under ${r.gold} s)`} · ${L.n} level ${r.lv} and ${r.cost} Credits lost`;nodes.unshift(d);}}
+  {const r=ZCAMP.khr;if(r&&ZLOCK[r.k]){const L=ZLOCK[r.k],d=mk('div','zlkh'+(r.md==='gold'?' ok':r.ref?' part':''));
+    d.textContent=r.md==='gold'?`Last kill house${r.lay?' ('+r.lay+')':''}: gold in ${r.t} s · ${L.n} level ${r.lv} earned`:`Last kill house${r.lay?' ('+r.lay+')':''}: ${r.md==='down'?'went down':r.md==='left'?'left before the end':`${r.md} in ${r.t} s (gold under ${r.gold} s)`} · ${L.n} level ${r.lv}${r.ref?` lost, ${r.ref} of ${r.cost} Credits back`:` and ${r.cost} Credits lost`}`;nodes.unshift(d);}}
   el.replaceChildren(...nodes);
   const rl=$('zrlockruns'),R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:[];rl.replaceChildren();if(R.length){rl.append(mk('h4','','Credits from recent runs'));
     for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`Week ${q.w|0} · ${q.won?'retained':'eliminated'}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
@@ -8133,7 +8134,7 @@ zcUI();modeCap();segSync();
 const UPDATES=[
   {v:'0.13.0',d:'2026-12-10',t:'Kill houses: earn your Locker upgrades',n:[
     'Locker upgrades are now earned in kill houses: timed runs through walled rooms of pop-up targets, dummies and Revenants.',
-    'Pay the upgrade\'s Credits to start the run. Get gold and the upgrade is yours; silver, bronze, going down or leaving loses the Credits.',
+    'Pay the upgrade\'s Credits to start the run. Gold earns the upgrade, silver gives half the Credits back, and bronze, going down or leaving loses them.',
     'Five kill houses: Shoot House, Cell Block, Long Hall, The Pit and The Maze. Each upgrade level sends you to a different one, and gold gets 3 s tighter per level.',
     'Blue boards with a white X are don\'t-shoot: each hit adds 5 s to your time.',
     'During a run the screen shows only the run bar, the minimap and your controls; the bomb sites are hidden.']},
