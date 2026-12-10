@@ -336,6 +336,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #banner h2{margin:0;font-size:34px;letter-spacing:.04em;text-wrap:balance}
 #banner p{margin:4px 0 0;color:var(--muted);font-size:17px}
 #khhud{left:50%;top:calc(196px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:.02em;color:var(--fg);background:var(--panel);padding:5px 16px;border-radius:10px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#zrlocklist .zlkh{margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1px solid #e0705c;color:#ffb3a5;font-size:14px}#zrlocklist .zlkh.ok{border-color:#ffd34d;color:#ffd34d}
 #khhud.gold{color:#ffd34d;border-color:#ffd34d}#khhud.silver{color:#dfe6ee;border-color:#dfe6ee}#khhud.bronze{color:#e09a5c;border-color:#e09a5c}
 #rgread{left:50%;bottom:calc(44px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:14px;color:var(--fg);background:var(--panel);padding:3px 12px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #sbpanel .rglist{display:flex;flex-direction:column;gap:4px}#sbpanel .rgrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}#sbpanel .rgrow .btn{padding:2px 8px}
@@ -835,7 +836,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
-<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, bought with Credits from runs. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
+<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, anything less loses the Credits. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
 <div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
@@ -4738,7 +4739,7 @@ function kbInput(code,down,repeat){
     else if(a==='reload')startReload();
     else if(a==='jump')me.jumpBuf=0.14;
     else if(a==='dash')me.dashBuf=0.12;
-    else if(a==='tune'){if(SB.on&&(DEVMODE||!SB.test))toggleSB();}
+    else if(a==='tune'){if(SB.on&&!SB.kh&&(DEVMODE||!SB.test))toggleSB();}
     else if(a==='settings')toggleSettings();
     else if(a==='track')mmSkip();
     else if(/^w[1-6]$/.test(a)){const zi=+a[1]-1;const wk=wheelKeys()[zi];if(WH.open){WH.hov=wk;closeWheel(true);}else if(S&&S.phase==='buy'){setWeapon(wk);}else choosePick(zi);}}
@@ -6084,7 +6085,7 @@ const KH_ROOMS=[
   {n:'Hall',p:[{k:'dummy',u:8,z:-5},{k:'dummy',u:10,z:1,move:'strafe'},{k:'target',u:13,z:6.5},{k:'target',u:4,z:-6.5},{k:'ns',u:7,z:-1.5}]},
   {n:'Corner',wall:{u:6.5,z0:-KH_Z,z1:1.5},p:[{k:'target',u:3,z:6.5},{k:'target',u:11,z:-6},{k:'dummy',u:12.5,z:-1.5,move:'fast'},{k:'ns',u:9.5,z:-3},{k:'target',u:9.5,z:-6.8},{k:'ns',u:12.5,z:6.5}]},
   {n:'Pit',p:[{k:'z',t:'sham',u:11,z:-4},{k:'z',t:'sham',u:12.5,z:0},{k:'z',t:'sham',u:11,z:4},{k:'z',t:'sprint',u:13.5,z:-1.5},{k:'target',u:13.8,z:6.8},{k:'target',u:13.8,z:-6.8},{k:'ns',u:9,z:6.6}]}];
-const KH={on:false,room:-1,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',gold:35,silver:50,save:null,fail:''};
+const KH={trial:null,prevMap:null,on:false,room:-1,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',gold:35,silver:50,save:null,fail:''};
 function khSave(){if(KH.save)return KH.save;let o=null;try{o=JSON.parse(localStorage.getItem('za-kh')||'null');}catch(e){}return KH.save=(o&&typeof o==='object')?o:{};}
 let KHM=null;
 function khMats(){if(KHM)return KHM;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
@@ -6125,7 +6126,7 @@ function khStop(){if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;f
 function khStart(){if(!rgOn())return;khStop();const go=()=>{if(!rgOn())return;khStop();rgClear();zClear();if(S)S.armed=null;khBuild();
     KH.on=true;KH.go=false;KH.t=0;KH.ns=0;KH.done=null;KH.fail='';KH.room=-1;const P=sbMe();if(P){if(P.st!=='alive'){P.st='alive';P.hp=100;}rgHome(P);me.x=P.x;me.z=P.z;me.y=0;me.vx=me.vy=me.vz=0;me.yaw=-Math.PI/2;me.pitch=0;}
     toggleSB(false);khHud(true);};
-  if(MAP.id!=='yard'&&net.mode==='solo'){mapPick('yard',true);readMenu();restartMatch();toggleSB(true);setTimeout(go,0);}else go();}
+  if(MAP.id!=='yard'&&net.mode==='solo'){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';readMenu();restartMatch();toggleSB(true);setTimeout(go,0);}else go();}
 /* a hit on a kill house prop (called from rgDeliver once a board is hit or a dummy drops) */
 function khHit(it){if(it.downT>=1e8)return;it.downT=1e9;it.dead=true;
   if(it.ns){KH.ns++;feed(`Don't-shoot board hit: +${KH.pen} s`);$('confirm').classList.remove('multi');$('confirm').textContent=`+${KH.pen} s`;confirmT=1.1;}}
@@ -6139,22 +6140,40 @@ function khTick(dt){if(!KH.on)return;if(!KH.boxes.length||BOXES.indexOf(KH.boxes
   const P=sbMe();
   if(!KH.go&&!KH.done){if(P&&P.st==='alive'&&P.x>KH_X[0]+0.3&&Math.abs(P.z)<KH_Z){KH.go=true;KH.t=0;khRoom(0);}}
   else if(KH.go){KH.t+=dt;
-    if(!P||P.st!=='alive'){KH.go=false;KH.done={fail:true};KH.doneT=0;feed('Kill house: you went down. Run over');}
+    if(!P||P.st!=='alive'){KH.go=false;KH.done={fail:true};KH.doneT=0;feed('Kill house: you went down. Run over');khSettle('down',KH.t);}
     else if(KH.room>=0&&khLeft(KH.room)===0){const r=KH.room;
       if(r<3){const d=KH.doors[r+1];d.open=true;d.y1=0;rebuildGrid();renderer.shadowMap.needsUpdate=true;khRoom(r+1);$('confirm').classList.remove('multi');$('confirm').textContent='Room clear';confirmT=1;}
       else khFinish();}}
   if(KH.done)KH.doneT+=dt;khHud();}
-function khMedal(t){return t<=KH.gold?'gold':t<=KH.silver?'silver':'bronze';}
+/* a Locker trial's gold time gets 4 s tighter for each upgrade level past the first */
+function khGold(){return KH.trial?Math.max(8,KH.gold-4*(KH.trial.lv-1)):KH.gold;}
+function khMedal(t){return t<=khGold()?'gold':t<=Math.max(KH.silver,khGold())?'silver':'bronze';}
 function khFinish(){KH.go=false;const tot=KH.t+KH.ns*KH.pen,md=khMedal(tot),s=khSave(),rank={bronze:1,silver:2,gold:3};
   const pb=!(s.best>0)||tot<s.best;if(pb)s.best=+tot.toFixed(2);if(!s.medal||rank[md]>rank[s.medal])s.medal=md;s.runs=(s.runs|0)+1;try{localStorage.setItem('za-kh',JSON.stringify(s));}catch(e){}
-  KH.done={t:KH.t,tot,md,pb};KH.doneT=0;feed(`Kill house cleared in ${tot.toFixed(2)} s: ${md}${pb?' (best)':''}`);setTimeout(()=>hitCue('kill'),0);rgUI();}
+  KH.done={t:KH.t,tot,md,pb};KH.doneT=0;khSettle(md,tot);feed(`Kill house cleared in ${tot.toFixed(2)} s: ${md}${pb?' (best)':''}`);setTimeout(()=>hitCue('kill'),0);rgUI();}
 const khClock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=true;return;}let s,cls='';
-  if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
+  const T=KH.trial,back=`Esc, then Back to Locker`;
+  if(T&&KH.done){const L=ZLOCK[T.k];cls=KH.done.fail?'':KH.done.md;s=T.ok?`GOLD · ${KH.done.tot.toFixed(2)} s · ${L.n} level ${T.lv} earned · ${back}`:
+    `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv} and ${T.cost} Credits lost · ${back}`;}
+  else if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
   else if(KH.done){const d=KH.done;cls=d.md;s=`${d.md.toUpperCase()} · ${d.tot.toFixed(2)} s${KH.ns?` (${d.t.toFixed(2)} + ${KH.ns}×${KH.pen} s)`:''}${d.pb?' · new best':''} · Range tab (T) to run it again`;}
-  else if(!KH.go)s='Kill house · walk through the doorway to start the clock';
+  else if(!KH.go)s=T?`${ZLOCK[T.k].n} level ${T.lv} · gold under ${khGold()} s · walk through the doorway to start`:'Kill house · walk through the doorway to start the clock';
   else{const pen=KH.ns*KH.pen;s=`Room ${KH.room+1}/4 · ${khLeft(KH.room)} left · ${khClock(KH.t+pen)}${pen?` (+${pen} s)`:''}`;}
   if(s!==KH.hudS||force){KH.hudS=s;el.textContent=s;el.className='hud '+cls;}el.hidden=false;}
+/* Locker trials: every Locker upgrade is earned in the kill house. The Credits are paid when the run starts; gold grants the
+   level, anything else (or going down, or leaving) loses the Credits and the upgrade. Runs like the Workshop's range test
+   (SB.on with no dev tools), on Yard, with no god mode or infinite ammo. The last result shows in the Locker (ZCAMP.khr). */
+function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Math.min(L.cost.length,o[k]|0);if(lv>=L.cost.length||!zcShelfOpen(L.shelf||1))return;
+  const cost=L.cost[lv];if((ZCAMP.cr|0)<cost)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.khr={k,lv:lv+1,cost,md:'left',at:Date.now()};zcSave();
+  lockOpen(false);KH.trial={k,lv:lv+1,cost,ok:false,done:false,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};
+  if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;
+  RG.init=true;tuneApply();startSolo();khStart();$('pleave').textContent='Back to Locker';}
+function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
+  ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
+  if(T.ok){ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[T.k]=Math.max(ZCAMP.lk[T.k]|0,T.lv);feed(`${ZLOCK[T.k].n} level ${T.lv} earned`);}else feed(`${ZLOCK[T.k].n} level ${T.lv} lost`);zcSave();}
+/* leaving the match: put the menu's map back, end any Locker trial (a run left unfinished is lost), back to the Locker */
+function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
 function khUI(el,mk){el.append(mk('h3','','Kill house'));
   const s=khSave();el.append(mk('div','note',`Four rooms on Yard. Walk in to start the clock. Red ringed boards drop with one hit, dummies need their full HP, the last room has Revenants. Blue boards with a white X are don't-shoot (+${KH.pen} s each). Clear a room to open the next door. Gold under ${KH.gold} s, silver under ${KH.silver} s. `+(s.best?`Your best: ${(+s.best).toFixed(2)} s, ${s.medal}.`:'No run yet.')));
   const b=mk('div','btns'),x=mk('button','btn primary',KH.on?'Restart kill house':'Start kill house');x.type='button';x.addEventListener('click',khStart);b.append(x);
@@ -7141,9 +7160,12 @@ function lockUI(){const el=$('zrlocklist');if(!el)return;const mk=(t,c,x)=>{cons
       const lv=Math.min(L.cost.length,o[k]|0),max=lv>=L.cost.length,cost=max?0:L.cost[lv],row=mk('div','zlrow'+(open?'':' locked'));
       const pips=mk('span','zlpips');for(let i=0;i<L.cost.length;i++)pips.append(mk('i',i<lv?'on':''));
       const info=mk('div','zlinfo');info.append(mk('b','',L.n),mk('span','',L.d),pips);
-      const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Upgrade · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
-      b.addEventListener('click',()=>{if(b.disabled)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[k]=lv+1;zcSave();lockUI();blip(980,0.04,0.02,false,'ui');});
+      const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Kill house · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
+      b.title=!open||max?'':`Pay ${cost} Credits to run the kill house. Gold (under ${Math.max(8,KH.gold-4*lv)} s) earns level ${lv+1}; anything less loses the Credits`;
+      b.addEventListener('click',()=>{if(b.disabled)return;blip(980,0.04,0.02,false,'ui');khTrial(k);});
       row.append(info,b);nodes.push(row);}}
+  {const r=ZCAMP.khr;if(r&&ZLOCK[r.k]){const L=ZLOCK[r.k],d=mk('div','zlkh'+(r.md==='gold'?' ok':''));
+    d.textContent=r.md==='gold'?`Last kill house: gold in ${r.t} s · ${L.n} level ${r.lv} earned`:`Last kill house: ${r.md==='down'?'went down':r.md==='left'?'left before the end':`${r.md} in ${r.t} s (gold under ${r.gold} s)`} · ${L.n} level ${r.lv} and ${r.cost} Credits lost`;nodes.unshift(d);}}
   el.replaceChildren(...nodes);
   const rl=$('zrlockruns'),R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:[];rl.replaceChildren();if(R.length){rl.append(mk('h4','','Credits from recent runs'));
     for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`Week ${q.w|0} · ${q.won?'retained':'eliminated'}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
@@ -8482,7 +8504,7 @@ function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$
 function resumeLock(){grabMouse();}
 /* restart: the host builds a fresh match (scores, zones, HP, cover, timers, spawns) and online clients pick it up from the next state packet */
 let restartArm=0;
-function canRestart(){return !!S&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
+function canRestart(){return !!S&&!KH.trial&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
 function restartUI(){const b=$('prestart');if(!b)return;const ok=canRestart();b.disabled=!ok;b.classList.toggle('warn',ok&&restartArm>performance.now());
   b.textContent=!ok?'Restart match (host only)':restartArm>performance.now()?'Click again to restart':'Restart match';}
 function restartMatch(){if(!canRestart())return;restartArm=0;closeWheel(false);
@@ -8534,13 +8556,13 @@ document.addEventListener('keydown',e=>{if($('endscr').hidden)return;const c=e.c
 function closePause(){if($('pause').hidden)return;if(HE.on)heClose(false);$('pause').hidden=true;toggleSettings(false);autoLock();blip(660,0.05,0.03,false,'ui');}
 function leaveMatch(){endHide();net.inLobby=false;$('lobby').hidden=true;xpFlush();bigCountOff();closeWheel(false);WH.auto=false;$('pause').hidden=true;toggleSettings(false);toggleSB(false);
   if(net.room){try{net.room.leave().catch(()=>{});}catch(e){}}
-  net.mode='none';net.room=null;net.host=false;net.hostPeer=null;net.myPeer=null;rgClear();RG.init=false;RG.shots=RG.hits=0;RG.read='';S=null;zrHide();rgSync();setMap(MATCH.map);tuneApply();SB.on=false;me.sp=-1;me.round=0;me.mid=0;coverTick();
+  net.mode='none';net.room=null;net.host=false;net.hostPeer=null;net.myPeer=null;rgClear();RG.init=false;RG.shots=RG.hits=0;RG.read='';S=null;zrHide();rgSync();const khT=khLeave();setMap(MATCH.map);tuneApply();SB.on=false;me.sp=-1;me.round=0;me.mid=0;coverTick();
   for(const id of ['topbar','mini','vitals','ammo','cross','rlring','netpill','banner','prompt','ring','lockhint','down','dead','fps'])$(id).hidden=true;
   $('feed').replaceChildren();$('feed').dataset.k='';$('confirm').style.opacity=0;$('flash').style.opacity=0;$('hitmark').style.opacity=0;
   for(const a of avatars)a.g.visible=false;
   if(locked)document.exitPointerLock();
   $('menu').hidden=false;$('joinbtn').disabled=!roomNS;applyGfx();
-  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);}
+  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);else if(khT)lockOpen(true);}
 $('presume').addEventListener('click',()=>{closePause();autoLock(true);});
 $('pnext').addEventListener('click',()=>{mmSkip();$('pnowT').textContent='…';});
 $('psettings').addEventListener('click',()=>toggleSettings(true));
@@ -8587,7 +8609,7 @@ function tPress(a,el,down){
   else if(a==='ads')adsDown=!adsDown;
   else if(a==='menu'){touchRelease();openPause();}
   else if(a==='wheel'){if(canHoldWheel()){touchRelease();openWheel('hold');}}
-  else if(a==='tune'){if(SB.on&&(DEVMODE||!SB.test)){touchRelease();toggleSB();}}}
+  else if(a==='tune'){if(SB.on&&!SB.kh&&(DEVMODE||!SB.test)){touchRelease();toggleSB();}}}
 function tStart(e){TOUCH.seen=true;if(!TOUCH.on)touchApply();e.preventDefault();if(TE.on)return;
   const r=TL.getBoundingClientRect();
   for(const t of e.changedTouches){const x=t.clientX-r.left,y=t.clientY-r.top;const el=t.target&&t.target.closest?t.target.closest('.tb'):null;
@@ -9550,7 +9572,7 @@ function hud(dt){
   else if(S.phase==='buy')obj='Get ready. Round starts in '+Math.ceil(S.t);
   else if(S.armed)obj=role==='atk'?`Charge armed at ${S.armed.site}. Keep defenders off it.`:`Charge armed at ${S.armed.site}. Defuse it!`;
   else if(role==='atk')obj='Push in and arm the charge at A or B';else if(role==='def')obj='Hold sites A and B until time runs out';
-  if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
+  if(S.range&&KH.trial)obj=`Kill house: clear every room. Gold earns ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv}; anything less loses it`;else if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
   $('objective').textContent=obj;
   const C=S.center||{own:-1,cap:-1,p:0};
   const cTxt=C.cap>=0&&C.p>0?`${C.cap===myTeam?'you are':TEAMN[C.cap]+' is'} taking the center ${Math.round(C.p*100)}%`:C.own<0?'center neutral':C.own===myTeam?`you hold the center (+${CENTER_HP} HP spawn)`:`${TEAMN[C.own]} holds the center`;
@@ -9629,7 +9651,7 @@ function hud(dt){
   $('lockmode').textContent=dragMode?'mouse capture is blocked here, so drag with the mouse button held (or use arrow keys) to look':'click or press any key to take back the mouse · Esc opens the menu';
   // net pill
   let np='';
-  if(net.mode==='solo')np=SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
+  if(net.mode==='solo')np=SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
   else{const humans=S.players.filter(p=>!p.bot).length;np=`Online · match ${net.code} · ${humans} player${humans===1?'':'s'}, ${S.players.length-humans} bot${S.players.length-humans===1?'':'s'}`+(net.host?' · you are hosting':'')+(s<0?' · spectating (match full)':'');}
   $('netpill').textContent=np;$('netpill').style.visibility=S.phase==='live'&&!SB.on&&s>=0?'hidden':'';
   drawMini(P,myTeam,role);
@@ -10276,6 +10298,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,khStart:()=>khStart(),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:()=>khStart(),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>
