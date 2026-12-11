@@ -6893,7 +6893,7 @@ function zBurst(z,by){if(z.burst)return;z.burst=1;const R=CFG.zBlR,x=z.x,zz=z.z,
   boom(x,zz);
   if(!S||S.phase!=='live'||zGuest())return;
   for(const p of S.players){if(p.st!=='alive')continue;const d=hyp(p.x,p.z,x,zz);if(d<R&&losPts(x,1,zz,p.x,p.y+1,p.z))zHurt(p,Math.round(CFG.zBlDmg*(1-0.6*d/R)),z,true);}
-  for(const o of ZB.list){if(o===z||o.st==='dead')continue;const d=hyp(o.x,o.z,x,zz);if(d>=R)continue;const dm=CFG.zBlDmg*2*(1-0.6*d/R),ux=(o.x-x)/(d||1),uz=(o.z-zz)/(d||1);
+  for(const o of ZB.list){if(o===z||o.st==='dead'||o.splitOf===z.id)continue;/* an elite Splitter Bloater's own two Crawlers ride out its blast (Joe) */const d=hyp(o.x,o.z,x,zz);if(d>=R)continue;const dm=CFG.zBlDmg*2*(1-0.6*d/R),ux=(o.x-x)/(d||1),uz=(o.z-zz)/(d||1);
     if(zShieldAbsorb(o,dm))continue;
     o.reg.torso.hp-=dm;o.flash=1;o.flinch=1;o.slow=1;const lim=['armL','armR','legL','legR'].filter(r=>!o.reg[r].gone);
     if(lim.length&&o.posed&&Math.random()<0.6)zSever(o,lim[(Math.random()*lim.length)|0],ux,uz);
@@ -8426,6 +8426,8 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.15.3',d:'2026-12-11',t:'Splitter Bloaters keep their Crawlers',n:[
+    'An elite Splitter Bloater no longer kills its own two Crawlers with its death blast. The blast still hurts players and other Revenants as before.']},
   {v:'0.15.2',d:'2026-12-11',t:'Controller weapon picking',n:[
     'Choose your weapon works on a controller: the D-pad moves between guns, parts and buttons, A picks, B goes back, LB and RB flip through your guns, and Menu starts the run. Before, the D-pad and A were still driving the mode screen behind it.',
     'The Workshop gets the same controls, and keeps your place when you change gun or fit a part.',
