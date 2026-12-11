@@ -150,6 +150,8 @@ body{background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--disp
 #zrsb .c small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap}
 #zrsb .bar{grid-column:1/-1;height:3px;margin-top:5px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}#zrsb .bar i{display:block;height:100%;background:#ff6a5a;transition:width .2s}
 body.zrmode #score,body.zrmode #tickets{display:none}
+/* kill house runs: only the run's own bar, the minimap and the feed up top */
+body.khmode #topbar,body.khmode #netpill,body.khmode #rgread,body.khmode #tTune,body.khmode #tWheel{display:none!important}body.khmode #khhud{top:calc(14px + env(safe-area-inset-top,0px));font-size:19px;white-space:normal;text-align:center;max-width:min(760px,calc(100vw - 2*var(--miniW,220px) - 60px))}
 body:not(.zrmode) #zrsb{display:none}
 #score .s{font-size:28px;font-weight:700;line-height:1}
 #score .t0{color:var(--team0)} #score .t1{color:var(--team1)}
@@ -246,7 +248,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrcards{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:10px}
 /* small screens: zrFit() steps through f1..f3 until the intermission fits with no scroll (cards, Locker's 4th card and the gun drop) */
 #zrint{max-height:calc(100dvh - 16px)}
-#zrint.f1{padding:10px 12px;gap:6px;width:min(860px,calc(100vw - 12px))}#zrint.f1 .zih b{font-size:22px}#zrint.f1 .zih span{font-size:18px}#zrint.f1 p{font-size:13px}
+#zrint.f1{padding:10px 12px;gap:6px;width:min(860px,calc(100vw - 12px))}#zrint.f1 .zih b{font-size:22px}#zrint.f1 .zih span{font-size:18px}#zrint.f1 #zrfv{font-size:22px;padding:4px 10px}#zrint.f1 p{font-size:13px}
 #zrint.f1 #zrcards{gap:6px}#zrint.f1 .zcard{min-height:0;padding:7px 9px;gap:3px}#zrint.f1 .zcard b{font-size:18px}#zrint.f1 .zcard .zd{font-size:13px;line-height:1.25}
 #zrint.f1 .zcard .zst{font-size:11.5px;padding-top:3px;line-height:1.25}#zrint.f1 .zcard .zc{font-size:12px}#zrint.f1 .zcard .zr{font-size:10.5px}#zrint.f1 .zg{width:22px;height:22px;border-radius:5px}
 #zrint.f1 .zcard .zsp b{font-size:13px}#zrint.f1 .zcard .zsp span{font-size:10px}
@@ -272,7 +274,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrdir{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px dashed rgba(255,194,61,.55);border-radius:8px;background:rgba(255,194,61,.06)}
 #zrdir div{display:flex;flex-direction:column;gap:2px}#zrdir .zdh{font-size:12px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.08em}#zrdir b{font-family:var(--display);font-size:22px}#zrdir #zrdirD{font-size:15px;color:var(--muted)}
 #zrdir .btn{min-height:44px;padding:8px 18px;font-size:16px}#zrdir .btn.on{border-color:var(--warn);color:var(--warn)}
-#zrint .zib{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
+#zrint .zib{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#zrfv{display:inline-flex;align-items:baseline;gap:8px;padding:6px 14px;border:1px solid rgba(255,194,61,.55);border-radius:10px;background:rgba(255,194,61,.12);color:#ffc23d;font-size:28px;font-weight:800;line-height:1;text-shadow:0 0 12px rgba(255,194,61,.45)}#zrfv small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
 #zrheld{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:min(520px,calc(100vw - 32px));margin:3px auto 0}
 .zrcd.set{font-weight:700;background:rgba(0,0,0,.6);border-color:var(--hc);color:var(--hc)}
 .zrcd .zg{width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px;box-shadow:none}
@@ -335,6 +337,9 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #banner{left:50%;top:26%;transform:translateX(-50%);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 26px}
 #banner h2{margin:0;font-size:34px;letter-spacing:.04em;text-wrap:balance}
 #banner p{margin:4px 0 0;color:var(--muted);font-size:17px}
+#khhud{left:50%;top:calc(196px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:.02em;color:var(--fg);background:var(--panel);padding:5px 16px;border-radius:10px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#zrlocklist .zlkhn{display:block;color:#ffd34d;font-size:12.5px;margin-top:2px}#zrlocklist .zlkh{margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1px solid #e0705c;color:#ffb3a5;font-size:14px}#zrlocklist .zlkh.ok{border-color:#ffd34d;color:#ffd34d}#zrlocklist .zlkh.part{border-color:#dfe6ee;color:#dfe6ee}
+#khhud.gold{color:#ffd34d;border-color:#ffd34d}#khhud.silver{color:#dfe6ee;border-color:#dfe6ee}#khhud.bronze{color:#e09a5c;border-color:#e09a5c}
 #rgread{left:50%;bottom:calc(44px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:14px;color:var(--fg);background:var(--panel);padding:3px 12px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #sbpanel .rglist{display:flex;flex-direction:column;gap:4px}#sbpanel .rgrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}#sbpanel .rgrow .btn{padding:2px 8px}
 #netpill{left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:13px;color:var(--muted);background:var(--panel);padding:2px 10px;border-radius:10px;border:1px solid var(--line)}
@@ -387,6 +392,30 @@ body.touch .stabhint{display:none}
 #lockhint{left:50%;top:58%;transform:translateX(-50%);font-size:19px;border:1px solid var(--accent);background:var(--panel);padding:6px 14px;border-radius:5px}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto}
 #endscr{background:rgba(6,5,14,.62);z-index:11;overflow-y:auto;align-items:flex-start}
+#khend{background:rgba(6,5,14,.7);z-index:11;overflow-y:auto}
+#khpick{background:rgba(6,5,14,.72);z-index:11;overflow-y:auto}
+#khpick .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(860px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:20px 22px;text-align:center}
+#khpickT{font-family:var(--display);font-size:clamp(28px,5vw,42px);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);line-height:1}
+#khpickL{margin:0;color:var(--muted);font-size:15px}.khph{margin:0;color:var(--muted);font-size:13px}
+#khcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.khcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 14px;border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,rgba(39,230,255,.1),rgba(10,12,20,.9));color:var(--fg);cursor:pointer;font:inherit;min-height:170px;justify-content:center}
+.khcard:hover,.khcard:focus-visible,.khcard.pad{border-color:var(--accent);box-shadow:0 0 18px rgba(39,230,255,.35);outline:none}
+.khcard b{font-family:var(--display);font-size:clamp(20px,3vw,28px);letter-spacing:.04em;text-transform:uppercase}
+.khcard .kn{position:absolute;top:8px;left:10px;font:700 13px var(--mono);color:var(--muted)}.khcard .kd{font-size:14px;color:var(--fg)}.khcard .ks{font-size:12.5px;color:var(--muted)}.khcard .kb{font-size:12px;color:#ffd34d}
+@media (max-width:620px){#khcards{grid-template-columns:1fr}.khcard{min-height:0;padding:12px}}
+#khend .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:center}
+#khmedal{font:700 15px var(--mono);letter-spacing:.18em;padding:5px 14px;border-radius:999px;border:2px solid currentColor}
+#khtitle{font-family:var(--display);font-size:clamp(30px,6vw,46px);letter-spacing:.05em;text-transform:uppercase;line-height:1}
+#khend.ok #khtitle{color:#ffd34d}#khend.fail #khtitle{color:#ff6a5a}
+#khmedal.gold{color:#ffd34d}#khmedal.silver{color:#dfe6ee}#khmedal.bronze{color:#e09a5c}#khmedal.down{color:#ff6a5a}
+#khtime{font-size:30px;color:var(--fg)}#khtime small{font-size:16px;color:var(--muted);margin-left:8px}
+#khsub{margin:0;font-size:18px;color:var(--fg)}
+#khstats{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:14px}#khstats b{color:var(--fg);font:600 16px var(--mono);margin-right:4px}
+#khbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:6px}
+#khbtns .btn{flex:1 1 180px;min-height:52px;font-size:19px}#khbtns .btn:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+#khbtns .btn:focus-visible,#khbtns .btn.pad{outline:3px solid var(--accent);outline-offset:3px}
+body.ended #khhud{display:none!important}
+#khnote{margin:0;color:var(--muted);font-size:14px;min-height:1.1em}
 #endcol{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%)}
 #endcol>.hud{position:static;transform:none;left:auto;top:auto;width:100%;box-sizing:border-box}
 #endbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
@@ -459,6 +488,28 @@ body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ende
 .mcpip{position:absolute;right:14px;top:clamp(8px,1.4vh,12px);display:flex;align-items:center;gap:3px}
 .mcpip i{width:8px;height:15px;border-radius:4px 4px 1px 1px;background:var(--team0);box-shadow:0 0 6px var(--team0)}.mcpip i.t1{background:var(--team1);box-shadow:0 0 6px var(--team1)}
 .mcpip i.zz{background:#9dff4d;box-shadow:0 0 6px #9dff4d;transform:skewX(-10deg);opacity:.85}
+.mcpip i.zz.ze{background:#ff8a3d;box-shadow:0 0 6px #ff8a3d}
+.msplanw{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.msplanw[hidden]{display:none}
+.msplanchip{display:none}
+/* compact map screen on short touch screens (Joe on the folded Fold, 2026-12-11): name, one line, preview, order chip, tiles, Start */
+@media (pointer:coarse) and (max-height:520px){
+  #mapscr .mszoom,#mapscr #msnote,#mapscr .msar,#mapscr .msplan,#mapscr #msplanc{display:none}
+  #mapscr .msplanchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px;min-height:30px;border-radius:15px;border-color:#ff8a3d;color:#ffd2b3}
+  #mapscr .msplanchip::after{content:'\21C4';font-size:14px;opacity:.8}
+  #mapscr #mstod{min-width:0;width:44px;padding:6px 0;font-size:20px;text-align:center}
+  #mapscr #msgo{font-size:17px;padding:6px;width:min(300px,100%)}
+  #mapscr .msbar{width:min(640px,100% - 24px);gap:6px}
+  #mapscr #mscap{font-size:15px}
+}
+.msplan{width:min(520px,100%)}
+.msplan>span{width:4.2em}
+#msplanc{font-size:13px;text-align:center;min-height:1.2em}
+.mapt{position:relative}
+.mapt .mspn{position:absolute;top:2px;left:2px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#ff8a3d;color:#0a0714;font-weight:700;font-size:12px;line-height:20px;font-style:normal;text-align:center;box-shadow:0 0 8px rgba(255,138,61,.6)}
+.mapt .mspn:empty{display:none}
+.mapt.inpl{border-color:#ff8a3d}
+@media (max-height:520px){.msplan button{min-height:26px;padding:2px 6px;font-size:12px}#msplanc{font-size:12px}.mapt .mspn{top:50%;left:4px;transform:translateY(-50%);min-width:17px;height:17px;line-height:17px;font-size:11px}.mapt.inpl span{padding-left:18px}}
 .mcpip em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 3px}
 .mcd:hover{border-color:color-mix(in srgb,var(--mc) 70%,transparent)}
 .mcd[aria-checked=true]{transform:translateX(8px);border-color:var(--mc);background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 32%,transparent),rgba(12,8,24,.85) 80%);box-shadow:0 0 22px color-mix(in srgb,var(--mc) 40%,transparent)}
@@ -473,7 +524,8 @@ body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ende
 .mcards{justify-content:flex-start}
 .mcd[aria-checked=false]{padding-top:clamp(4px,.9vh,8px);padding-bottom:clamp(4px,.9vh,8px)}.mcd[aria-checked=false] .mctag{display:none}.mcd[aria-checked=false] b{font-size:clamp(16px,2.8vh,22px)}.mcd[aria-checked=false] .mcpip{top:50%;transform:translateY(-50%)}
 .mcd[aria-checked=false] b{padding-right:5.6em}.mcd .mctag{padding-right:7em}
-.mside .mseg{flex-wrap:nowrap}.mside .mseg>span{width:4.6em;margin:0}.mside .mseg button{font-size:12.5px;padding:5px 3px;white-space:nowrap;min-width:0;flex:1 1 auto;letter-spacing:.02em}
+.mside .mseg{flex-wrap:nowrap}.mside .mseg>span{width:4.6em;margin:0}
+#mside .mseg>span{width:6.9em;letter-spacing:.08em}.mside .mseg button{font-size:12.5px;padding:5px 3px;white-space:nowrap;min-width:0;flex:1 1 auto;letter-spacing:.02em}
 @media (max-width:1000px){.mcpip{gap:2px;right:10px}.mcpip i{width:5px;height:10px}.mcpip em{margin:0 1px;font-size:9px}.mcd{padding-right:10px}}
 .mshd2{display:flex;flex-direction:column;gap:1px}.mshd2 .mctag{color:var(--mc,#5ff2ff)}.mshd2 b{font-family:var(--display);font-weight:700;font-size:clamp(20px,3.4vh,28px);line-height:1;letter-spacing:.03em;text-transform:uppercase}
 .mpopts{display:flex;flex-direction:column;align-items:stretch;gap:8px}
@@ -493,6 +545,7 @@ body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ende
 .mpbar #netstatus{text-align:right;text-shadow:0 1px 3px #000}
 #mpgo{width:100%;margin-top:0;white-space:nowrap}
 @media (max-height:620px){#zrweeks{grid-template-columns:1fr 1fr}.zwk{min-height:36px}.mside .mseg{flex-wrap:nowrap}.mside .mseg>span{width:5.4em;margin:0}.mccap{display:none}.mcd b{font-size:clamp(17px,4vh,24px)}.mctag{font-size:10.5px;letter-spacing:.14em}.mcards{justify-content:flex-start}.mcd[aria-checked=true]{transform:translateX(5px)}#mpgo{font-size:19px;padding:7px}.mseg button{min-height:32px;padding:4px 6px;font-size:13px}.mcpip i{width:6px;height:12px}}
+@media (max-height:540px){.zwk span{display:none}.zwk{min-height:30px;justify-content:center}.zwk.zwintro{min-height:28px}}
 @media (max-height:440px){.zwk span{display:none}.zwk{min-height:30px;justify-content:center}.zwk.zwintro{min-height:28px}.mside{gap:6px;padding:8px 10px}.mshd2 .mctag{display:none}.mcol{gap:5px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.mctag{display:none}.mcd{padding:5px 12px 5px 14px}.mcd b{font-size:18px}.mcpip{top:50%;transform:translateY(-50%)}.mcards{gap:4px}.mphd .btn{padding:4px 10px;min-height:0}.mphd .msti b{font-size:18px}.mphd .msti span{display:none}.mpopts,#msetup,.mpp{gap:5px}.mseg button{min-height:28px}#mpgo{font-size:17px;padding:5px}}
 /* portrait phones: scene on top, the cards in a band along the bottom */
 @media (max-aspect-ratio:9/10){.mpanel{flex-direction:column;justify-content:flex-end;align-items:stretch;background:linear-gradient(0deg,rgba(10,7,20,.92) 0%,rgba(10,7,20,.75) 45%,rgba(10,7,20,0) 62%)}
@@ -825,7 +878,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="rlring" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="17" class="bg"/><circle cx="22" cy="22" r="17" class="fg" id="rlfg" pathLength="100"/></svg></div><div class="hud" id="cross" hidden><i class="d"></i><i class="v" id="chT"></i><i class="v" id="chB"></i><i class="h" id="chL"></i><i class="h" id="chR"></i></div>
 <div class="hud" id="dmg"></div>
 <div class="hud" id="confirm"></div>
-<div class="hud" id="rgread" hidden></div>
+<div class="hud" id="rgread" hidden></div><div class="hud" id="khhud" hidden></div>
 <div class="hud" id="hitmark"></div>
 <canvas class="hud" id="ring" width="120" height="120" style="width:60px;height:60px" hidden></canvas>
 <div class="hud" id="prompt" hidden></div>
@@ -833,8 +886,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
-<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, bought with Credits from runs. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
-<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
+<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
+<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
 <div class="hud" id="xpsum" hidden aria-live="polite"></div>
@@ -870,6 +923,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 </div>
 <div class="hud" id="lockhint" hidden>Click to aim · <span id="lockmode"></span></div>
 
+<div class="overlay" id="khpick" hidden role="dialog" aria-label="Pick your gun"><div class="khpanel"><b id="khpickT">Pick your gun</b><p id="khpickL"></p><div id="khcards"></div><p class="khph">This is your only gun for the run. Press 1, 2 or 3.</p></div></div>
+<div class="overlay" id="khend" hidden role="dialog" aria-label="Kill house result"><div class="khpanel"><div id="khmedal"></div><b id="khtitle"></b><div id="khtime" class="num"></div><p id="khsub"></p><div id="khstats"></div><div id="khbtns"><button class="btn primary" type="button" id="khagain">Try again</button><button class="btn" type="button" id="khlock">Return to Locker</button></div><p id="khnote"></p></div></div>
 <div class="overlay" id="endscr" hidden role="dialog" aria-label="Match over"><div id="endcol"><div id="endbtns"><button class="btn primary" type="button" id="eagain">Play again</button><button class="btn" type="button" id="ereplay" hidden>Replay week</button><button class="btn" type="button" id="emenu">Main menu</button></div><p id="endnote"></p><p id="endcr" hidden></p></div></div>
 <div class="overlay" id="down" hidden>
   <h2>Downed</h2>
@@ -960,12 +1015,13 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
         <button class="mcd" type="button" role="radio" data-m="dm2" style="--mc:#ff5fa8"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="t1"></i><i class="t1"></i></span><span class="mctag">Team · 2v2</span><b>Team deathmatch</b><span class="mccap"></span></button>
         <button class="mcd" type="button" role="radio" data-m="dm4" style="--mc:#ffc23d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><i class="t0"></i><i class="t0"></i><em>vs</em><i class="t1"></i><i class="t1"></i><i class="t1"></i><i class="t1"></i></span><span class="mctag">Team · 4v4</span><b>Team deathmatch</b><span class="mccap"></span></button>
         <button class="mcd" type="button" role="radio" data-m="zr" style="--mc:#9dff4d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="zz"></i><i class="zz"></i><i class="zz"></i><i class="zz"></i></span><span class="mctag">Co-op · 2 players</span><b>Zombie Rumble</b><span class="mccap"></span></button>
+        <button class="mcd" type="button" role="radio" data-m="zre" style="--mc:#ff8a3d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="zz ze"></i><i class="zz ze"></i><i class="zz ze"></i><em>&#8734;</em></span><span class="mctag">Survival · co-op</span><b>Endless</b><span class="mccap"></span></button>
       </div>
     </div>
     <div class="mside" id="mside"><div class="mshd2"><span class="mctag" id="msideTag"></span><b id="msideT"></b></div>
       <div class="mpopts">
         <div id="msetup">
-          <select id="modesel" hidden><option value="zone">Zone 2v2: attack and defend</option><option value="dm1">Deathmatch 1v1</option><option value="dm2">Team deathmatch 2v2</option><option value="dm4">Team deathmatch 4v4</option><option value="zr">Zombie Rumble: co-op against Revenant waves</option></select>
+          <select id="modesel" hidden><option value="zone">Zone 2v2: attack and defend</option><option value="dm1">Deathmatch 1v1</option><option value="dm2">Team deathmatch 2v2</option><option value="dm4">Team deathmatch 4v4</option><option value="zr">Zombie Rumble: co-op against Revenant waves</option><option value="zre">Endless: Zombie Rumble until you fall</option></select>
           <div class="cap" id="modecap" hidden></div>
           <label for="wsel" hidden>Weapon<select id="wsel"><option value="rifle">Rifle</option><option value="smg">SMG</option><option value="br">Battle rifle</option><option value="sg">Shotgun</option><option value="lmg">LMG</option><option value="sniper">Sniper rifle</option></select></label>
           <div class="cap" id="wbuildcap" hidden></div>
@@ -973,13 +1029,15 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
           <select id="zrlen" hidden><option value="1">Full</option><option value="0">Short</option></select>
           <div id="zrweeks" role="radiogroup" aria-label="Week" hidden></div>
           <div class="mseg" id="zrseg" data-for="zrlen" role="radiogroup" aria-label="Broadcast length" hidden><span>Length</span><button type="button" role="radio" data-v="1">Full · 25 min</button><button type="button" role="radio" data-v="0">Short · 10 min</button></div>
+          <select id="zrdif" hidden><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option><option value="3">Brutal</option></select>
+          <div class="mseg" id="zrdseg" data-for="zrdif" role="radiogroup" aria-label="Revenant difficulty" hidden><span>Difficulty</span><button type="button" role="radio" data-v="0">Easy</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="2">Hard</button><button type="button" role="radio" data-v="3">Brutal</button></div>
           <select id="zrcarry" hidden><option value="1">Carry over</option><option value="0">Fresh start</option></select>
           <div class="mseg" id="zrcyseg" data-for="zrcarry" role="radiogroup" aria-label="Build" hidden><span>Build</span><button type="button" role="radio" data-v="1" id="zrcy1">Carry over</button><button type="button" role="radio" data-v="0">Fresh start</button></div>
           <div class="mseg" id="teamseg" data-for="teampref" role="radiogroup" aria-label="Team"><span>Team</span><button type="button" role="radio" data-v="-1">Auto</button><button type="button" role="radio" data-v="0" class="t0">Blue</button><button type="button" role="radio" data-v="1" class="t1">Orange</button></div>
         </div>
         <div class="mpp" data-p="play">
           <select id="diff" hidden><option value="0.6">Easy</option><option value="1" selected>Normal</option><option value="1.4">Hard</option></select>
-          <div class="mseg" data-for="diff" role="radiogroup" aria-label="Bot skill"><span>Bots</span><button type="button" role="radio" data-v="0.6">Easy</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="1.4">Hard</button></div>
+          <div class="mseg" id="diffseg" data-for="diff" role="radiogroup" aria-label="Bot difficulty"><span>Difficulty</span><button type="button" role="radio" data-v="0.6">Easy</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="1.4">Hard</button></div>
           <button id="practice" type="button" hidden>Start match</button>
         </div>
         <div class="mpp" data-p="online">
@@ -1015,6 +1073,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
   <div class="mszoom" role="group" aria-label="Zoom"><button class="btn" type="button" id="mszin" aria-label="Zoom in">+</button><button class="btn" type="button" id="mszout" aria-label="Zoom out">&minus;</button><button class="btn" type="button" id="mszfit" aria-label="Show the whole map">Fit</button></div>
   <div class="msinfo" aria-live="polite"><b id="msname"></b><span class="cap" id="mscap"></span></div>
   <div class="msbar">
+    <select id="endplan" hidden><option value="0">Random</option><option value="1">Starting map</option><option value="2">Playlist</option></select>
+    <div class="msplanw" id="msplanw" hidden><div class="mseg msplan" id="msplan" data-for="endplan" role="radiogroup" aria-label="Map order"><span>Maps</span><button type="button" role="radio" data-v="0">Random</button><button type="button" role="radio" data-v="1">Starting map</button><button type="button" role="radio" data-v="2">Playlist</button></div><div class="cap" id="msplanc"></div><button class="btn msplanchip" type="button" id="msplanchip" aria-label="Map order, tap to change"></button></div>
     <div class="msrow"><button class="btn msar" type="button" id="msprev" aria-label="Previous map">&#8249;</button><div class="maps" id="maps" role="radiogroup" aria-label="Map"></div><button class="btn msar" type="button" id="msnext" aria-label="Next map">&#8250;</button></div>
     <button class="btn primary mgo" type="button" id="msgo">Start match</button>
     <div class="cap" id="msnote"></div>
@@ -2129,7 +2189,7 @@ function packState(){
   const packDrops=L=>L&&L.length?L.map(d=>d.t==='w'?['w',d.i,r1(d.x),r1(d.z),d.e,d.sw.k,d.sw.r,d.sw.s,d.m==null?3:d.m]:d.t==='c'?['c',d.i,r1(d.x),r1(d.z),d.e,d.v]:d.m!=null?[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o,d.m]:[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o]):null;
   const mk=(tn,xs,withHits)=>{const o={...S,t:r(S.t),timer:r(S.timer),clock:r(S.clock),mft:r(S.mft||0),paneR:S.paneR?S.paneR.map(v=>v>0?r(v):0):undefined,armed:S.armed?{site:S.armed.site,t:r(S.armed.t)}:null,regen:(S.regen||[]).map(v=>v>0?r(v):0),
     players:S.players.map(p=>pl(p,xs))};delete o.tn;if(tn)o.tn=tunePack();
-    if(zr){const Z=S.zr,z={...Z,qs:Z.q.map(t=>ZTK.indexOf(t)).join('')};delete z.q;delete z.drops;delete z.cyd;delete z.maps;
+    if(zr){const Z=S.zr,z={...Z,qs:Z.q.map(t=>ZTK.indexOf(t)).join('')};delete z.q;delete z.drops;delete z.cyd;delete z.maps;delete z.plan;
       if(Z.ph!=='inter'){delete z.offers;delete z.picked;delete z.ready;delete z.rrN;delete z.gun;}
       if(!z.why)delete z.why;if(z.mine&&!z.mine.A&&!z.mine.B)delete z.mine;
       const dp=packDrops(Z.drops);if(dp)z.dp=dp;
@@ -4834,7 +4894,7 @@ function kbInput(code,down,repeat){
     else if(a==='reload')startReload();
     else if(a==='jump')me.jumpBuf=0.14;
     else if(a==='dash')me.dashBuf=0.12;
-    else if(a==='tune'){if(SB.on&&(DEVMODE||!SB.test))toggleSB();}
+    else if(a==='tune'){if(SB.on&&!SB.kh&&(DEVMODE||!SB.test))toggleSB();}
     else if(a==='settings')toggleSettings();
     else if(a==='track')mmSkip();
     else if(/^w[1-6]$/.test(a)){const zi=+a[1]-1;const wk=wheelKeys()[zi];if(WH.open){WH.hov=wk;closeWheel(true);}else if(S&&S.phase==='buy'){setWeapon(wk);}else choosePick(zi);}}
@@ -4906,7 +4966,7 @@ function lanceRelease(s,cw){me.lanceF=clamp(me.chgT/cw.chg,0,1);me.chgT=0;pullSh
 /* the gun you spawn with: your pick, unless it is locked (or a Zombie Rumble exclusive), then the first gun on your wheel */
 const prefOK=k=>!!W[k]&&!W[k].zr&&!gunLock(k);
 const myPref=()=>prefOK(me.wPref)?me.wPref:wheelKeys()[0];
-function setWeapon(k){if(!W[k]||(!SB.on&&!prefOK(k))||zrNoWheel())return;me.wPref=k;try{localStorage.setItem('za-w',k);}catch(e){}
+function setWeapon(k){if(KH.on)return;if(!W[k]||(!SB.on&&!prefOK(k))||zrNoWheel())return;me.wPref=k;try{localStorage.setItem('za-w',k);}catch(e){}
   const s=mySlot();const P=s>=0&&S?S.players[s]:null;
   if(S&&(S.phase==='buy'||SB.on)&&P&&P.st==='alive'&&me.w!==k){me.w=k;me.ammo=myW(k).mag;me.reloadT=0;showWeapon(k);blip(520,0.06,0.03,false,undefined,undefined,'ui');}
   lastPickerKey='';}
@@ -4954,7 +5014,7 @@ const wheelUI=makeWheel($('wheelHost'),{keys:true,onHover:k=>{if(!locked)wheelHo
 const deadWheel=makeWheel($('wpick'),{keys:false,selLabel:'next life',onHover:k=>deadWheel.set(me.wPref,k),onPick:k=>{setWeapon(k);deadWheel.set(me.wPref,null);}});
 function wheelHover(k){if(k===WH.hov)return;WH.hov=k;if(k)blip(760,0.03,0.015,false,'ui');if(WH.mode==='start'&&k)setWeapon(k);wheelUI.set(me.wPref,WH.hov);}
 function canHoldWheel(){if(zrNoWheel())return false;const s=mySlot();const P=s>=0&&S?S.players[s]:null;return !!(P&&P.st==='alive'&&(SB.on||S.phase==='buy')&&$('pause').hidden&&$('settings').hidden&&$('dead').hidden);}
-function openWheel(mode){if(WH.open&&WH.mode===mode)return;WH.open=true;WH.mode=mode;WH.hov=null;WH.vx=WH.vy=0;mouseDown=false;adsDown=false;
+function openWheel(mode){if(KH.on)return;if(WH.open&&WH.mode===mode)return;WH.open=true;WH.mode=mode;WH.hov=null;WH.vx=WH.vy=0;mouseDown=false;adsDown=false;
   $('wheelK').innerHTML=PAD.on?(mode==='start'?`Push a stick toward a weapon, then press ${pk('a')} to lock it in`:`Push a stick toward a weapon and let go of ${pk('y')} to equip it · ${pk('b')} cancels`):TOUCH.on?(mode==='start'?'Tap a weapon to lock it in':'Tap a weapon to equip it, or tap outside to close'):mode==='start'?`Move the mouse to a weapon, then click or press ${kbRange(6)} to lock in`:`Point at a weapon and let go of ${kbK('wheel')} to equip`;
   wheelUI.dot.setAttribute('cx',0);wheelUI.dot.setAttribute('cy',0);wheelUI.dot.style.display=locked?'':'none';
   $('wheel').classList.toggle('free',!locked);wheelUI.refresh();wheelUI.set(me.wPref,null);$('wheel').hidden=false;wheelTitle();}
@@ -6042,7 +6102,7 @@ function rgStart(){S.phase='live';S.t=0;S.timer=CFG.dmTime;S.rgz={};
     if(it.kind==='cover'&&it.vis){it.box.y1=it.h;it.box.stage=0;it.vis.hp=it.max;it.vis.look=0;it.vis.flash=0;it.vis.hit=0;coverBuildEnd(it.vis);setCoverLook(it.vis,0,-1);}}}
   if(!RG.init){RG.init=true;if(!RG.list.length)setTimeout(()=>{if(rgOn()&&!RG.list.length)rgDefault();},0);}}
 /* arena cover is put away while you are at the range and comes back when you leave it */
-function rgSync(){const want=rgOn();if(RG.root)RG.root.visible=want;$('rgread').hidden=!want||!RG.read;
+function rgSync(){const want=rgOn();if(!want&&KH.grp)khStop();if(RG.root)RG.root.visible=want;$('rgread').hidden=!want||!RG.read;
   if(want===RG.stowed)return;RG.stowed=want;
   COVER.forEach((b,i)=>{b.y1=want?0:coverHeight(b,b.stage);const v=coverVis[i];if(v)v.g.visible=!want;});midStow(want);
   for(const it of RG.list)if(it.box){const j=BOXES.indexOf(it.box);if(want&&j<0&&it.hp>0)BOXES.push(it.box);else if(!want&&j>=0)BOXES.splice(j,1);}
@@ -6063,17 +6123,17 @@ function rgTick(dt){rgSync();if(!RG.stowed)return;
       if(v.look===4&&dt>0){v.edge.visible=Math.sin(nowSec*31+it.id*2)>-0.55;if(Math.random()<dt*1.6)spawnSparks(v.cx+(Math.random()-.5)*v.w,v.hh+0.1,v.cz+(Math.random()-.5)*v.d,Math.random()<.5?0xff7a3a:v.neon,2,0,-1,0);
         if(Math.random()<dt*0.9)spawnDebris(v.cx+(Math.random()-.5)*v.w,v.hh-0.05,v.cz+(Math.random()-.5)*v.d,v.high,0.35,v.si,'core');}
       continue;}
-    if(it.downT>0){it.downT-=dt;const k=it.kind==='dummy'?clamp((RG.respawn-it.downT)/0.25,0,1):1;
+    if(it.downT>0&&it.kh==null){it.downT-=dt;const k=it.kind==='dummy'?clamp((RG.respawn-it.downT)/0.25,0,1):1;
       if(it.fig&&it.kind==='dummy')it.fig.rotation.x=-1.5*(it.downT<0.3?it.downT/0.3:k);
       if(it.downT<=0){it.downT=0;it.hp=it.max;if(it.bar)rgBar(it);if(it.fig)it.fig.rotation.x=0;}}
     if(it.flashM&&it.flash>0){it.flash-=dt*5;for(const m of it.flashM)m.emissiveIntensity=Math.max(0,it.flash)*0.9;}
-    const mv=RG_MV[it.move];if(!mv||!mv[0])continue;
+    const mv=RG_MV[it.move];if(!mv||!mv[0]||it.dead)continue;
     // strafing: accelerate toward the current direction, turn at the ends (random A-D also turns on a short timer)
     it.tt-=dt;if(it.move==='adad'&&it.tt<=0){it.tt=0.25+Math.random()*0.7;if(Math.random()<0.6)it.dir=-it.dir;}
     if(it.off*it.dir>=mv[1])it.dir=-it.dir;
     it.v+=clamp(it.dir*mv[0]-it.v,-28*dt,28*dt);const no=it.off+it.v*dt,nx=it.ox+it.ax*no,nz=it.oz+it.az*no;
     if(Math.abs(nx)>48.5||Math.abs(nz)>18.5||!freeAt(nx,nz)){it.dir=-it.dir;it.v=0;continue;}
-    it.off=no;it.x=nx;it.z=nz;it.g.position.set(nx,0,nz);}
+    it.off=no;it.x=nx;it.z=nz;it.g.position.x=nx;it.g.position.z=nz;}
   const now=performance.now();for(const it of RG.list)if(it.kind==='dummy'&&it.hp>0&&it.hp<it.max&&now-it.lastT>4000){it.hp=it.max;rgBar(it);}}
 function rgCoverBack(it){it.box.y1=it.h;it.box.stage=0;if(BOXES.indexOf(it.box)<0)BOXES.push(it.box);rebuildGrid();renderer.shadowMap.needsUpdate=true;
   const v=it.vis;if(v){v.hp=it.max;v.look=0;v.ecol.copy(lin(v.neon));v.edge.material.color.copy(v.ecol);v.emi=1.1*TOD.emi;v.mat.emissiveIntensity=v.emi;setCoverLook(v,0,-1);v.flash=1;v.holo.visible=true;v.clipW.constant=99;}
@@ -6104,9 +6164,9 @@ function rgCoverHit(it,dmg,hx,hy,hz,dx,dy,dz){if(it.hp<=0)return;it.hp=Math.max(
 function rgDeliver(){const a=RG.acc;RG.acc=null;if(!a||!a.size)return false;let head=false;const now=performance.now();
   for(const [it,e] of a){head=head||e.head;dmgNum(e.x,e.y,e.z,e.dmg,e.head);RG.hits++;
     let msg=`${Math.round(e.dmg)}${e.head?(it.kind==='target'?' bull':' head'):''} at ${e.dist.toFixed(1)} m`;
-    if(it.kind==='target')msg=`Ring ${e.ring} · `+msg;
+    if(it.kind==='target')msg=`Ring ${e.ring} · `+msg;if(it.kind==='target'&&it.kh!=null)khHit(it);
     if(it.kind==='dummy'){if(it.hp>=it.max||now-it.lastT>4000){it.hits=0;it.firstT=now;}it.lastT=now;it.hits++;it.hp-=e.dmg;it.flash=1;
-      if(it.hp<=0){it.hp=0;it.downT=RG.respawn;const tt=(now-it.firstT)/1000;msg+=` · down in ${it.hits} hit${it.hits>1?'s':''}, ${tt.toFixed(2)} s`;
+      if(it.hp<=0){it.hp=0;it.downT=RG.respawn;if(it.kh!=null)khHit(it);const tt=(now-it.firstT)/1000;msg+=` · down in ${it.hits} hit${it.hits>1?'s':''}, ${tt.toFixed(2)} s`;
         $('confirm').classList.remove('multi');$('confirm').textContent='Dummy down';confirmT=1.3;setTimeout(()=>{hitCue('kill');killMark();},0);}
       rgBar(it);}
     RG.read=msg;}
@@ -6125,8 +6185,8 @@ const rgRole=()=>S&&S.armed?'def':'atk';
 function rgSiteTick(dt){for(const p of S.players){if(p.bot||p.st!=='alive')continue;
     zrDashHit(p,dt);
     // after arming or defusing, F has to be let go before the next one starts
-    if(p.rgRel){if(p.use){p.ak=null;p.ap=0;p.at=-1;continue;}p.rgRel=false;}const was=!!S.armed;actions(p,dt,rgRole());if(!!S.armed!==was)p.rgRel=true;}
-  if(S.armed){S.armed.t-=dt;if(S.armed.t<=0){const k=S.armed.site;S.armed=null;feed(`Charge detonated at ${k}`);blastGo(k);}}}
+    if(p.rgRel){if(p.use){p.ak=null;p.ap=0;p.at=-1;continue;}p.rgRel=false;}if(KH.on){p.ak=null;p.ap=0;p.at=-1;continue;}/* no bomb sites inside a kill house */const was=!!S.armed;actions(p,dt,rgRole());if(!!S.armed!==was)p.rgRel=true;}
+  if(S.armed){S.armed.t-=dt;if(S.armed.t<=0){const k=S.armed.site;S.armed=null;feed(`Charge detonated at ${k}`);blastGo(k);}}khTick(dt);}
 function rgArm(k){if(!rgOn()||S.armed)return;S.armed={site:k,t:CFG.fuse};feed(`Charge armed at ${k} (sandbox)`);}
 function rgGoSite(k){const P=sbMe();if(!P||P.st!=='alive')return;const st=SITES[k];me.x=st.x-2;me.z=st.z;me.y=0;me.vy=me.vx=me.vz=0;P.x=me.x;P.z=me.z;me.yaw=-Math.PI/2;me.pitch=-0.25;}
 function rgMapUI(el,mk){el.append(mk('h3','','Map and its hazards'));
@@ -6168,6 +6228,218 @@ function rgSiteUI(el,mk){el.append(mk('h3','','Bomb sites'));
   if(S&&S.armed){ab('Detonate now',()=>{if(S.armed)S.armed.t=0.01;});ab('Defuse now',()=>{S.armed=null;feed('Charge defused (sandbox)');});}
   else{ab('Arm at A now',()=>rgArm('A'));ab('Arm at B now',()=>rgArm('B'));}el.append(b);
   for(const [k,t,lo,hi,st] of [['fuse','Fuse (s)',5,90,1],['arm','Arm time (s)',0.5,15,0.5],['defuse','Defuse time (s)',0.5,15,0.5]])devKnob(el,t,lo,hi,st,()=>CFG[k],v=>{CFG[k]=v;sbSave();},CFG0[k]);}
+/* ---------- kill houses ----------
+   Timed runs through walled rooms built at the range (on Yard, the map with a clear midfield). Walk in through the doorway
+   to start the clock; each room's targets pop up as you enter: red ringed boards drop with one hit, dummies take their full
+   HP, Revenants come at you. Blue boards with a white X are don't-shoot: each one hit adds KH.pen seconds. Clearing a room
+   (every wave of it) drops the door to the next. The final time (clock plus penalties) earns gold, silver or bronze. Dying
+   ends the run. Several layouts (KH_LAYOUTS); the Sandbox picks one, Locker trials get one per upgrade level. Best time and
+   medal per layout are kept in this browser (za-kh). Range props: never sent online. */
+const KH_Z=8,KH_H=3.2,KH_LOW=1.1,KH_TH=0.4,KH_GAP=2.6;
+/* a layout: x = room boundaries (west to east), dz = doorway z in each boundary but the last (0 = the entrance), w = extra
+   walls [x0,x1,z0,z1,height] (height KH_LOW makes waist-high cover), r = rooms, each a list of props: k t (board), ns
+   (don't-shoot), d (dummy), z (Revenant: t type, e elite); m movement (strafe, fast, adad); v wave (a room's wave 1 pops up
+   once wave 0 is down); g/s gold and silver times */
+const KH_LAYOUTS=[
+  {id:'shoot',n:'Shoot House',d:'Four rooms with a blind corner, Revenants at the end.',g:35,s:50,x:[-29,-14.5,0,14.5,29],dz:[0,5,-5,5],
+    w:[[6.3,6.7,-7.8,1.5,KH_H]],
+    r:[[{k:'t',x:-20,z:-4},{k:'t',x:-16.5,z:3},{k:'t',x:-23,z:6.2},{k:'ns',x:-18,z:-0.5}],
+      [{k:'d',x:-6.5,z:-5},{k:'d',x:-4.5,z:1,m:'strafe'},{k:'t',x:-1.5,z:6.5},{k:'t',x:-10.5,z:-6.5},{k:'ns',x:-7.5,z:-1.5}],
+      [{k:'t',x:3,z:6.5},{k:'t',x:11,z:-6},{k:'d',x:12.5,z:-1.5,m:'fast'},{k:'ns',x:9.5,z:-3},{k:'t',x:9.5,z:-6.8},{k:'ns',x:12.5,z:6.5}],
+      [{k:'z',t:'sham',x:25.5,z:-4},{k:'z',t:'sham',x:27,z:0},{k:'z',t:'sham',x:25.5,z:4},{k:'z',t:'sprint',x:28,z:-1.5},{k:'t',x:28.3,z:6.8},{k:'t',x:28.3,z:-6.8},{k:'ns',x:23.5,z:6.6}]]},
+  {id:'cells',n:'Cell Block',d:'Five tight cells round a pillar each. Hostages stand right next to the threats.',g:42,s:60,x:[-29,-17.4,-5.8,5.8,17.4,29],dz:[0,-5,5,-5,5],
+    w:[[-24,-22.4,-0.8,0.8,KH_H],[-12.4,-10.8,-0.8,0.8,KH_H],[-0.8,0.8,-0.8,0.8,KH_H],[10.8,12.4,-0.8,0.8,KH_H],[22.4,24,-0.8,0.8,KH_H]],
+    r:[[{k:'t',x:-19,z:-5.5},{k:'ns',x:-19,z:-4.4},{k:'t',x:-21,z:4},{k:'t',x:-26.5,z:-6.5}],
+      [{k:'d',x:-8,z:3},{k:'ns',x:-8,z:4.4},{k:'t',x:-10,z:-6.5},{k:'ns',x:-9,z:-6.5},{k:'t',x:-14.5,z:6.5}],
+      [{k:'t',x:3.5,z:-3},{k:'ns',x:3.5,z:-4.2},{k:'d',x:-3.5,z:-6,m:'strafe'},{k:'t',x:4.5,z:6.5}],
+      [{k:'t',x:15.5,z:-6.6},{k:'ns',x:14.3,z:-6.6},{k:'d',x:14.5,z:3,m:'adad'},{k:'t',x:8,z:6.6},{k:'ns',x:9.2,z:6.6}],
+      [{k:'z',t:'sprint',x:27,z:5},{k:'z',t:'sprint',x:27,z:-5},{k:'z',t:'sprint',x:27.5,z:0},{k:'ns',x:28.3,z:3},{k:'t',x:28.3,z:-2.5}]]},
+  {id:'hall',n:'Long Hall',d:'A snaking 38 m hall of baffles with movers at the far end, then a crowd.',g:45,s:65,x:[-29,-19,19,29],dz:[0,-5,5],
+    w:[[-12.2,-11.8,-7.8,2,KH_H],[-3.2,-2.8,-2,7.8,KH_H],[5.8,6.2,-7.8,2,KH_H],[12.8,13.2,-2,7.8,KH_H]],
+    r:[[{k:'t',x:-20,z:6.5},{k:'t',x:-20,z:-1},{k:'ns',x:-22,z:3}],
+      [{k:'t',x:-14,z:6.5},{k:'t',x:-5,z:-6.5},{k:'ns',x:-7,z:4.5},{k:'d',x:2,z:-5,m:'strafe'},{k:'t',x:4,z:6.5},{k:'d',x:10,z:5,m:'fast'},{k:'ns',x:10,z:-6},{k:'t',x:17.5,z:-6.5},{k:'d',x:17,z:0,m:'adad'}],
+      [{k:'z',t:'sham',x:26,z:-5},{k:'z',t:'sham',x:27,z:-2},{k:'z',t:'sham',x:27,z:2},{k:'z',t:'sham',x:26,z:5},{k:'z',t:'sham',x:28,z:0,e:1},{k:'t',x:28.3,z:-6.8}]]},
+  {id:'pit',n:'The Pit',d:'A big room behind waist-high cover: two waves of Revenants, then a last quick room.',g:48,s:70,x:[-29,-17,17,29],dz:[0,0,-5],
+    w:[[-10,-8.8,-5,-2,KH_LOW],[-10,-8.8,2,5,KH_LOW],[-0.6,0.6,-1.5,1.5,KH_LOW],[7.4,8.6,-6.5,-3.5,KH_LOW],[7.4,8.6,3.5,6.5,KH_LOW]],
+    r:[[{k:'t',x:-20,z:-5},{k:'t',x:-18.5,z:5},{k:'ns',x:-21,z:0}],
+      [{k:'t',x:16.3,z:-6.8},{k:'t',x:16.3,z:6.8},{k:'ns',x:16.3,z:0},{k:'z',t:'sham',x:13,z:-4},{k:'z',t:'sham',x:14,z:0},{k:'z',t:'sham',x:13,z:4},{k:'z',t:'sham',x:11,z:-1},
+       {k:'z',t:'sprint',x:14,z:-5,v:1},{k:'z',t:'sprint',x:14,z:5,v:1},{k:'z',t:'sham',x:15,z:0,e:1,v:1},{k:'t',x:3,z:6.8,v:1}],
+      [{k:'t',x:27,z:5},{k:'ns',x:25.5,z:5.6},{k:'d',x:24,z:-1,m:'strafe'},{k:'t',x:28.3,z:-4},{k:'ns',x:28.3,z:-2.8}]]},
+  {id:'maze',n:'The Maze',d:'Four rooms of short walls and blind corners. Boards wait round every turn.',g:44,s:62,x:[-29,-15,0,14,29],dz:[0,6,-6,0],
+    w:[[-24,-19,0.8,1.2,KH_H],[-8.2,-7.8,-2,7.8,KH_H],[-7.8,-4,-2.2,-1.8,KH_H],[5,6.4,-4.7,-3.3,KH_H],[5,6.4,2.3,3.7,KH_H],[18,25,2.8,3.2,KH_H],[18,25,-3.2,-2.8,KH_H]],
+    r:[[{k:'t',x:-21.5,z:6.5},{k:'t',x:-17,z:3},{k:'ns',x:-26,z:6.5},{k:'t',x:-17,z:-6.5}],
+      [{k:'t',x:-11,z:7},{k:'d',x:-11,z:2,m:'strafe'},{k:'t',x:-5,z:4},{k:'ns',x:-6,z:6.5},{k:'t',x:-2,z:-6.5},{k:'ns',x:-12,z:-6.5}],
+      [{k:'t',x:8,z:-4},{k:'ns',x:8,z:3},{k:'d',x:12,z:-6.5,m:'adad'},{k:'t',x:12.5,z:6.5},{k:'t',x:2,z:6.5}],
+      [{k:'z',t:'sham',x:22,z:0},{k:'z',t:'sprint',x:27,z:0},{k:'t',x:21.5,z:6.5},{k:'ns',x:23,z:6.5},{k:'t',x:21.5,z:-6.5},{k:'z',t:'sham',x:27,z:-6,e:1},{k:'z',t:'sham',x:27,z:6}]]}];
+const KH={refund:0.5,last:'',wk:'',offer:[],trial:null,prevMap:null,sel:'random',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
+/* a random kill house for each playthrough, never the one you just ran */
+function khRandLay(){const c=KH_LAYOUTS.filter(l=>l.id!==KH.last);const L=c[Math.floor(Math.random()*c.length)]||KH_LAYOUTS[0];KH.last=L.id;return L.id;}
+function khL(){return KH.L||KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0];}
+function khSave(){if(KH.save)return KH.save;let o=null;try{o=JSON.parse(localStorage.getItem('za-kh')||'null');}catch(e){}o=(o&&typeof o==='object')?o:{};if(!o.b||typeof o.b!=='object')o.b={};return KH.save=o;}
+let KHM=null;
+function khMats(){if(KHM)return KHM;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#1f5fe0';g.beginPath();g.arc(128,128,128,0,Math.PI*2);g.fill();g.lineWidth=14;g.strokeStyle='#f4f8ff';g.beginPath();g.arc(128,128,112,0,Math.PI*2);g.stroke();
+  g.lineWidth=30;g.lineCap='round';g.beginPath();g.moveTo(70,70);g.lineTo(186,186);g.moveTo(186,70);g.lineTo(70,186);g.stroke();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  KHM={ns:new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.3,roughness:0.9}),
+    wall:new THREE.MeshStandardMaterial({color:0x56607a,roughness:0.7,metalness:0.25,emissive:0x18233a,emissiveIntensity:1}),strip:new THREE.MeshBasicMaterial({color:lin(NEON.cy),toneMapped:false}),
+    door:new THREE.MeshStandardMaterial({color:0x3a1c22,roughness:0.6,metalness:0.4,emissive:0xff3040,emissiveIntensity:0.12}),
+    trim:new THREE.MeshBasicMaterial({color:lin(NEON.am),toneMapped:false}),dtrim:new THREE.MeshBasicMaterial({color:lin(0xff3040),toneMapped:false}),
+    box:new THREE.BoxGeometry(1,1,1)};return KHM;}
+function khBox(x0,x1,z0,z1,door,h){h=h||KH_H;const M=khMats(),b={x0,x1,z0,z1,y0:0,y1:h,h0:h,wall:true,solid:true,kh:1};BOXES.push(b);KH.boxes.push(b);
+  const g=new THREE.Group(),w=x1-x0,d=z1-z0,m=new THREE.Mesh(M.box,door?M.door:M.wall);m.scale.set(w,h,d);m.position.y=h/2;m.castShadow=m.receiveShadow=true;g.add(m);
+  const tr=new THREE.Mesh(M.box,door?M.dtrim:M.trim);tr.scale.set(w+0.02,0.07,d+0.02);tr.position.y=h-0.12;g.add(tr);
+  if(!door)for(const y of h>2?[0.08,1.15]:[0.08]){const s=new THREE.Mesh(M.box,M.strip);s.scale.set(w+0.02,y<0.5?0.04:0.03,d+0.02);s.position.y=y;g.add(s);}
+  if(door)for(const y of [0.6,1.6]){const s=new THREE.Mesh(M.box,M.dtrim);s.scale.set(w+0.02,0.05,d+0.02);s.position.y=y;g.add(s);}
+  g.position.set((x0+x1)/2,0,(z0+z1)/2);g.traverse(o=>{o.userData.noMerge=true;});KH.grp.add(g);b.g=g;return b;}
+/* build the walls: the long north and south walls, the entrance wall, a divider (with a door) between rooms, the end wall, inner walls */
+function khBuild(){const L=khL(),X=L.x,n=X.length-1;KH.grp=new THREE.Group();KH.grp.userData.noMerge=true;rgRoot().add(KH.grp);const T=KH_TH/2,x0=X[0],x1=X[n];
+  khBox(x0-T,x1+T,KH_Z-T,KH_Z+T);khBox(x0-T,x1+T,-KH_Z-T,-KH_Z+T);khBox(x1-T,x1+T,-KH_Z+T,KH_Z-T);
+  for(let i=0;i<n;i++){const x=X[i],dz=L.dz[i],g=KH_GAP/2;
+    if(dz-g>-KH_Z+T)khBox(x-T,x+T,-KH_Z+T,dz-g);if(dz+g<KH_Z-T)khBox(x-T,x+T,dz+g,KH_Z-T);
+    KH.doors[i]=i?khBox(x-T,x+T,dz-g,dz+g,true):null;}
+  for(const w of L.w||[])khBox(w[0],w[1],w[2],w[3],false,w[4]);
+  rebuildGrid();renderer.shadowMap.needsUpdate=true;}
+function khFree(){if(KH.grp){if(KH.grp.parent)KH.grp.parent.remove(KH.grp);KH.grp=null;}
+  for(const b of KH.boxes){const j=BOXES.indexOf(b);if(j>=0)BOXES.splice(j,1);}KH.boxes.length=0;KH.doors.length=0;}
+/* pop up wave v of room r, facing the doorway you come in by */
+function khRoom(r,v){v=v|0;KH.room=r;KH.wave=v;const L=khL(),fx=L.x[r],fz=L.dz[r];ZB.hunt=true;
+  for(const q of L.r[r]){if((q.v|0)!==v)continue;const x=q.x,z=q.z;
+    if(q.k==='z'){const zo=zSpawn(q.t,x,z,Math.atan2(fx-x,fz-z),!!q.e);if(zo){zo.kh=r;KH.zs.push(zo);}continue;}
+    const it=rgAdd(q.k==='d'?'dummy':'target',{x,z,move:q.m||'still'});if(!it)continue;
+    it.kh=r;it.ns=q.k==='ns';it.rise=0;it.fall=0;if(it.kind==='target'&&!q.m)it.move='kh';
+    let ux=fx-x,uz=fz-z;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;it.yaw=Math.atan2(ux,uz);it.ax=-uz;it.az=ux;it.g.rotation.y=it.yaw;it.g.position.y=-1.6;
+    if(it.ns)it.g.traverse(o=>{if(o.isMesh&&Array.isArray(o.material))o.material=[o.material[0],khMats().ns,khMats().ns];});}}
+function khWaves(r){let n=0;for(const q of khL().r[r])n=Math.max(n,(q.v|0)+1);return n;}
+function khStop(){khEndHide();khPickHide();KH.wk='';if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;for(const it of [...RG.list])if(it.kh!=null)rgRemove(it);
+  for(const z of KH.zs){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}KH.zs.length=0;khFree();rebuildGrid();renderer.shadowMap.needsUpdate=true;$('khhud').hidden=true;}
+/* lay=a layout id to run (the Sandbox picker's when left out; 'random' picks one) */
+function khStart(lay){if(!rgOn())return;khStop();lay=typeof lay==='string'?lay:KH.sel;if(lay==='random')lay=khRandLay();
+  KH.L=KH_LAYOUTS.find(l=>l.id===lay)||KH_LAYOUTS[0];
+  const go=()=>{if(!rgOn())return;khStop();rgClear();zClear();if(S)S.armed=null;khBuild();
+    KH.on=true;KH.go=false;KH.t=0;KH.ns=0;KH.done=null;KH.fail='';KH.room=-1;KH.wave=0;const P=sbMe();if(P){if(P.st!=='alive'){P.st='alive';P.hp=100;}rgHome(P);me.x=P.x;me.z=P.z;me.y=0;me.vx=me.vy=me.vz=0;me.yaw=-Math.PI/2;me.pitch=0;}
+    RG.shots=RG.hits=0;RG.read='';KH.endShown=false;khEndHide();toggleSB(false);khHud(true);khPickShow();};
+  if(MAP.id!=='yard'&&net.mode==='solo'){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';readMenu();restartMatch();toggleSB(true);setTimeout(go,0);}else go();}
+/* a hit on a kill house prop (called from rgDeliver once a board is hit or a dummy drops) */
+function khHit(it){if(it.downT>=1e8)return;it.downT=1e9;it.dead=true;
+  if(it.ns){KH.ns++;feed(`Don't-shoot board hit: +${KH.pen} s`);$('confirm').classList.remove('multi');$('confirm').textContent=`+${KH.pen} s`;confirmT=1.1;}}
+function khLeft(r){let n=0;for(const it of RG.list)if(it.kh===r&&!it.ns&&!it.dead)n++;for(const z of KH.zs)if(z.kh===r&&z.st!=='dead')n++;return n;}
+/* host side, every tick while the range is live */
+function khTick(dt){if(!KH.on)return;
+  /* the map's boxes were rebuilt under us (start-up map prewarm, a settings reload): put the walls back on Yard, give up elsewhere */
+  if(!KH.boxes.length||BOXES.indexOf(KH.boxes[0])<0){if(MAP.id!=='yard'||!KH.boxes.length){khStop();return;}for(const b of KH.boxes)if(BOXES.indexOf(b)<0)BOXES.push(b);rebuildGrid();renderer.shadowMap.needsUpdate=true;}
+  for(const it of RG.list){if(it.kh==null)continue;
+    if(it.rise<1){it.rise=Math.min(1,it.rise+dt/0.3);it.g.position.y=-1.6*(1-it.rise)*(1-it.rise);}
+    if(it.dead&&it.fall<1){it.fall=Math.min(1,it.fall+dt/0.25);if(it.kind==='dummy'&&it.fig)it.fig.rotation.x=-1.5*it.fall;else it.g.position.y=-1.5*it.fall;}}
+  for(const d of KH.doors)if(d&&d.open&&d.g.position.y>-KH_H)d.g.position.y=Math.max(-KH_H,d.g.position.y-dt*KH_H/0.45);
+  const P=sbMe(),L=khL(),n=L.x.length-1;
+  if(!KH.go&&!KH.done){if(P&&P.st==='alive'&&KH.wk&&P.x>L.x[0]+0.3&&Math.abs(P.z)<KH_Z){KH.go=true;KH.t=0;khRoom(0,0);}}
+  else if(KH.go){KH.t+=dt;
+    if(!P||P.st!=='alive'){KH.go=false;KH.done={fail:true};KH.doneT=0;feed('Kill house: you went down. Run over');khSettle('down',KH.t);}
+    else if(KH.room>=0&&khLeft(KH.room)===0){const r=KH.room;const cf=t=>{$('confirm').classList.remove('multi');$('confirm').textContent=t;confirmT=1;};
+      if(KH.wave+1<khWaves(r)){khRoom(r,KH.wave+1);cf('Next wave');}
+      else if(r<n-1){const d=KH.doors[r+1];d.open=true;d.y1=0;rebuildGrid();renderer.shadowMap.needsUpdate=true;khRoom(r+1,0);cf('Room clear');}
+      else khFinish();}}
+  if(KH.done){KH.doneT+=dt;if(!KH.endShown&&KH.doneT>(KH.done.fail?1.6:1.1)){KH.endShown=true;khEndShow();}}khHud();}
+/* a Locker trial's gold time gets 3 s tighter for each upgrade level past the first (never under 70% of the layout's) */
+function khGold(){const g=khL().g;return KH.trial?Math.max(Math.round(g*0.7),g-3*(KH.trial.lv-1)):g;}
+function khMedal(t){return t<=khGold()?'gold':t<=Math.max(khL().s,khGold())?'silver':'bronze';}
+function khFinish(){KH.go=false;const L=khL(),tot=KH.t+KH.ns*KH.pen,md=khMedal(tot),s=khSave(),rank={bronze:1,silver:2,gold:3},b=s.b[L.id]||(s.b[L.id]={});
+  const pb=!(b.t>0)||tot<b.t;if(pb)b.t=+tot.toFixed(2);if(!b.md||rank[md]>rank[b.md])b.md=md;b.runs=(b.runs|0)+1;try{localStorage.setItem('za-kh',JSON.stringify(s));}catch(e){}
+  KH.done={t:KH.t,tot,md,pb};KH.doneT=0;khSettle(md,tot);feed(`${L.n} cleared in ${tot.toFixed(2)} s: ${md}${pb?' (best)':''}`);setTimeout(()=>hitCue('kill'),0);rgUI();}
+const khClock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=true;return;}let s,cls='';
+  const T=KH.trial,back=`Esc, then Back to Locker`;
+  if(T&&KH.done){const L=ZLOCK[T.k];cls=KH.done.fail?'':KH.done.md;s=T.ok?`GOLD · ${KH.done.tot.toFixed(2)} s · ${L.n} level ${T.lv} earned · ${back}`:
+    `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv}${T.ref?` lost, ${T.ref} of ${T.cost} Credits back`:` and ${T.cost} Credits lost`} · ${back}`;}
+  else if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
+  else if(KH.done){const d=KH.done;cls=d.md;s=`${d.md.toUpperCase()} · ${d.tot.toFixed(2)} s${KH.ns?` (${d.t.toFixed(2)} + ${KH.ns}×${KH.pen} s)`:''}${d.pb?' · new best':''} · Range tab (T) to run it again`;}
+  else if(!KH.go&&!KH.wk)s=`${khL().n} · pick your gun`;
+  else if(!KH.go)s=T?`${khL().n} · ${ZLOCK[T.k].n} level ${T.lv} · gold under ${khGold()} s · walk through the doorway to start`:`${khL().n} · gold under ${khGold()} s · walk through the doorway to start the clock`;
+  else{const pen=KH.ns*KH.pen;s=`${khL().n} · room ${KH.room+1}/${khL().x.length-1}${khWaves(KH.room)>1?` wave ${KH.wave+1}/${khWaves(KH.room)}`:''} · ${khLeft(KH.room)} left · ${khClock(KH.t+pen)}${pen?` (+${pen} s)`:''}`;}
+  if(s!==KH.hudS||force){KH.hudS=s;el.textContent=s;el.className='hud '+cls;}el.hidden=false;}
+/* Locker trials: every Locker upgrade is earned in the kill house. The Credits are paid when the run starts; gold grants the
+   level, silver refunds KH.refund of the Credits, anything else (bronze, going down, leaving) loses them. Runs like the Workshop's range test
+   (SB.on with no dev tools), on Yard, with no god mode or infinite ammo. The last result shows in the Locker (ZCAMP.khr). */
+function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Math.min(L.cost.length,o[k]|0);if(lv>=L.cost.length||!zcShelfOpen(L.shelf||1))return;
+  const cost=L.cost[lv];if((ZCAMP.cr|0)<cost)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.khr={k,lv:lv+1,cost,md:'left',at:Date.now()};zcSave();
+  lockOpen(false);KH.trial={k,lv:lv+1,cost,ok:false,done:false,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};
+  if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;
+  RG.init=true;tuneApply();startSolo();khStart('random');$('pleave').textContent='Back to Locker';}
+/* which kill house a Locker upgrade level is run in: each upgrade walks through the layouts, a different one per level */
+function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
+  ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,lay:khL().n,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
+  if(md==='silver'){T.ref=Math.round(T.cost*KH.refund);ZCAMP.cr=(ZCAMP.cr|0)+T.ref;ZCAMP.khr.ref=T.ref;}
+  if(T.ok){ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[T.k]=Math.max(ZCAMP.lk[T.k]|0,T.lv);feed(`${ZLOCK[T.k].n} level ${T.lv} earned`);}else feed(`${ZLOCK[T.k].n} level ${T.lv} lost`);zcSave();}
+/* leaving the match: put the menu's map back, end any Locker trial (a run left unfinished is lost), back to the Locker */
+function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
+/* the end screen: success (gold in a Locker trial) or failure, with Try again (pays the entry again; greyed out when you
+   can't afford it) and Return to Locker. Sandbox runs get Run again and Back to the range. Mouse, touch, keys and pad. */
+const KHE={i:0};
+function khEndShow(){const el=$('khend'),D=KH.done,T=KH.trial,L=khL();if(!el||!D)return;
+  const fail=!!D.fail||(T?!T.ok:D.md==='bronze'),md=D.fail?'down':D.md,G=khGold(),acc=RG.shots?Math.round(100*Math.min(RG.hits,RG.shots)/RG.shots):0;
+  el.className='overlay '+(fail?'fail':'ok');
+  $('khmedal').className=md;$('khmedal').textContent=D.fail?'WENT DOWN':md.toUpperCase();
+  $('khtitle').textContent=T?(T.ok?'Upgrade earned':'Run failed'):(D.fail?'Run over':md==='gold'?'Gold run':'Run complete');
+  const tm=D.fail?KH.t:D.tot;$('khtime').innerHTML=`${tm.toFixed(2)} s<small>${D.fail?'before you went down':md==='gold'?`gold under ${G} s`:`${(tm-G).toFixed(2)} s off gold (${G} s)`}</small>`;
+  let sub='';if(T){const U=ZLOCK[T.k],mx=T.ok&&T.lv>=U.cost.length;
+    sub=T.ok?`${U.n} level ${T.lv} is yours${mx?' · now maxed':''}`:`${U.n} level ${T.lv} lost · `+(T.ref?`${T.ref} of ${T.cost} Credits back`:`${T.cost} Credits lost`);}
+  else sub=`${L.n}`+(D.pb&&!D.fail?' · new best':'');
+  $('khsub').textContent=sub;
+  const st=[[KH.ns,`don't-shoot hit${KH.ns===1?'':'s'}${KH.ns?` (+${KH.ns*KH.pen} s)`:''}`],[acc+'%','accuracy'],[L.n,'']];st[2][1]='';
+  if(T)st.push([(ZCAMP.cr|0).toLocaleString('en-US'),'Credits in your Locker']);
+  $('khstats').replaceChildren(...st.map(([a,b])=>{const d=document.createElement('span'),x=document.createElement('b');x.textContent=a;d.append(x,document.createTextNode(b));return d;}));
+  const ag=$('khagain'),lk=$('khlock');let note='';
+  if(T){ag.hidden=!fail;const cost=T.cost,have=ZCAMP.cr|0;ag.textContent=`Try again · ${cost} Credits`;ag.disabled=have<cost;lk.textContent='Return to Locker';
+    if(fail&&have<cost)note=`You need ${cost} Credits to try again; you have ${have.toLocaleString('en-US')}. Win more in Zombie Rumble.`;}
+  else{ag.hidden=false;ag.disabled=false;ag.textContent='Run again';lk.textContent='Back to the range';}
+  $('khnote').textContent=note;lk.classList.toggle('primary',!fail||ag.disabled||!T);ag.classList.toggle('primary',fail&&!ag.disabled||!T);
+  el.hidden=false;document.body.classList.add('ended');closeWheel(false);WH.auto=false;touchRelease();kbReleaseAll();
+  if(!$('pause').hidden){$('pause').hidden=true;toggleSettings(false);}if(locked)document.exitPointerLock();
+  khEndFocus(0,!!PAD.on);}
+function khEndHide(){const el=$('khend');if(!el||el.hidden)return;el.hidden=true;if($('endscr').hidden)document.body.classList.remove('ended');for(const b of $('khbtns').children)b.classList.remove('pad');}
+function khEndFocus(i,pad){const bs=[...$('khbtns').children].filter(b=>!b.hidden&&!b.disabled);if(!bs.length)return;KHE.i=(i+bs.length)%bs.length;
+  for(const b of $('khbtns').children)b.classList.toggle('pad',!!pad&&b===bs[KHE.i]);try{bs[KHE.i].focus({preventScroll:true});}catch(e){}}
+/* Try again: pay the same entry again and rerun the same kill house at once */
+function khAgain(){const T=KH.trial;blip(660,0.05,0.03,false,'ui');
+  if(!T){khEndHide();khStart();return;}
+  if((ZCAMP.cr|0)<T.cost)return;ZCAMP.cr=(ZCAMP.cr|0)-T.cost;ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,md:'left',at:Date.now()};zcSave();
+  T.done=false;T.ok=false;T.ref=0;const P=sbMe();if(P){P.hp=100;P.st='alive';}khEndHide();khStart('random');}
+function khToLocker(){blip(520,0.05,0.03,false,'ui');if(KH.trial){leaveMatch();return;}khEndHide();khStop();rgDefault();}
+$('khagain').addEventListener('click',()=>{if(!$('khagain').disabled)khAgain();});$('khlock').addEventListener('click',khToLocker);
+document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.code;
+  if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i-1,true);}
+  else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i+(e.shiftKey&&c==='Tab'?-1:1),true);}
+  else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const b=[...$('khbtns').children].filter(b=>!b.hidden&&!b.disabled)[KHE.i];if(b)b.click();}
+  else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
+/* before each playthrough: three random PvP guns as cards; the pick is the only gun for the run (your Workshop build for
+   it, wheel and number keys locked). Keys 1-3 or arrows + Enter, tap, click or pad. */
+function khPickShow(){const pool=PVPK.slice();KH.offer=[];while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
+  const el=$('khpick'),box=$('khcards');if(!el)return;$('khpickL').textContent=`${khL().n} · ${khL().d}`;
+  box.replaceChildren(...KH.offer.map((k,i)=>{const b=document.createElement('button');b.type='button';b.className='khcard';
+    const n=document.createElement('span');n.className='kn';n.textContent=i+1;const t=document.createElement('b');t.textContent=W[k].name;
+    const d=document.createElement('span');d.className='kd';d.textContent=WDESC[k]||'';const st=document.createElement('span');st.className='ks';st.textContent=wStats(k);
+    const bd=document.createElement('span');bd.className='kb';bd.textContent='Your build: '+buildOf(k).n;b.append(n,t,d,st,bd);b.addEventListener('click',()=>khPick(k));return b;}));
+  el.hidden=false;document.body.classList.add('ended');closeWheel(false);WH.auto=false;touchRelease();kbReleaseAll();if(locked)document.exitPointerLock();KHE.p=0;khPickFocus(0,!!PAD.on);}
+function khPickHide(){const el=$('khpick');if(!el||el.hidden)return;el.hidden=true;if($('endscr').hidden&&$('khend').hidden)document.body.classList.remove('ended');}
+function khPickFocus(i,pad){const bs=[...$('khcards').children];if(!bs.length)return;KHE.p=(i+bs.length)%bs.length;for(const b of bs)b.classList.toggle('pad',!!pad&&b===bs[KHE.p]);try{bs[KHE.p].focus({preventScroll:true});}catch(e){}}
+function khPick(k){if(!W[k]||!KH.on)return;KH.wk=k;me.w=k;me.ammo=myW(k).mag;me.reloadT=0;me.chgT=0;showWeapon(k);blip(660,0.05,0.03,false,'ui');khPickHide();khHud(true);autoLock(true);}
+document.addEventListener('keydown',e=>{if(!$('khpick')||$('khpick').hidden)return;const c=e.code;const m=/^(Digit|Numpad)([1-3])$/.exec(c);
+  if(m){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[+m[2]-1];if(k)khPick(k);}
+  else if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p-1,true);}
+  else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p+(e.shiftKey&&c==='Tab'?-1:1),true);}
+  else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[KHE.p];if(k)khPick(k);}
+  else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
+function khUI(el,mk){el.append(mk('h3','','Kill house'));
+  const L=KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0],sv=khSave();
+  const ll=mk('label','');ll.append(document.createTextNode('Layout'));const ls=document.createElement('select');
+  for(const l of [...KH_LAYOUTS,{id:'random',n:'Random'}]){const o=document.createElement('option');o.value=l.id;const b=sv.b[l.id];o.textContent=l.n+(b&&b.t?` · best ${(+b.t).toFixed(2)} s, ${b.md}`:'');ls.append(o);}
+  ls.value=KH.sel;ls.addEventListener('change',()=>{KH.sel=ls.value;buildSB();});ll.append(ls);el.append(ll);
+  el.append(mk('div','note',(KH.sel==='random'?'A random layout each start (never the same twice running). ':`${L.d} Gold under ${L.g} s, silver under ${L.s} s. `)+`Walk in to start the clock. Red ringed boards drop with one hit, dummies need their full HP. Blue boards with a white X are don't-shoot (+${KH.pen} s each). Clear a room to open the next door. Every run starts with a pick of three random guns. Locker trials tighten gold by 3 s a level.`));
+  const b=mk('div','btns'),x=mk('button','btn primary',KH.on?'Restart kill house':'Start kill house');x.type='button';x.addEventListener('click',()=>khStart());b.append(x);
+  if(KH.on){const y=mk('button','btn','Leave kill house');y.type='button';y.addEventListener('click',()=>{khStop();rgDefault();buildSB();});b.append(y);}el.append(b);
+  if(KH.sel!=='random'){devKnob(el,`Gold under (s): ${L.n}`,8,150,1,()=>L.g,v=>{L.g=v;},L.g);devKnob(el,`Silver under (s): ${L.n}`,10,200,1,()=>L.s,v=>{L.s=v;},L.s);}
+  devKnob(el,"Don't-shoot penalty (s)",0,20,1,()=>KH.pen,v=>{KH.pen=v;},5);}
 /* the Range tab */
 function rgUI(){if(SB.on&&SB.tab==='range'&&!$('sbpanel').hidden)buildSB();}
 function modeSelect(el,mk){const ml=mk('label','');ml.append(document.createTextNode('Mode'));const ms=document.createElement('select');
@@ -6175,6 +6447,8 @@ function modeSelect(el,mk){const ml=mk('label','');ml.append(document.createText
   ms.value=SB.mode;ms.addEventListener('change',()=>{SB.mode=ms.value;if(SB.mode==='range'&&SB.tab==='obj')SB.tab='range';if(S&&net.mode==='solo'){readMenu();restartMatch();toggleSB(true);buildSB();}});ml.append(ms);el.append(ml);}
 function buildRange(el,mk){
   if(SB.mode!=='range'){el.append(mk('h3','','Game mode'));modeSelect(el,mk);el.append(mk('div','note','The spawn tools work at the shooting range. Pick it above to go back there.'));sbMusicUI(el,mk,false);devFooter(el,mk);return;}
+  khUI(el,mk);
+  el.append(mk('h3','','Free range'));
   el.append(mk('div','note','Props spawn where you point them; walk or look somewhere else and spawn again. Arena cover is put away while you are here. Nothing on the range is saved.'));
   const pl=mk('label','');pl.append(document.createTextNode('Place'));const ps=document.createElement('select');
   [['ahead','Straight ahead, at the distance below'],['aim','Where the crosshair points']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ps.append(o);});
@@ -6192,12 +6466,12 @@ function buildRange(el,mk){
   devKnob(el,'Dummy back up after (s)',0.5,10,0.5,()=>RG.respawn,v=>{RG.respawn=v;},2);
   zRangeUI(el,mk,ab);
   rgMapUI(el,mk);sbMusicUI(el,mk,false);rgSiteUI(el,mk);
-  el.append(mk('h3','',`On the range (${RG.list.length})`));
-  if(RG.list.length){const ul=mk('div','rglist');for(const it of RG.list){const row=mk('div','rgrow');const d=Math.hypot(it.x-me.x,it.z-me.z);
+  const RGL=RG.list.filter(it=>it.kh==null);el.append(mk('h3','',`On the range (${RGL.length})`));
+  if(RGL.length){const ul=mk('div','rglist');for(const it of RGL){const row=mk('div','rgrow');const d=Math.hypot(it.x-me.x,it.z-me.z);
       const desc=it.kind==='bot'?(it.pass?'Bot, standing still':'Bot, fights back'):it.kind==='cover'?`${COVER_SKIN_NAMES[it.skin]||'Cover'} (${it.h>=1.5?'high':'low'})`:`${RG_KN[it.kind]}, ${RG_MOVES.find(m=>m[0]===it.move)[1].toLowerCase()}`;
       row.append(mk('span','',`${desc} · ${d.toFixed(0)} m`));const x=mk('button','btn','Remove');x.type='button';x.addEventListener('click',()=>rgRemove(it));row.append(x);ul.append(row);}el.append(ul);}
   else el.append(mk('div','note','Empty.'));
-  const cb=mk('div','btns');ab('Clear the range',()=>{rgClear();zClear();},cb);ab('Starter range',()=>{rgClear();zClear();rgDefault();},cb);ab('Back to the firing line',()=>{const P=sbMe();if(!P||P.st!=='alive')return;me.x=RG_START.x;me.z=RG_START.z;me.y=0;me.vy=me.vx=me.vz=0;P.x=me.x;P.z=me.z;me.yaw=-Math.PI/2;me.pitch=0;},cb);
+  const cb=mk('div','btns');ab('Clear the range',()=>{khStop();rgClear();zClear();},cb);ab('Starter range',()=>{khStop();rgClear();zClear();rgDefault();},cb);ab('Back to the firing line',()=>{const P=sbMe();if(!P||P.st!=='alive')return;me.x=RG_START.x;me.z=RG_START.z;me.y=0;me.vy=me.vx=me.vz=0;P.x=me.x;P.z=me.z;me.yaw=-Math.PI/2;me.pitch=0;},cb);
   ab('Reset hit stats',()=>{RG.shots=RG.hits=0;RG.read='';rgReadout();},cb);el.append(cb);
   el.append(mk('h3','','Game mode'));modeSelect(el,mk);
   el.append(mk('div','note','Pick Zone or a deathmatch to test in the full arena with its cover and bots. Your range props wait here until you come back.'));
@@ -6227,10 +6501,20 @@ const ZTYPES={
   jugg:{name:'The Juggernaut',hp:'zJgHp',spd:'zJgSpd',dmg:'zJgDmg',wind:0.7,cd:1.6,lean:0.05,tint:0x59606a,eye:0xff3030,size:1.9,boss:1},
   /* the Week 2 headliner: a swollen Spitter queen (zMatriTick); splits into two daughters at 66% and again at half a daughter's health (z.gen 0-2, z.gs scales her) */
   matri:{name:'The Matriarch',hp:'zMaHp',spd:'zMaSpd',dmg:'zMaDmg',wind:0.6,cd:1.4,lean:-0.18,tint:0x8aa284,eye:0x9dff3c,size:1.7,boss:1,spit:1}};
+/* Zombie Rumble difficulty: scales the Revenants (health, speed, damage), how many a wave sends, how often elites rise, the headliner's
+   health, and the Credits/XP a run pays. Bot partners keep their own Bots skill. The host's pick rides in S.zr.dif (old hosts: Normal);
+   in the Sandbox range the Range tab's Difficulty (ZB.dif) applies to anything spawned there. */
+const ZBOTMUL=[0.6,1,1.4,1.6];/* Rumble's one Difficulty also sets the bot partner's skill (S.diff) */
+const ZDIFF=[{n:'Easy',hp:0.75,spd:0.9,dmg:0.6,cnt:0.8,boss:0.7,el:0,elM:0.5,rw:0.75},
+  {n:'Normal',hp:1,spd:1,dmg:1,cnt:1,boss:1,el:0,elM:1,rw:1},
+  {n:'Hard',hp:1.3,spd:1.08,dmg:1.35,cnt:1.2,boss:1.35,el:0.05,elM:1.3,rw:1.4},
+  {n:'Brutal',hp:1.65,spd:1.15,dmg:1.75,cnt:1.4,boss:1.75,el:0.1,elM:1.6,rw:1.8}];
+function zDifI(){const i=S&&S.zr?S.zr.dif:SB.on?ZB.dif:1;return i>=0&&i<=3?i|0:1;}
+function zDif(){return ZDIFF[zDifI()];}
 function zSize(z){return ZTYPES[z.t].size*(z.elite?1.12:1)*(z.gs||1);}
 function zEye(z){return z.elite?(ZMOD[z.mod]||{eye:0xffd040}).eye:ZTYPES[z.t].eye;}
 function zA(z){const T=ZTYPES[z.t];return T.boss?T.name:'a '+T.name;}
-function zStat(z,k){const v=CFG[ZTYPES[z.t][k]];return k==='spd'&&zrAct('fast')?v*1.2:v;}
+function zStat(z,k){const v=CFG[ZTYPES[z.t][k]]*(k==='spd'?zDif().spd:1);return k==='spd'&&zrAct('fast')?v*1.2:v;}
 const ZV=0.07;/* the old body voxel size; loose debris that isn't from a body part still uses it */
 const ZREG={head:{name:'head',f:0.75,kill:1},torso:{name:'body',f:1,kill:1},armL:{name:'left arm',f:0.45},armR:{name:'right arm',f:0.45},legL:{name:'left leg',f:0.6},legR:{name:'right leg',f:0.6}};
 /* how each type looks: skin, clothes (one of each list per Revenant), how far the sleeves and trousers reach */
@@ -6473,6 +6757,17 @@ function zPaint(z,p,lk,L,u,v,w,ix,iy,iz,c,ao){const nm=p.name,sd=z.seed,h=zHash(
 function zTargets(){const out=S.players.filter(p=>p.st==='alive'&&!(SB.on&&p.bot&&!p.rgId&&S.range));
   const Z=zsZ();if(zsOn('echo')&&Z&&Array.isArray(Z.ech))for(const e of Z.ech)out.push({x:e[0],y:e[1],z:e[2],yaw:e[3],st:'alive',echo:true,s:-1});
   return out;}
+/* Revenants and props. The walk grid keeps them off anything solid, but the floor changes under them (cover rebuilds where they stand,
+   a container lands, a shutter or pane closes, a charge ends in a wall), and a body is wider than the grid's point. zPropAt: is (x,z)
+   inside something solid at foot height (grown by pad)? zUnprop: caught inside a prop, step to the nearest open cell.
+   zPropPush: ease the body (scaled by its size) out of any prop edge it overlaps. */
+function zPropAt(x,z,pad,y){y=y||0;for(const b of BOXES){if(b.y1<=0.2||y>=b.y1-0.05||(b.y0||0)>y+1.5)continue;if(x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)return true;}return false;}
+function zUnprop(z){if(!zPropAt(z.x,z.z,0.05,z.y))return false;let c=nearestFree(...cellOf(z.x,z.z));
+  if(blocked[c[0]*GD+c[1]]){/* nothing open nearby: widen the search */let bd=1e9;for(let i=0;i<GW*GD;i++){if(blocked[i])continue;const gx=(i/GD)|0,gz=i%GD,d=(gx-50+0.5-z.x)**2+(gz-20+0.5-z.z)**2;if(d<bd){bd=d;c=[gx,gz];}}}
+  z.x=c[0]-50+0.5;z.z=c[1]-20+0.5;z.vx=z.vz=0;z.kvx=z.kvz=0;z.wp=null;z.esc=null;z.prog={x:z.x,z:z.z,t:0};ZB.unprop=(ZB.unprop|0)+1;return true;}
+const ZPP={x:0,z:0};
+function zPropPush(z){const r=Math.min(0.7,0.3*zSize(z));ZPP.x=z.x;ZPP.z=z.z;resolveCircle(ZPP,r,z.y||0);
+  if((ZPP.x!==z.x||ZPP.z!==z.z)&&!zPropAt(ZPP.x,ZPP.z,0.05,z.y)&&(freeAt(ZPP.x,ZPP.z)||!freeAt(z.x,z.z))){z.x=ZPP.x;z.z=ZPP.z;}}
 /* walking distance from every free cell to the nearest living player (8-way, diagonals cost 1.414, no corner cutting) */
 function zField(T){const D=ZB.dist,st=++FP.stamp,{gen,closed,hf,hi}=FP;let hn=0;D.fill(1e9);
   const push=(i,f)=>{let k=hn++;while(k>0){const p=(k-1)>>1;if(hf[p]<=f)break;hf[k]=hf[p];hi[k]=hi[p];k=p;}hf[k]=f;hi[k]=i;};
@@ -6493,7 +6788,7 @@ function zWaypoint(z){let c=cellOf(z.x,z.z);if(blocked[c[0]*GD+c[1]])c=nearestFr
   return{x:wx,z:wz};}
 function zSpawn(t,x,z,yaw,elite,mod,fid){if(mod)elite=true;if(ZB.list.length>=ZB.cap){const old=ZB.list.find(q=>q.st==='dead');if(!old)return null;zRemove(old);}
   if(!freeAt(x,z)){const c=nearestFree(...cellOf(x,z));x=c[0]-50+0.5;z=c[1]-20+0.5;}
-  const T=ZTYPES[t],hp=Math.round(CFG[T.hp]*(elite?2.2:1)*(S&&S.mode==='zr'&&zrAny('rg')?1.25:1)),id=fid!=null?fid:++ZB.id,sd=zHash(id,13,29)*100;
+  const T=ZTYPES[t],hp=Math.round(CFG[T.hp]*(T.boss?zDif().boss:zDif().hp)*(elite?2.2:1)*(S&&S.mode==='zr'&&zrAny('rg')?1.25:1)),id=fid!=null?fid:++ZB.id,sd=zHash(id,13,29)*100;
   const zo={id,t,x,z,y:0,vx:0,vz:0,kvx:0,kvz:0,yaw:yaw==null?Math.random()*Math.PI*2:yaw,hp,max:hp,st:'rise',riseT:0.7,wind:0,cd:0,slow:0,flinch:0,
     wp:null,wpT:Math.random()*0.15,ph:zHash(id,5,19)*6,seed:sd,prog:{x,z,t:0},esc:null,deadT:0,headOff:false,flash:0,groanT:1+Math.random()*4,spd:0,atkK:0,fall:1,elite:!!elite,mod:mod||null,shield:mod==='sh'?CFG.zShieldHp:0};
   zBody(zo);if(T.legless)for(const r of ['legL','legR']){zo.reg[r].gone=true;zo.reg[r].hp=0;for(const q of ZR.regParts[r]){zo.cnt[q]=0;zo.vox[q].fill(0);zo.vd[q]=1;}}
@@ -6505,6 +6800,7 @@ function zOverClear(dt){const L=ZB.list;for(const z of L)if(z.st!=='dead'){z.st=
 function zRemove(z){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}
 function zClear(){ZB.list.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S)S.zac=undefined;}
 function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive')return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
+  {const m=zDif().dmg;if(m!==1)dmg=Math.max(1,Math.round(dmg*m));}
   if(S.mode==='zr'){dmg*=1-zrV(p,'ts');if(zrHas(p,'ex'))dmg*=1.25;if(p.rcN)dmg*=1+0.1*p.rcN;dmg*=1-0.04*zlv(p,'t');if(zrAct('glass'))dmg*=1.25;if(zrSet(p,'med'))dmg*=0.9;if(burst)dmg*=1-zrV(p,'bp');if(burst&&zrSet(p,'ark'))dmg*=0.75;dmg=Math.round(dmg);}
   p.hp-=dmg;p.ak=null;p.ap=0;
   if(S.mode==='zr'&&p.hp>0&&p.hp<30&&!p.edUsed&&zrV(p,'ed')){p.edUsed=1;p.hp=Math.min(zrMaxHp(p),p.hp+zrV(p,'ed'));feed(`An ORBIT drone patches ${p.name} up`);}
@@ -6522,10 +6818,11 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     if(z.st==='rise'){z.riseT-=dt;if(z.riseT<=0){z.st='walk';z.riseT=0;}continue;}
     const zdt=dt*chronoAt(z.x,z.z);
     if(z.zg){z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}continue;}
+    if(!z.chg)zUnprop(z);/* caught inside a prop (a Juggernaut mid-charge is flattening it) */
     z.cd=Math.max(0,z.cd-zdt);z.slow=Math.max(0,z.slow-zdt);z.flinch=Math.max(0,z.flinch-zdt*4);
     if(z.burnT>0){z.burnT=Math.max(0,z.burnT-zdt);const bdm=(z.burnDps||18)*zdt*(ZTYPES[z.t].boss?0.75:1);if(!zShieldAbsorb(z,bdm)){z.reg.torso.hp-=bdm;z.hp=Math.max(1,Math.round(z.reg.torso.hp));if(z.t==='matri'&&(z.gen|0)<2&&z.reg.torso.hp<=z.max*((z.gen|0)?0.5:0.66)){zKill(z,false,z.burnBy);continue;}if(z.reg.torso.hp<=0){zKill(z,false,z.burnBy);continue;}}}
     if((z.mk||0)>zClk())z.flash=Math.max(z.flash,0.22+0.18*Math.sin(S.clock*14));
-    if(z.kvx||z.kvz){const inP=pourCell(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y)),sx=z.kvx*zdt,sz=z.kvz*zdt,ns=Math.max(1,Math.ceil(Math.hypot(sx,sz)/0.35));
+    if(z.kvx||z.kvz){const inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y)),sx=z.kvx*zdt,sz=z.kvz*zdt,ns=Math.max(1,Math.ceil(Math.hypot(sx,sz)/0.35));
       for(let i=0;i<ns;i++){const knx=z.x+sx/ns,knz=z.z+sz/ns;if(fr(knx,knz)){z.x=knx;z.z=knz;}else if(fr(knx,z.z)){z.x=knx;z.kvz*=0.25;}else if(fr(z.x,knz)){z.z=knz;z.kvx*=0.25;}else{z.kvx=0;z.kvz=0;break;}}
       z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);const kd=Math.exp(-7*zdt);z.kvx*=kd;z.kvz*=kd;if(Math.hypot(z.kvx,z.kvz)<0.25){z.kvx=0;z.kvz=0;}}
     if(!ZTYPES[z.t].boss&&z.stun>0){z.stun=Math.max(0,z.stun-zdt);z.wind=0;z.sw=0;z.spd=0;z.vx=z.vz=0;z.atkK=Math.max(0,z.atkK-zdt*3);continue;}
@@ -6561,16 +6858,21 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     for(const o of L){if(o===z||o.st==='dead')continue;const dx=z.x-o.x,dz=z.z-o.z,d=dx*dx+dz*dz;if(d<0.49&&d>1e-6){const k=(0.7-Math.sqrt(d))*4;z.vx+=dx*k*zdt*6;z.vz+=dz*k*zdt*6;}}
     // and out of the players they are clawing at (stop inward motion and gently ease overlap without adding knockback velocity)
     if(tg&&td<0.75&&td>1e-3){const ux=(z.x-tg.x)/td,uz=(z.z-tg.z)/td,vn=z.vx*ux+z.vz*uz;if(vn<0){z.vx-=ux*vn;z.vz-=uz*vn;}}
-    const nx=z.x+z.vx*zdt,nz=z.z+z.vz*zdt,inP=pourCell(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y));/* caught on the channel floor when it closes: still free to walk out */
+    const nx=z.x+z.vx*zdt,nz=z.z+z.vz*zdt,inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y));/* inM: on the margin round a prop (it closed on them): free to walk off it *//* caught on the channel floor when it closes: still free to walk out */
     if(fr(nx,nz)){z.x=nx;z.z=nz;}else if(fr(nx,z.z)){z.x=nx;z.vz*=0.5;}else if(fr(z.x,nz)){z.z=nz;z.vx*=0.5;}else{z.vx*=0.2;z.vz*=0.2;}
     if(tg){const dx=z.x-tg.x,dz=z.z-tg.z,d=Math.hypot(dx,dz);if(d<0.55&&d>1e-3){const push=Math.min(0.55-d,2*zdt),px=z.x+dx/d*push,pz=z.z+dz/d*push;if(fr(px,pz)){z.x=px;z.z=pz;}}}
-    z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);z.spd=Math.hypot(z.vx,z.vz);
+    zPropPush(z);z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);z.spd=Math.hypot(z.vx,z.vz);
     // face where it walks, or the target when close
     let fyaw=z.yaw;if(tg&&(td<3||z.hold===1))fyaw=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));else if(z.spd>0.3)fyaw=Math.atan2(-z.vx,-z.vz);
     let dy=fyaw-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-7*zdt,7*zdt);
     // stuck: under a third of the expected progress over 0.6 s of trying to walk = back off somewhere free and retry
     if(want&&!z.esc&&z.wind<=0&&td>3.5){z.prog.t+=zdt;if(z.prog.t>=0.6){const moved=hyp(z.x,z.z,z.prog.x,z.prog.z);
-        if(moved<spd*0.6/3&&spd>0.5){for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,r=1.5+Math.random()*2,ex=z.x+Math.cos(a)*r,ez=z.z+Math.sin(a)*r;if(freeAt(ex,ez)&&segClear(z.x,z.z,ex,ez)){z.esc={x:ex,z:ez,t:0.8};ZB.stuck=(ZB.stuck|0)+1;break;}}z.wp=null;}
+        if(moved<spd*0.6/3&&spd>0.15){z.strk=(z.strk|0)+1;ZB.stuck=(ZB.stuck|0)+1;
+          if(z.strk>=4||(z.strk>=2&&!freeAt(z.x,z.z))){/* the safety net: still wedged after the back-offs, so step it onto the nearest open cell */
+            const c=nearestFree(...cellOf(z.x,z.z));if(!blocked[c[0]*GD+c[1]]&&hyp(c[0]-50+0.5,c[1]-20+0.5,z.x,z.z)>0.05){z.x=c[0]-50+0.5;z.z=c[1]-20+0.5;z.vx=z.vz=0;ZB.unprop=(ZB.unprop|0)+1;}z.strk=0;}
+          else if(!freeAt(z.x,z.z)){const c=nearestFree(...cellOf(z.x,z.z));z.esc={x:c[0]-50+0.5,z:c[1]-20+0.5,t:1};}/* on a prop's margin: head for open floor */
+          else for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,r=1.5+Math.random()*2,ex=z.x+Math.cos(a)*r,ez=z.z+Math.sin(a)*r;if(freeAt(ex,ez)&&segClear(z.x,z.z,ex,ez)){z.esc={x:ex,z:ez,t:0.8};break;}}z.wp=null;}
+        else if(moved>spd*0.6/2)z.strk=0;
         z.prog={x:z.x,z:z.z,t:0};}}
     else z.prog={x:z.x,z:z.z,t:0};
     z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}}
@@ -7063,6 +7365,9 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
   {const al=mk('label','');al.append(document.createTextNode('Spawn as'));const as=document.createElement('select');
     [['','Normal'],['el','Elite (gold)'],['sh','Shielded elite (blue)'],['sp','Splitter elite (violet)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;as.append(o);});
     as.value=ZB.as||'';as.addEventListener('change',()=>{ZB.as=as.value;});al.append(as);el.append(al);}
+  {const dl=mk('label','');dl.title='Zombie Rumble difficulty for Revenants spawned here: health, speed and damage (and the headliners\' health)';dl.append(document.createTextNode('Difficulty'));const ds=document.createElement('select');
+    ZDIFF.forEach((D,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${D.n} · ${Math.round(D.hp*100)}% health, ${Math.round(D.dmg*100)}% damage`;ds.append(o);});
+    ds.value=String(zDifI());ds.addEventListener('change',()=>{ZB.dif=+ds.value;});dl.append(ds);el.append(dl);}
   devKnob(el,'Horde size',1,ZB.cap,1,()=>ZB.horde,v=>{ZB.horde=v;},10);
   for(const [k,t,lo,hi,st] of [['zShHp','Shambler health',1,500,1],['zShSpd','Shambler speed (m/s)',0.3,6,0.1],['zShDmg','Shambler hit damage',0,100,1],
     ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
@@ -7120,9 +7425,12 @@ function zrCanContinue(){const Z=S&&S.mode==='zr'&&S.zr;if(!Z||!Z.won||S.range||
 function zcAdvance(){const n=((S&&S.zr&&S.zr.week)||1)+1;if(!ZWEEKS[n])return;MATCH.zrWeek=n;MATCH.zrCarry=true;MATCH.zrStart=null;ZCAMP.sel=n;zcSave();
   $('zrcarry').value='1';try{localStorage.setItem('za-zrcarry','1');}catch(e){}segSync();zcUI();modeCap();}
 /* a run ended: every client that played it records it */
-function zcRecord(Z,secs){const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
+function zcRecord(Z,secs){if(Z.endless){const E=ZCAMP.e&&typeof ZCAMP.e==='object'?ZCAMP.e:(ZCAMP.e={best:0,runs:0});E.runs=(E.runs|0)+1;ZW.eNew=(Z.seg|0)>(E.best|0);if(ZW.eNew)E.best=Z.seg|0;
+    const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.bn|0)*60)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+    zcSave();zcUI();lockUI();modeCap();return false;}
+  const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
   // Credits: 12 per wave or surge cleared, 1 per 4 Revenants you dropped, and a bonus for the week (Full 250, Short 120)
-  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1));ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
   zcSave();zcUI();lockUI();return Z.won&&!was;}
 /* the Locker: Credits buy permanent upgrades for Zombie Rumble only (never PvP). Levels live in ZCAMP.lk; the host reads each
    human's levels from their presence ('lk', one digit per upgrade in ZLOCKK order), so a guest's upgrades work online too. */
@@ -7158,17 +7466,21 @@ function lockUI(){const el=$('zrlocklist');if(!el)return;const mk=(t,c,x)=>{cons
       const lv=Math.min(L.cost.length,o[k]|0),max=lv>=L.cost.length,cost=max?0:L.cost[lv],row=mk('div','zlrow'+(open?'':' locked'));
       const pips=mk('span','zlpips');for(let i=0;i<L.cost.length;i++)pips.append(mk('i',i<lv?'on':''));
       const info=mk('div','zlinfo');info.append(mk('b','',L.n),mk('span','',L.d),pips);
-      const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Upgrade · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
-      b.addEventListener('click',()=>{if(b.disabled)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[k]=lv+1;zcSave();lockUI();blip(980,0.04,0.02,false,'ui');});
+      if(open&&!max)info.append(mk('span','zlkhn',`Level ${lv+1}: random kill house, pick 1 of 3 guns${lv?` · gold ${3*lv} s tighter`:''}`));
+      const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Kill house · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
+      if(open&&!max){b.title=`Pay ${cost} Credits to run a random kill house with one of three random guns. Gold earns level ${lv+1}; silver gets ${Math.round(cost*KH.refund)} back; bronze or worse loses the Credits`;}
+      b.addEventListener('click',()=>{if(b.disabled)return;blip(980,0.04,0.02,false,'ui');khTrial(k);});
       row.append(info,b);nodes.push(row);}}
+  {const r=ZCAMP.khr;if(r&&ZLOCK[r.k]){const L=ZLOCK[r.k],d=mk('div','zlkh'+(r.md==='gold'?' ok':r.ref?' part':''));
+    d.textContent=r.md==='gold'?`Last kill house${r.lay?' ('+r.lay+')':''}: gold in ${r.t} s · ${L.n} level ${r.lv} earned`:`Last kill house${r.lay?' ('+r.lay+')':''}: ${r.md==='down'?'went down':r.md==='left'?'left before the end':`${r.md} in ${r.t} s (gold under ${r.gold} s)`} · ${L.n} level ${r.lv}${r.ref?` lost, ${r.ref} of ${r.cost} Credits back`:` and ${r.cost} Credits lost`}`;nodes.unshift(d);}}
   el.replaceChildren(...nodes);
   const rl=$('zrlockruns'),R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:[];rl.replaceChildren();if(R.length){rl.append(mk('h4','','Credits from recent runs'));
-    for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`Week ${q.w|0} · ${q.won?'retained':'eliminated'}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
+    for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`${q.e?'Endless · stage '+q.e:'Week '+(q.w|0)+' · '+(q.won?'retained':'eliminated')}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
 function lockOpen(on){const el=$('zrlocker');el.hidden=!on;if(on){lockUI();const b=el.querySelector('.zlrow .btn:not(:disabled)')||$('zrlockx');b.focus();blip(660,0.05,0.03,false,'ui');}}
 function zcUI(){const el=$('zrweeks');if(!el)return;const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};const sel=zcSel();
   el.replaceChildren(...[1,2,3,4].map(n=>{const W0=ZWEEKS[n],w=ZCAMP.w[n]||{},open=zcOpen(n),play=zcPlayable(n),b=mk('button','zwk'+(n===sel?' on':''));b.type='button';
     b.setAttribute('role','radio');b.setAttribute('aria-checked',n===sel);b.disabled=!play;
-    const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
+    const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.hd!=null&&w.hd!==1&&ZDIFF[w.hd]?' on '+ZDIFF[w.hd].n:''}${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
     b.title=`Week ${n}: ${W0.n} · ${st}`;b.append(mk('b','',`${n} · ${W0.n}`),mk('span','',st));
     b.addEventListener('click',()=>{if(!play)return;ZCAMP.sel=n;zcSave();zcUI();modeCap();blip(980,0.022,0.012,false,'ui');});return b;}),
     (()=>{const b=mk('button','zwk zwintro');b.type='button';const w2=sel===2;b.append(mk('b','',w2?'Watch Week 2 intro':'Watch the intro'),mk('span','',w2?'Containment Week · cold open':'Draft Night · the broadcast opens'));b.addEventListener('click',()=>introStart(null,w2?2:1));return b;})());}
@@ -7247,7 +7559,7 @@ const ZROMAN=['','I','II','III'];
 /* the houses sponsor the set bonuses (ZSET); the brands (SPONSORS, on the wall boards) make the cards, and a brand's logo is its cards' glyph.
    Each brand's cards count toward one house's set (the third entry). */
 const ZHOUSE={arm:['Armoury','#ff8a5c','HEXFORGE'],kin:['Kinetics','#5ff2ff','VOLTEX'],med:['Medica','#4dffa6','PULSE-9'],brd:['Broadcast','#ffc23d','STRATA'],ark:['Arena Works','#c99bff','IRONLEAF']};
-const ZRAR=['','Standard','Rare','Signature','Benefactor'],ZRARC=['','#b9c3cf','#3fa0ff','#ffc23d','#ff4655'],ZRARP=['','◆','◆◆','◆◆◆','✦'],ZCOST=[0,60,90,130,200],ZREROLL=30,ZGUN=50;
+const ZRAR=['','Standard','Rare','Signature','Benefactor'],ZRARC=['','#b9c3cf','#3fa0ff','#ffc23d','#ff4655'],ZRARP=['','◆','◆◆','◆◆◆','✦'],ZCOST=[0,60,90,130,200],ZREROLL=30,ZGUN=[0,50,80,120];
 /* a sponsor's logo as a little badge (data URL, made once), the same drawing as on its wall board */
 const ZGLY={};
 function zGlyph(n){if(ZGLY[n])return ZGLY[n];const sp=n==='THE BENEFACTORS'?{bg:'#140306',ac:'#ff4655',logo:'bnf'}:SPONSORS.find(q=>q.n===n);if(!sp)return '';
@@ -7384,20 +7696,28 @@ function zrWCard(P){const el=$('zrwcard'),L=S.zr.drops||[];let best=null,bd=6;
 function zrHome(p){const h=DM_HOME[p.s?2:0];let x=-h[0],z=-h[1];if(!freeAt(x,z)){const c=nearestFree(...cellOf(x,z));x=c[0]-50+0.5;z=c[1]-20+0.5;}
   dmPlace(p,x,z,Math.atan2(-(Math.sign(x)*48.5-x),-(Math.sign(z)*9-z)));}
 function zrStart(){S.center={own:-1,cap:-1,p:0};S.armed=null;S.tickets=[0,0];S.sudden=false;
-  const wk=MATCH.zrWeek||1,short=MATCH.zrLen==='short';
-  S.timer=0;S.phase='buy';S.t=wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1 */
+  const end=!!MATCH.zrEndless,wk=end?1:MATCH.zrWeek||1,short=!end&&MATCH.zrLen==='short',plan=end?MATCH.zrPlan||{m:0}:null;
+  S.timer=0;S.phase='buy';S.t=end?Math.max(CFG.buy,CFG.buy1):wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1 */
   /* Week 2 (Containment Week) tours all four new stadiums: Full = Fallout -> Chronofield -> Low Orbit (away) -> Event Horizon; Short = Fallout -> Chronofield or Low Orbit -> Event Horizon */
   /* Week 1 (Draft Night) tours the first four stadiums the same way: Full = Yard -> Foundry -> Atrium (away) -> Warren; Short = Yard -> Foundry or Atrium -> Warren */
-  const maps=wk===2?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
-  const home=maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
-  const awaySeg=short?2:3,away=maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
-  S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:short?3:4,awaySeg,home,away,maps,
-    w:0,nw:0,ph:'pre',t:0,q:[],sp:0,left:0,kills:0,cleared:0,won:false,why:'',boss:null,offers:{},picked:{},ready:{},mine:{A:0,B:0},drops:[],di:0,crT:0,carry:wk>=2&&MATCH.zrCarry?1:0,cyd:{}};
+  const maps=end?null:wk===2?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
+  const home=end?zeMap(plan,1,null):maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
+  const awaySeg=end?-1:short?2:3,away=end?home:maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
+  S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:end?0:short?3:4,awaySeg,home,away,maps,endless:end?1:0,plan,bn:0,
+    w:0,nw:0,ph:'pre',t:0,q:[],sp:0,left:0,kills:0,cleared:0,won:false,why:'',boss:null,offers:{},picked:{},ready:{},mine:{A:0,B:0},drops:[],di:0,crT:0,carry:wk>=2&&MATCH.zrCarry?1:0,cyd:{},dif:MATCH.zrDif>=0&&MATCH.zrDif<=3?MATCH.zrDif|0:1};
   zClear();ZB.kills=0;ZB.hunt=true;ZB.endless=false;for(const p of S.players){p.team=0;p.k=0;p.d=0;p.fv=0;p.cards=[];p.dropW=null;p.sw=null;}
-  zrSeg(1);}
+  zrSeg(1);if(S.zr.dif!==1)feed(`Difficulty: ${ZDIFF[S.zr.dif].n}`);}
+/* Endless: the stadium for stage n from the host's map order (m 0 random, 1 starting map then random, 2 playlist looping) */
+function zeMap(P,n,cur){P=P||{m:0};const L=(Array.isArray(P.list)?P.list:[]).filter(m=>MAPS[m]);
+  if(P.m===2&&L.length)return L[(n-1)%L.length];if(P.m===1&&n===1&&MAPS[P.start])return P.start;
+  const o=MAP_IDS.filter(m=>m!==cur);return o[(Math.random()*o.length)|0]||MAP_IDS[0];}
+/* the headliner: the week's own boss; in Endless every third stage, the Juggernaut and the Matriarch taking turns */
+function zrBossT(Z){if(Z&&Z.endless)return Z.bt||(Math.round(Z.seg/3)%2===0?'matri':'jugg');return Z&&(Z.week|0)===2?'matri':'jugg';}
+function zrBossName(Z){return (ZTYPES[zrBossT(Z)]||{}).name||'the headliner';}
 /* a segment starts: its map (switching for the away broadcast or tour stop), everyone up, healed and home */
 function zrSeg(n){const Z=S.zr;Z.act=n>1&&Z.dirOn&&Z.dir?Z.dir:null;Z.dir=null;Z.dirOn=0;Z.seg=n;Z.w=0;Z.nw=Z.len==='short'?2:3;Z.ph='pre';Z.t=S.phase==='buy'?0:5;Z.q=[];Z.boss=null;Z.offers={};Z.picked={};Z.ready={};Z.mine={A:0,B:0};Z.drops=[];
-  const id=(Z.maps&&Z.maps[n-1])||(n===Z.awaySeg?Z.away:Z.home);if(id!==MAP.id){zClear();setMap(id);S.mft=0;}S.map=MAP.id;
+  if(Z.endless)Z.week=n>=2?2:1;/* Endless: Week 2 Revenants (Spitters, elite modifiers) and cards from stage 2 on */
+  const id=Z.endless?(n===1?Z.home:zeMap(Z.plan,n,MAP.id)):(Z.maps&&Z.maps[n-1])||(n===Z.awaySeg?Z.away:Z.home);if(id!==MAP.id){zClear();setMap(id);S.mft=0;}S.map=MAP.id;
   S.cover=COVER.map(b=>b.max);S.regen=COVER.map(()=>0);
   for(const p of S.players){p.swUsed=0;p.edUsed=0;p.rcUsed=0;p.lfUsed=0;p.ak=null;p.ap=0;zrHome(p);}
 }
@@ -7411,7 +7731,7 @@ function zrQueue(c){const q=[];for(const t in c)for(let i=0;i<c[t];i++)q.push(t)
   for(let i=q.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const k=q[i];q[i]=q[j];q[j]=k;}
   {const hd=q.slice(0,6),bl=hd.filter(t=>t==='bloat');if(bl.length){q.splice(0,6,...hd.filter(t=>t!=='bloat'));q.push(...bl);}}/* Bloaters never lead */
   return q;}
-function zrWave(n){const Z=S.zr;Z.w=n;Z.ph='wave';Z.sp=1;const c=zrWaveDef(Z.seg,n,Z.len==='short',Z.week);if(Z.act==='swarm')for(const k in c)c[k]=Math.round(c[k]*1.3);Z.q=zrQueue(c);Z.total=Z.q.length;
+function zrWave(n){const Z=S.zr;Z.w=n;Z.ph='wave';Z.sp=1;const c=zrWaveDef(Z.seg,n,Z.len==='short',Z.week);{const m=(Z.act==='swarm'?1.3:1)*zDif().cnt;if(m!==1)for(const k in c)c[k]=Math.round(c[k]*m);}Z.q=zrQueue(c);Z.total=Z.q.length;
 }
 /* where the next one rises: an open spot 14+ m from everyone still in the fight (about 24 m is best), out of their sight if it can */
 function zrSpot(far){const P=S.players.filter(p=>p.st!=='dead');let best=null,bs=-1e9;
@@ -7422,6 +7742,8 @@ function zrSpot(far){const P=S.players.filter(p=>p.st!=='dead');let best=null,bs
   return best;}
 function zrRise(t,elite,far){const Z=S.zr,boss=ZTYPES[t]&&ZTYPES[t].boss;if(!elite&&!boss&&Z.act==='elite'&&Math.random()<0.25)elite=true;
   // Week 2: from segment 2 about one in twelve rises elite on its own, and most Week 2 elites carry a modifier (Shielded or Splitter)
+  if(!elite&&!boss&&zDif().el&&Math.random()<zDif().el)elite=true;
+  if(Z.endless&&!elite&&!boss&&Math.random()<Math.min(0.25,0.025*(Z.seg-2)))elite=true;/* Endless: more elites the deeper you go */
   let mod=null;if((Z.week|0)>=2&&!boss){if(!elite&&Z.seg>=2&&Math.random()<0.08)elite=true;if(elite&&Math.random()<0.75)mod=Math.random()<0.5?'sh':'sp';}const c=(!far&&zsHatchSpot())||zrSpot(far);if(!c)return null;const P=S.players.filter(p=>p.st==='alive');let n=P[0]||S.players[0];for(const p of P)if(hyp(p.x,p.z,c.x,c.z)<hyp(n.x,n.z,c.x,c.z))n=p;
   return zSpawn(t,c.x,c.z,Math.atan2(-(n.x-c.x),-(n.z-c.z)),elite,mod);}
 /* everyone back up and healed (between waves and segments); anyone out of the fight comes back beside a partner */
@@ -7442,30 +7764,34 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
   if(zrAny('mn'))for(const k of ['A','B']){Z.mine[k]=Math.max(0,(Z.mine[k]||0)-dt);if(Z.mine[k]>0)continue;const s=SITES[k];
     if(ZB.list.some(o=>o.st==='walk'&&!ZTYPES[o.t].boss&&hyp(o.x,o.z,s.x,s.z)<2.2)){Z.mine[k]=12;const own=S.players.find(p=>zrHas(p,'mn'));zAoe(s.x,s.z,4,90,own);boom(s.x,s.z);feed(`Site ${k} blew under the horde`);}}
   let alive=0;for(const z of ZB.list)if(z.st!=='dead')alive++;
-  const cap=Math.min(ZB.cap-6,short?18:10+Z.seg*2+Z.w*3);
+  const cap=Math.min(ZB.cap-6,Math.round((short?18:10+Z.seg*2+Z.w*3)*Math.min(1.25,zDif().cnt)));
   if(Z.ph==='pre'){Z.t-=dt;if(Z.t<=0)zrWave(1);}
   else if(Z.ph==='wave'){Z.sp-=dt;
     if(Z.q.length&&Z.sp<=0&&alive<cap){if(zrRise(Z.q[0])){Z.q.shift();alive++;Z.sp=(0.3+Math.random()*0.6)*(Z.seg===1&&Z.w===1?1.5:1);}else Z.sp=0.25;}
     if(!Z.q.length&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.wave*(zrV(p,'sp')||1));}
       if(Z.w<Z.nw){Z.ph='break';Z.t=Z.act==='rush'?3:CFG.zrBreak;zrRegroup();}
-      else if(Z.seg<Z.segs){Z.ph='surge';Z.t=(short?25:40)*(Z.act==='long'?1.6:1);Z.sp=0.5;zrRegroup();}
-      else{Z.ph='boss';Z.sp=4;zrRegroup();const m=(Z.week|0)===2,b=zrRise(m?'matri':'jugg',false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1));zBossHp(b);Z.bossMax=b.max;}}}}
+      else if(Z.endless?Z.seg%3!==0:Z.seg<Z.segs){Z.ph='surge';Z.t=(short?25:40)*(Z.act==='long'?1.6:1);Z.sp=0.5;zrRegroup();}
+      else{Z.ph='boss';Z.sp=4;zrRegroup();Z.bt=null;const bt=zrBossT(Z),m=bt==='matri';Z.bt=bt;const b=zrRise(bt,false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1)*zDif().boss*(Z.endless?1+0.3*Math.floor((Z.seg-1)/3):1));zBossHp(b);Z.bossMax=b.max;}}}}
   else if(Z.ph==='break'){Z.t-=dt;if(Z.t<=0)zrWave(Z.w+1);}
   else if(Z.ph==='surge'){Z.t=Math.max(0,Z.t-dt);Z.sp-=dt;
-    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35))alive++;Z.sp=short?0.55:0.4;}
+    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35*zDif().elM))alive++;Z.sp=(short?0.55:0.4)/zDif().cnt;}
     if(Z.t<=0&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.surge*(zrV(p,'sp')||1));}zrInter();}}
   else if(Z.ph==='boss'){const fam=ZB.list.filter(o=>ZTYPES[o.t].boss&&o.st!=='dead'),b=fam[0]||ZB.list.find(o=>ZTYPES[o.t].boss);
     if(fam.length){Z.boss={hp:zBossLeft(fam),max:Math.round(Z.bossMax||b.reg.torso.max),n:fam.length};Z.sp-=dt;
       if(Z.sp<=0&&alive<(short?5:7)){const r=Math.random();zrRise((Z.week|0)>=2&&r<0.2?'spit':r<0.5?'sham':r<0.85?'sprint':'crawl');Z.sp=2.5;}}
-    else if(b||Z.boss){Z.boss={hp:0,max:Z.boss?Z.boss.max:1};for(const p of S.players){xsAdd(p,'zb');zrFavor(p,ZFV.boss);}zrEnd(true,`${ZTYPES[b?b.t:'jugg'].name} is down`);return;}}/* the Matriarch's family counts as one: the bar sums every copy still up */
+    else if(b||Z.boss){Z.boss={hp:0,max:Z.boss?Z.boss.max:1};for(const p of S.players){xsAdd(p,'zb');zrFavor(p,ZFV.boss);}
+      if(Z.endless){Z.boss=null;Z.bn=(Z.bn|0)+1;Z.cleared++;feed(`${ZTYPES[b?b.t:Z.bt||'jugg'].name} is down · stage ${Z.seg} cleared`);zrInter();return;}/* Endless goes on */
+      zrEnd(true,`${ZTYPES[b?b.t:'jugg'].name} is down`);return;}}/* the Matriarch's family counts as one: the bar sums every copy still up */
   else if(Z.ph==='inter'){Z.t-=dt;const hum=S.players.filter(p=>!p.bot);
     if(Z.t<=0||hum.every(p=>Z.ready[p.s])){for(const p of S.players)if(!Z.picked[p.s]&&(Z.offers[p.s]||[]).length)zrCardAct(p,{a:'pick',id:Z.offers[p.s][0]});zrSeg(Z.seg+1);}}
   Z.left=Z.ph==='surge'?alive:Z.q.length+alive;}
 /* the intermission: everyone healed and up, three cards each (bots pick one at once) */
-function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=30;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
-  for(const p of S.players)if(!p.bot){const cur=p.dropW||p.w,ks=PVPK.filter(k=>k!==cur);Z.gun[p.s]=ks[(Math.random()*ks.length)|0];}/* a gun from the drop pool, for the next segment */
+function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=40;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
+  for(const p of S.players)if(!p.bot)Z.gun[p.s]=zrGunRoll(p);/* a special (Rare or better) gun for the next segment; rerolls redraw it */
   for(const p of S.players){Z.offers[p.s]=zrRoll(p,3+(zlv(p,'d')?1:0));if(p.bot){const o=Z.offers[p.s].filter(id=>ZCARDS[id].r!==4);zrCardAct(p,{a:'pick',id:o[(Math.random()*o.length)|0]});Z.ready[p.s]=1;}}
-  feed(`Intermission · segment ${Z.seg+1} next`);}
+  feed(`Intermission · ${Z.endless?'stage':'segment'} ${Z.seg+1} next`);}
+/* the intermission weapon offer: a special weapon, Rare 55% / Epic 33% / Legendary 12%, never your current gun */
+function zrGunRoll(p){const cur=p.dropW||p.w,u=Math.random(),r=u<0.12?3:u<0.45?2:1;let sw=zrSwRoll(r);for(let i=0;i<8&&sw.k===cur;i++)sw=zrSwRoll(r);return sw;}
 /* levels: a Standard or Rare card you hold can come back until it is level III; Signature and Benefactor cards are one per run */
 function zCap(id){return ZCARDS[id].r>=3?1:3;}
 function zrRoll(p,n){const own=new Set((S.zr.offers&&S.zr.offers[p.s])||[]),wk=(S.zr&&S.zr.week)|0,pool=[];
@@ -7481,12 +7807,12 @@ function zrCardAct(p,c){const Z=S&&S.zr;if(!Z||Z.ph!=='inter'||!p||!c)return;con
     const to=c.to?S.players.find(q=>q!==p):p;if(!to||(ZCARDS[c.id].req&&!zrLv(to,ZCARDS[c.id].req))||zrLv(to,c.id)>=zCap(c.id))return;to.cards=to.cards||[];
     p.fv-=cost;to.cards.push(c.id);of.splice(of.indexOf(c.id),1);feed(to===p?`${p.name} buys ${ZCARDS[c.id].n}`:`${p.name} buys ${ZCARDS[c.id].n} for ${to.name}`);}
   else if(c.a==='dir'&&Z.dir){Z.dirOn=Z.dirOn?0:1;feed(Z.dirOn?`${p.name} takes the directive: ${ZDIR[Z.dir].n}`:`${p.name} turns the directive down`);}
-  else if(c.a==='gun'&&Z.picked[s]&&Z.gun&&Z.gun[s]&&(p.fv|0)>=ZGUN){p.fv-=ZGUN;p.dropW=Z.gun[s];p.sw=null;Z.gun[s]=null;feed(`${p.name} takes the ${W[p.dropW].name} drop`);}
-  else if(c.a==='reroll'&&of.length&&(p.fv|0)>=zrRerollCost(p)){p.fv-=zrRerollCost(p);Z.rrN=Z.rrN||{};Z.rrN[s]=(Z.rrN[s]|0)+1;Z.offers[s]=[];Z.offers[s]=zrRoll(p,of.length);}
+  else if(c.a==='gun'&&Z.picked[s]&&Z.gun&&Z.gun[s]&&W[Z.gun[s].k]&&(p.fv|0)>=ZGUN[Z.gun[s].r]){const g=Z.gun[s];p.fv-=ZGUN[g.r];p.dropW=g.k;p.sw=g;Z.gun[s]=null;feed(`${p.name} takes the ${swName(g)}`);}
+  else if(c.a==='reroll'&&(of.length||(Z.gun&&Z.gun[s]))&&(p.fv|0)>=zrRerollCost(p)){p.fv-=zrRerollCost(p);Z.rrN=Z.rrN||{};Z.rrN[s]=(Z.rrN[s]|0)+1;Z.offers[s]=[];Z.offers[s]=zrRoll(p,of.length);if(Z.gun&&Z.gun[s])Z.gun[s]=zrGunRoll(p);}
   else if(c.a==='ready'&&Z.picked[s])Z.ready[s]=1;}
 function zrCardSend(c){const s=mySlot();if(s<0||!S)return;if(net.mode!=='online'||net.host)zrCardAct(S.players[s],c);else if(net.room)net.room.emit('hit',{zc:c}).catch(()=>{});}
 function zrEnd(won,why){const Z=S.zr;Z.won=won;Z.why=why;S.phase='over';S.t=Math.max(CFG.overT,16);S.last={team:won?0:1,why};
-  feed(won?`Week complete: ${why}`:`Broadcast terminated: ${why}`);}
+  feed(won?`Week complete: ${why}`:`Broadcast terminated: ${why}${Z.endless?` · reached stage ${Z.seg}`:''}`);}
 /* ---------- card effects on the host ---------- */
 /* Revenants within r of (x,z) take up to dmg (less at the edge), may lose a limb, and drop at zero */
 function zAoe(x,zz,r,dmg,by){for(const o of ZB.list){if(o.st==='dead')continue;const d=hyp(o.x,o.z,x,zz);if(d>=r)continue;const dm=dmg*(1-0.5*d/r),ux=(o.x-x)/(d||1),uz=(o.z-zz)/(d||1);
@@ -7651,7 +7977,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   /* the co-op board: wave (and segment) | Revenants left, or the countdown between waves | your Favor; a bar fills as the wave dies */
   const t=Math.ceil(Z.t),live=S.phase==='live',buy=S.phase==='buy',cd=buy?Math.ceil(S.t):t;
   const W=Z.ph==='surge'?'Surge':Z.ph==='boss'?'Boss':`${Math.max(1,Z.w)}/${Z.nw}`;
-  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+`seg ${Z.seg||1}/${Z.segs}`+(Z.seg===Z.awaySeg?' away':'');
+  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+(Z.endless?`stage ${Z.seg||1}`:`seg ${Z.seg||1}/${Z.segs}`)+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
   const count=buy||live&&(Z.ph==='pre'||Z.ph==='break'||Z.ph==='inter'||(Z.ph==='surge'&&Z.t>0));
   $('zsL').textContent=count?cd:L;$('zsL').style.color=count?'var(--accent)':'';
   $('zsLl').textContent=buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
@@ -7661,7 +7987,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   const rb=$('role'),dir=Z.act&&ZDIR[Z.act];rb.hidden=!dir;if(dir){rb.className='zd';rb.textContent=`${ZDIR[Z.act].n} · 2× Favor`;}
   $('objective').textContent=!live?'':Z.ph==='surge'?(Z.t>0?'Elites incoming. Hold the floor':`Drop the last ${L}`):'';
   {const bb=$('zrboss'),on=S.phase==='live'&&Z.ph==='boss'&&!!Z.boss;bb.hidden=!on;const tb=$('topbar').getBoundingClientRect().bottom;
-    if(on){$('zrbossF').style.width=(100*clamp(Z.boss.hp/(Z.boss.max||1),0,1)).toFixed(1)+'%';bb.style.top=(tb+6)+'px';zBossText((Z.week|0)===2?'matri':'jugg',Z.boss.n);}
+    if(on){$('zrbossF').style.width=(100*clamp(Z.boss.hp/(Z.boss.max||1),0,1)).toFixed(1)+'%';bb.style.top=(tb+6)+'px';zBossText(zrBossT(Z),Z.boss.n);}
     $('zrcap').style.top=Math.max(innerHeight*0.28,(on?bb.getBoundingClientRect().bottom:tb)+12)+'px';}/* below everything up top */
   // Favor the audience paid you, as toasts
   zrCredT(Z);zrWCard(P);
@@ -7676,8 +8002,10 @@ function zrCardsLine(P){const el=$('zrheld'),cs=(P&&P.cards)||[],k=cs.join(',')+
   const max=TOUCH.on?(innerHeight<520?1:6):(innerHeight<520?3:8),kids=[...el.children];if(kids.length>max+1){const more=kids.slice(max);more.forEach(k=>k.remove());const m=document.createElement('span');m.className='zrcd more';m.textContent=`+${more.length} more`;m.title=more.map(k=>k.textContent).join(', ');el.append(m);}}
 function zrBanner(){const Z=S.zr,bn=$('banner');bn.hidden=S.phase==='buy';/* the tunnel wait has no text island: the PA voice and its subtitles carry it */
   if(S.phase==='buy'){$('bannerT').textContent='Monday Night Zombie Rumble';
+    if(Z.endless){$('bannerS').textContent=`Endless. Stage after stage, until you fall. First stadium: ${(MAPS[Z.home]||MAPS.yard).name} · Weapon: ${myW(me.w).name}`;return;}
     $('bannerS').textContent=`Draftee. You are awake, in the tunnel under the ${(MAPS[Z.home]||MAPS.yard).name}. Survive the week and you will be retained. Fall and you will be reprinted. · ${Z.segs} segments, about ${Z.len==='short'?10:25} min · Weapon: ${myW(me.w).name}${Z.carry&&zcMyCarried()?` · Build carried from Week ${(Z.week|0)-1}`:''}`;return;}
   $('bannerT').textContent=Z.won?'Week complete':'Broadcast terminated';
+  if(Z.endless){const E=ZCAMP.e||{};$('bannerS').textContent=`${Z.why} in stage ${Z.seg}${Z.ph==='boss'?', against '+zrBossName(Z):Z.w?', wave '+Z.w:''} · reached stage ${Z.seg}${ZW.eNew?' · new best':E.best?' · best: stage '+E.best:''} · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}${overIn('run')}`;return;}
   $('bannerS').textContent=(Z.won?'You have been retained'+(ZW.unl===3?' · Week 2 Locker shelf unlocked':'')+(ZW.unl&&ZWEEKS[ZW.unl]?` · Week ${ZW.unl}: ${ZWEEKS[ZW.unl].n} unlocked${ZWEEKS[ZW.unl].built?'':' (coming soon)'}`:''):`${Z.why} in segment ${Z.seg}${Z.ph==='boss'?', against '+((ZWEEKS[Z.week||1]||{}).boss||'the headliner'):Z.w?', wave '+Z.w:''}`)+` · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}`+`${overIn('run')}`;}
 /* the Circuit's announcer, as captions until the lines are recorded, and the crowd (on every client, from the shared state) */
 const ZW={k:'',st:{},fv:0,fvK:-1};
@@ -7692,17 +8020,18 @@ function vsubLines(keys,at,gap,subs){vsubClear();const el=$('vosub');let t=at||0
     t+=L+gap;}}
 function zrWatch(){const Z=S.zr,k=S.mid+':'+Z.seg+':'+Z.w+':'+Z.ph+':'+S.phase,was=ZW.k,fresh=!was.startsWith(S.mid+':');
   // a partner going down or getting up
-  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&(Z.week|0)===2&&!INTRO.on&&introDue(2,true))introStart(null,2,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
+  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1&&!Z.endless){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&(Z.week|0)===2&&!Z.endless&&!INTRO.on&&introDue(2,true))introStart(null,2,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
     if(o==='alive'&&p.st==='down')zrCap('Warrior down',p.name,'r9');else if(o==='down'&&p.st==='alive'&&Z.ph!=='inter')zrCap('Warrior revived',p.name,'r10');}
   if(k===was)return;ZW.k=k;
   if(fresh)return;
   if(S.phase==='over'){crowdCheer(Z.won?'win':'knock',1);sting(Z.won?'win':'lose');ZW.cr=0;ZW.unl=zcRecord(Z,S.timer)?(Z.week||1)+1:0;const winV=(Z.week|0)===2&&VB.w2_e?'w2_e':'e1';zrCap(Z.won?'Week complete':'Broadcast terminated',Z.won?'You have been retained':Z.why,Z.won?winV:'e3');if(Z.won)announce('e2');}
   else if(S.phase!=='live')return;
+  else if(Z.ph==='pre'&&Z.endless)zrCap(`Stage ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:`${MAPS[MAP.id].name}${Z.seg%3===0?' · headliner tonight':''}`);
   else if(Z.ph==='pre')zrCap(`Segment ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:Z.seg===Z.awaySeg?`Away broadcast from ${MAPS[MAP.id].name}`:Z.maps?`Stadium ${Z.seg}/${Z.segs}: ${MAPS[MAP.id].name}`:'The host world is watching');
-  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)>=2&&Z.seg===1&&Z.w===2?'Spitters in the field: shoot the glowing throat':`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
+  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',Z.endless?'Endless · survive as long as you can':`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)>=2&&(Z.endless?Z.seg===2&&Z.w===1:Z.seg===1&&Z.w===2)?'Spitters in the field: shoot the glowing throat':Z.endless?`Stage ${Z.seg}`:`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
   else if(Z.ph==='break'){crowdCheer('point',1);sting('win',0,0.04);}
   else if(Z.ph==='surge'){sting('armed',0,0.05);zrCap('Surge','Elites incoming. Hold the floor','r4');}
-  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if((Z.week|0)===2){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
+  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if(zrBossT(Z)==='matri'){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
   else if(Z.ph==='inter'){crowdCheer('win',0.8);zrCap('Intermission','The patrons are bidding','r5');announce('r6');}}
 /* the intermission: three patron cards. The first pick is free; then Favor buys the others or rerolls them. */
 const ZI={k:'',gift:false};
@@ -7712,10 +8041,11 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
   if(!on)return;const s=P.s,of=Z.offers[s]||[],pk=!!Z.picked[s],rd=!!Z.ready[s],fv=P.fv|0;
   $('zrintT').textContent=Math.ceil(Math.max(0,Z.t))+'s';
   const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ready':Z.picked[mate.s]?'shopping':'choosing'}`:'';
-  const gun=(Z.gun||{})[s],gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
-  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gun,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
+  const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
+  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
-  $('zrintS').textContent=pk?`Favor ${fv}. Buy another card, reroll, or ready up for segment ${Z.seg+1}${nxt}`:`Segment ${Z.seg} survived. The patrons are bidding: take one card, free · Favor ${fv}`;
+  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, or ready up for ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
+  {const f=$('zrfv');f.replaceChildren(String(fv));const l=document.createElement('small');l.textContent='Favor';f.append(l);}
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const who=gift&&pk?mate:P,held=h=>([...new Set(who.cards||[])].filter(q=>ZCARDS[q]&&ZCARDS[q].h===h).length);
   $('zrcards').replaceChildren(...of.map((id,i)=>{const c=ZCARDS[id],cost=ZCOST[c.r],lv=zrLv(who,id),mx=lv>=zCap(id),missReq=!!(c.req&&!zrLv(who,c.req)),no=rd||mx||missReq||(pk?fv<cost:c.r===4),b=mk('button','zcard r'+c.r);b.type='button';
@@ -7725,15 +8055,17 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
     b.append(top,mk('span','zr',`${ZRARP[c.r]} ${ZRAR[c.r]}`+(c.t&&lv&&!mx?` · Level ${ZROMAN[lv+1]}`:'')),mk('b','',c.n+(lv&&!mx?' '+ZROMAN[lv+1]:'')),mk('span','zd',zDesc(c,mx?lv:lv+1)),st,
       mk('span','zc',pk?`${cost} Favor${who!==P?' · for '+who.name:''}`:c.r===4?`${cost} Favor · after your free pick`:'Free pick'));
     b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;blip(980,0.022,0.012,false,'ui');zrCardSend(pk?{a:'buy',id,to:who!==P?1:0}:{a:'pick',id});});return b;}));
-  if(gun&&W[gun]){const no=rd||!pk||fv<ZGUN,b=mk('button','zcard gun');b.type='button';b.style.setProperty('--rc','#d8dee8');b.setAttribute('aria-disabled',no);
+  if(gun&&W[gun.k]&&ZSW[gun.r]){const gc=ZGUN[gun.r],no=rd||!pk||fv<gc,b=mk('button','zcard gun');b.type='button';b.style.setProperty('--rc',ZSWC[gun.r]);b.setAttribute('aria-disabled',no);
     {const top=mk('span','ztop'),spn=mk('span','zsp');spn.append(mk('b','',ZHOUSE.arm[2]),mk('span','','Gun drop'));top.append(zGlyphEl('HEXFORGE'),spn,mk('span','zk',TOUCH.on?'':String(of.length+1)));b.append(top);}
-    b.append(mk('span','zr','Weapon'),mk('b','',W[gun].name),mk('span','zd',`Swap your gun for the ${W[gun].name} for the rest of the run, from the next segment`),mk('span','zc',pk?`${ZGUN} Favor`:'After your free pick'));
+    const sm=swMods(gun),bo=[['dmg','damage'],['rate','fire rate'],['mag','magazine'],['reload','reload time'],['spread','spread'],['range','range']].filter(([k])=>sm[k]!==1).map(([k,n])=>`${sm[k]>1?'+':'−'}${Math.round(Math.abs(sm[k]-1)*100)}% ${n}`).join(' · ');
+    const st=mk('span','zst up');st.textContent=bo;
+    b.append(mk('span','zr',`${ZSW[gun.r]} weapon`),mk('b','',swName(gun)),mk('span','zd',`Swap your gun for it for the rest of the run, from the next segment`),st,mk('span','zc',pk?`${gc} Favor`:'After your free pick'));
     b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;blip(980,0.022,0.012,false,'ui');zrCardSend({a:'gun'});});$('zrcards').append(b);}
   {const dr=Z.dir&&ZDIR[Z.dir];$('zrdir').hidden=!dr;if(dr){$('zrdirN').textContent=dr.n;$('zrdirD').textContent=dr.d;const b=$('zrdirB');b.disabled=rd;b.classList.toggle('on',!!Z.dirOn);
     b.textContent=Z.dirOn?`Taken${TOUCH.on?'':' (D to drop it)'}`:`Take it${TOUCH.on?'':' (D)'}`;}}
   const gf=$('zrfor');gf.hidden=!mate||!pk||rd;gf.textContent=`Buying for: ${gift?mate.name:'you'}`;
   if(!of.length&&!gun)$('zrcards').append(mk('p','',pk?'You took every card on offer.':''));
-  const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||!of.length||fv<rc;}
+  const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||(!of.length&&!gun)||fv<rc;}
   const go=$('zrready');go.textContent=rd?'Waiting for your partner':!pk?'Pick a card first':`Ready${TOUCH.on?'':' (Enter)'}`;go.disabled=rd||!pk;
   zrFit();}
 /* fit the intermission on screen with no scroll: columns from the width, then smaller steps (f1..f3) until nothing overflows */
@@ -7868,7 +8200,8 @@ function unlocksBetween(L0,L1,wl0,wl1){const out=[];
   return out;}
 function xpAward(rec,fin){rec.done=rec.key;const xs=rec.xs;if(!xs)return null;const lines=[];
   for(const f in XPL)if(xs[f])lines.push([XPL[f],xs[f],xs[f]*XPV[f]]);
-  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);}
+  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
+    if(fin.zr&&fin.dif!=null&&ZDIFF[fin.dif]&&ZDIFF[fin.dif].rw!==1){const D=ZDIFF[fin.dif],sub=lines.reduce((a,l)=>a+l[2],0),pc=Math.round((D.rw-1)*100);lines.push([`${D.n} difficulty ${pc>0?'+':'−'}${Math.abs(pc)}%`,'',Math.round(sub*(D.rw-1))]);}}
   const total=lines.reduce((a,l)=>a+l[2],0);if(!total)return null;
   const b=lvlOf(PROG.xp),wl0={},wl1={},wg={};for(const k of WKEYS)wl0[k]=wlvlOf(PROG.wxp[k]);
   PROG.xp+=total;for(const k of WKEYS){const g=(xs.w&&xs.w[k])|0;if(g>0){PROG.wxp[k]+=g;wg[k]=g;}wl1[k]=wlvlOf(PROG.wxp[k]);}PROG.n++;
@@ -7887,14 +8220,14 @@ function xpTick(){
   XPR.prev=XPR.xs=JSON.parse(JSON.stringify(cur));XPR.team=P.team;if(S.phase==='live')XPR.live=key;
   if(S.phase==='over'&&XPR.done!==key&&XPR.live===key){
     const dm=S.mode==='dm',w=dm?(S.last?S.last.team:-1):S.score[0]>S.score[1]?0:1;
-    const res=xpAward(XPR,S.mode==='zr'?{won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
+    const res=xpAward(XPR,S.mode==='zr'?{won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1,dif:S.zr?S.zr.dif:1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
   if(S.phase!=='over')$('xpsum').hidden=true;
 }
 function xpFlush(){if(S&&!SB.on&&XPR.xs&&XPR.done!==XPR.key)xpAward(XPR,null);XPR.key='';XPR.xs=XPR.prev=null;$('xpsum').hidden=true;$('xptoast').replaceChildren();}
 function xpToast(t){const el=$('xptoast');const sp=document.createElement('span');sp.textContent=t;el.append(sp);while(el.children.length>4)el.firstChild.remove();setTimeout(()=>sp.remove(),1700);}
 function xpShow(r){const el=$('xpsum');el.replaceChildren();const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const hd=mk('div','xph');hd.append(mk('b','','+'+fmtN(r.total)+' XP'),mk('span','',r.a.L>r.b.L?`Level ${r.b.L} → ${r.a.L}`:'Level '+r.a.L));el.append(hd);
-  const ul=mk('div','xpl');for(const [n,c,v] of r.lines){const row=mk('div');row.append(mk('span','',n+(c!==''?' ×'+c:'')),mk('b','','+'+fmtN(v)));ul.append(row);}el.append(ul);
+  const ul=mk('div','xpl');for(const [n,c,v] of r.lines){const row=mk('div');row.append(mk('span','',n+(c!==''?' ×'+c:'')),mk('b','',(v<0?'−':'+')+fmtN(Math.abs(v))));ul.append(row);}el.append(ul);
   const bar=mk('div','xpbar'),fill=mk('i');bar.append(fill);el.append(bar);
   const f0=r.a.L>r.b.L?0:r.b.need?r.b.into/r.b.need:1,f1=r.a.need?r.a.into/r.a.need:1;fill.style.width=(f0*100)+'%';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=(f1*100)+'%';}));
@@ -7941,7 +8274,7 @@ function shopCarryUI(){const el=$('shopCarry'),show=!!SHOP.pick&&!!SHOP.carry;el
     :!SHOP.carry?extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.'
     :SHOP.mode==='carry'?(extra+`You'll start with the ${cname}; pick a different gun to change that.`)
     :(extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.');}
-function shopClose(go){const pk=SHOP.pick;SHOP.pick='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true)$('mapscr').hidden=false;cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
+function shopClose(go){const pk=SHOP.pick,via=MS.via;SHOP.pick='';MS.via='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true){if(via==='mode')$('mpgo').focus({preventScroll:true});else $('mapscr').hidden=false;}cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
 /* Zombie Rumble has no weapon wheel: after the map screen this Workshop view picks the gun (and build) for the run, then starts it */
 function shopGo(){const k=SHOP.k,go=SHOP.pick;if(!go)return;const carried=!!SHOP.carry&&SHOP.mode==='carry';if(!carried&&gunLock(k))return;
   MATCH.zrStart=carried?{carry:true,pick:SHOP.carry}:{carry:false,pick:k};/* the choice that zrCarryTick honours; a straight continue leaves this null */
@@ -8050,13 +8383,16 @@ const MODECAP={zone:'Attack and defend sites A and B',
   dm1:()=>`First to ${CFG.dmKills1} kills · ${CFG.dmTime/60} min`,
   dm2:()=>`First team to ${CFG.dmKills2} kills · ${CFG.dmTime/60} min`,
   dm4:()=>`First team to ${CFG.dmKills4} kills · ${CFG.dmTime/60} min`,
+  zre:()=>{const E=ZCAMP.e||{};return `Stage after stage, map after map, until you fall${E.best?' · best: stage '+E.best:''}`;},
   zr:()=>{const n=zcSel(),W0=ZWEEKS[n],sh=$('zrlen').value==='0';if(n===2)return `Week 2: ${W0.n} · ${sh?'Fallout → Chronofield/Low Orbit → Event Horizon':'Fallout → Chronofield → Low Orbit → Event Horizon'} and ${W0.boss} · about ${sh?10:25} min`;return `Week ${n}: ${W0.n} · ${sh?'three':'four'} segments and ${W0.boss} · about ${sh?10:25} min`;}};
 const capOf=v=>{const c=MODECAP[v]||MODECAP.zone;return typeof c==='function'?c():c;};
 const MCARDS=[...document.querySelectorAll('#mcards .mcd')];
 /* mode screen: the cards and the Team / Bots buttons drive the hidden selects, so readMenu and saved settings work as before */
 function modeCap(){const v=$('modesel').value;$('modecap').textContent=capOf(v);
   for(const c of MCARDS){c.querySelector('.mccap').textContent=capOf(c.dataset.m);const on=c.dataset.m===v;c.setAttribute('aria-checked',on);c.tabIndex=on?0:-1;}
-  $('teamseg').hidden=v==='zr';$('zrseg').hidden=v!=='zr';$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
+  const zv=v==='zr'||v==='zre';$('teamseg').hidden=zv;$('zrseg').hidden=v!=='zr';$('zrdseg').hidden=!zv;$('diffseg').hidden=zv;
+  /* the campaign tours its week's four stadiums, so it goes straight to the weapon pick; Endless and the PvP modes choose maps */
+  {const g=$('mpgo'),t=v==='zr'?'Choose weapon \u203a':'Choose map \u203a';if(g.textContent!==t)g.textContent=t;}$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
   /* the picked mode's options open in the side panel to the right of the cards */
   const cd=MCARDS.find(c=>c.dataset.m===v);if(cd){$('msideT').textContent=cd.querySelector('b').textContent;$('msideTag').textContent=cd.querySelector('.mctag').textContent;$('mside').style.setProperty('--mc',cd.style.getPropertyValue('--mc'));if(cd.nextElementSibling!==$('mside'))cd.after($('mside'))/* options open right under the picked card */;}}
 function zcCarryUI(v){const n=zcSel(),on=v==='zr'&&n>=2,C=zcCarryFor(n),el=$('zrcyseg');el.hidden=!on;if(!on)return;
@@ -8072,12 +8408,49 @@ try{const mv=localStorage.getItem('za-mode');if(mv&&MODECAP[mv])$('modesel').val
 {let c=null;try{c=localStorage.getItem('za-zrcarry');}catch(e){}$('zrcarry').value=c==='0'?'0':'1';$('zrcarry').addEventListener('change',()=>{try{localStorage.setItem('za-zrcarry',$('zrcarry').value);}catch(e){}});}
 {let v=null;try{v=localStorage.getItem('za-zrlen');}catch(e){}$('zrlen').value=v==='0'||v==='1'?v:matchMedia('(pointer:coarse)').matches?'0':'1';
   $('zrlen').addEventListener('change',()=>{modeCap();try{localStorage.setItem('za-zrlen',$('zrlen').value);}catch(e){}});}
+/* Zombie Rumble difficulty (Revenants, not bots): Normal by default, remembered once picked */
+{let v=null;try{v=localStorage.getItem('za-zrdif');}catch(e){}$('zrdif').value=/^[0-3]$/.test(v||'')?v:'1';
+  $('zrdif').addEventListener('change',()=>{try{localStorage.setItem('za-zrdif',$('zrdif').value);}catch(e){}});}
 zcUI();modeCap();segSync();
 /* ---------- Updates island (main menu) ----------
    Published GitHub releases in c0nques7/mnzr feed this panel: tag = version, name = headline, body bullets = changes.
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.15.0',d:'2026-12-11',t:'Endless mode',n:[
+    'New mode: Endless. Zombie Rumble stage after stage, on a new stadium each time, until you and your partner fall. A headliner closes every third stage, and the Revenants get tougher the deeper you go.',
+    'Endless has the map screen: play the stadiums at random (the default), pick the starting map, or build your own playlist that loops.',
+    'Your best Endless stage shows on the mode card.',
+    'Zombie Rumble weeks skip the map screen: the week already tours its four stadiums, so Choose weapon takes you straight in.']},
+  {v:'0.14.2',d:'2026-12-11',t:'Kill houses: pick your gun, random house every run',n:[
+    'Every kill house run starts with three random guns as cards. Pick one (tap, click, 1-3 or controller); it is your only gun for that run, with your Workshop build.',
+    'The kill house itself is now random for every playthrough, including Try again, and never the same one twice in a row.']},
+  {v:'0.14.1',d:'2026-12-11',t:'Revenants stop getting stuck in props',n:[
+    'Revenants no longer get caught inside crates, cover or map pieces. If cover rebuilds, a container lands or a shutter closes on one, it steps out onto open floor.',
+    'Big Revenants (Bloaters, elites, the Juggernaut, the Matriarch) no longer clip into the edges of props as they walk past.',
+    'A Revenant that stays wedged for a couple of seconds is moved to the nearest open floor, so waves never stall on one you can\'t reach.']},
+  {v:'0.14.0',d:'2026-12-11',t:'Zombie Rumble difficulty',n:[
+    'Zombie Rumble has its own Difficulty: Easy, Normal, Hard or Brutal, picked beside Length. It replaces the Bots row in Rumble: one setting for the Revenants and your bot partner\'s aim.',
+    'Easy: Revenants have 75% health, hit for 60%, move a little slower, waves are 20% smaller and the headliner has 70% health. Pays 25% less Credits and XP.',
+    'Hard: 130% health, 135% damage, a bit faster, 20% bigger waves, more elites and a 135% headliner. Pays 40% more Credits and XP.',
+    'Brutal: 165% health, 175% damage, faster still, 40% bigger waves, elites everywhere and a 175% headliner. Pays 80% more Credits and XP.',
+    'Online, the host\'s difficulty is the one that counts. The week cards remember the hardest difficulty you cleared each week on.',
+    'Sandbox: the Range tab has a Difficulty picker for the Revenants you spawn there.']},
+  {v:'0.13.2',d:'2026-12-11',t:'Rare guns at the intermission',n:[
+    'The Zombie Rumble intermission weapon offer is now always a special gun: Rare, Epic or Legendary, with its boosts shown on the card. Rare costs 50 Favor, Epic 80, Legendary 120.',
+    'Reroll now redraws the weapon offer along with the cards.',
+    'The intermission timer is 10 seconds longer (40 s).',
+    'Your Favor now shows in bold gold right beside the Reroll button.']},
+  {v:'0.13.1',d:'2026-12-11',t:'Kill house results screen',n:[
+    'Every kill house run now ends on a results screen: your medal, time, how far off gold you were, don\'t-shoot hits and accuracy, and what you earned or lost.',
+    'Failed a Locker run? Try again pays the entry once more and restarts the same kill house at once. It is greyed out when you can\'t afford it.',
+    'Return to Locker takes you straight back to your upgrades. Works with mouse, touch, keyboard and controller.']},
+  {v:'0.13.0',d:'2026-12-10',t:'Kill houses: earn your Locker upgrades',n:[
+    'Locker upgrades are now earned in kill houses: timed runs through walled rooms of pop-up targets, dummies and Revenants.',
+    'Pay the upgrade\'s Credits to start the run. Gold earns the upgrade, silver gives half the Credits back, and bronze, going down or leaving loses them.',
+    'Five kill houses: Shoot House, Cell Block, Long Hall, The Pit and The Maze. Each upgrade level sends you to a different one, and gold gets 3 s tighter per level.',
+    'Blue boards with a white X are don\'t-shoot: each hit adds 5 s to your time.',
+    'During a run the screen shows only the run bar, the minimap and your controls; the bomb sites are hidden.']},
   {v:'0.12.2',d:'2026-11-24',t:'Week 1 tours the first four stadiums',n:[
     'Zombie Rumble Week 1 now tours Yard, Foundry, Atrium (away broadcast) and Warren, one stadium per segment, like Week 2 does.',
     'Short broadcasts play Yard, then Foundry or Atrium, then Warren.']},
@@ -8244,7 +8617,7 @@ function mapThumb(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=M
 const MAPEL=$('maps');
 /* map screen: Play / Play online -> mode panel -> "Choose map" opens this screen. The arena behind it switches to the map and the
    camera shows the whole floor from an isometric angle (isoView). Left/right or the tiles pick, Enter starts, Esc goes back. */
-const MS={open:false,go:'play'};
+const MS={open:false,go:'play',via:''};
 function mapPick(id,quiet){if(!MAPS[id])id='yard';MATCH.map=id;try{localStorage.setItem('za-map',id);}catch(e){}
   MAPEL.querySelectorAll('.mapt').forEach(b=>{const on=b.dataset.m===id;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;});
   const M=MAPS[id],T=M.theme;$('msname').textContent=M.name;msDesc(id);$('mapscr').style.setProperty('--mc',hexCss(T.a));
@@ -8260,29 +8633,52 @@ const MAPDESC={yard:['Three lanes of crates.','A crane moves a container between
   chrono:['Open midfield with drifting bubbles.','Slowed-time bubbles roam the floor. Anything inside moves at 40% speed.'],
   orbit:['A station deck under an orbital sky.','Low gravity, with jump pads across the deck.'],
   horizon:['A caged black hole in the middle.','The black hole pulls everything in. Cross the red ring and it tears you apart.']};
+const MSCOMPACT=matchMedia('(pointer:coarse) and (max-height:520px)');
 function msDesc(id){const el=$('mscap'),D=MAPDESC[id]||[MAPS[id].cap,''],st=ZST[id];el.textContent='';
-  if($('modesel').value!=='zr'||!st){el.textContent=D[0]+' '+D[1];el.classList.remove('stg');return;}
+  if(MSCOMPACT.matches){el.textContent=D[1]||D[0];el.classList.remove('stg');return;}/* short touch screens: just the map's own mechanic */
+  if(!/^zre?$/.test($('modesel').value)||!st){el.textContent=D[0]+' '+D[1];el.classList.remove('stg');return;}
   el.classList.add('stg');const up=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
-  for(const [w,n,d] of [['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,'Both at once, through the boss fight.']]){
+  for(const [w,n,d] of [['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,msEndless()?'Both at once, through the surge or headliner.':'Both at once, through the boss fight.']]){
     const r=document.createElement('span');r.className='msst';const l=document.createElement('i');l.textContent=w;const b=document.createElement('em');b.textContent=n+(d?'. ':'.');r.append(l,b);if(d){const x=document.createElement('small');x.textContent=d;r.append(x);}el.append(r);}}
+/* Endless map order (Joe 2026-12-11): Random (default) draws every stage's stadium at random; Starting map plays the picked map
+   first, then random; Playlist plays the maps you tapped, in that order, and loops. Saved in za-endplan / za-endlist. */
+const EP={list:[]};
+try{const l=JSON.parse(localStorage.getItem('za-endlist')||'[]');if(Array.isArray(l))EP.list=l.filter(m=>MAPS[m]).slice(0,16);}catch(e){}
+{let v=null;try{v=localStorage.getItem('za-endplan');}catch(e){}$('endplan').value=/^[012]$/.test(v||'')?v:'0';
+  $('endplan').addEventListener('change',()=>{try{localStorage.setItem('za-endplan',$('endplan').value);}catch(e){}msPlanUI();});}
+$('msplanchip').addEventListener('click',()=>{const e=$('endplan');e.value=String((+e.value+1)%3);e.dispatchEvent(new Event('change'));segSync();blip(980,0.022,0.012,false,'ui');});
+function msEndless(){return $('modesel').value==='zre';}
+function epToggle(id){const i=EP.list.indexOf(id);if(i>=0)EP.list.splice(i,1);else if(EP.list.length<16)EP.list.push(id);try{localStorage.setItem('za-endlist',JSON.stringify(EP.list));}catch(e){}msPlanUI();}
+function msPlanUI(){const on=msEndless(),m=+$('endplan').value,pl=on&&m===2;$('msplanw').hidden=!on;$('mapscr').classList.toggle('endl',on);
+  MAPEL.querySelectorAll('.mapt').forEach(b=>{const i=pl?EP.list.indexOf(b.dataset.m):-1,n=b.querySelector('.mspn'),t=i>=0?String(i+1):'';if(n.textContent!==t)n.textContent=t;b.classList.toggle('inpl',i>=0);});
+  if(!on){$('msgo').disabled=MS.go==='online'&&$('joinbtn').disabled;return;}
+  const nm=id=>MAPS[id].name,L=EP.list;
+  {const c=$('msplanchip'),t=m===0?'Maps: Random':m===1?`Starts on ${nm(MATCH.map)}`:L.length?`Playlist · ${L.length} map${L.length>1?'s':''}`:'Playlist · tap maps';if(c.textContent!==t)c.textContent=t;}
+  $('msplanc').textContent=m===0?'Every stage is a random stadium. Tap a map to preview it':m===1?`Stage 1 on ${nm(MATCH.map)}, then random stadiums`:L.length?`${L.map(nm).join(' \u2192 ')}, then it repeats. Tap a map again to take it out`:'Tap maps to add them to your playlist, in order';
+  $('msgo').disabled=(MS.go==='online'&&$('joinbtn').disabled)||(m===2&&!L.length);}
 function mapStep(d){const n=MAP_IDS[(MAP_IDS.indexOf(MATCH.map)+d+MAP_IDS.length)%MAP_IDS.length];mapPick(n);}
 for(const id of MAP_IDS){const b=document.createElement('button');b.type='button';b.className='mapt';b.dataset.m=id;b.setAttribute('role','radio');
   const cv=document.createElement('canvas');cv.width=220;cv.height=88;b.append(cv);const sp=document.createElement('span');sp.textContent=MAPS[id].name;b.append(sp);MAPEL.append(b);mapThumb(cv,id);
-  b.addEventListener('click',()=>mapPick(id));}
+  const pn=document.createElement('i');pn.className='mspn';pn.setAttribute('aria-hidden','true');b.append(pn);
+  b.addEventListener('click',()=>{mapPick(id);if(msEndless()&&+$('endplan').value===2)epToggle(id);else msPlanUI();});}
 $('msprev').addEventListener('click',()=>mapStep(-1));$('msnext').addEventListener('click',()=>mapStep(1));
-function msTodLabel(){$('mstod').textContent=(TOD.force||OPT.tod)==='day'?'Day':'Night';}
+function msTodLabel(){const d=(TOD.force||OPT.tod)==='day';$('mstod').textContent=MSCOMPACT.matches?(d?'\u2600':'\u263E'):d?'Day':'Night';$('mstod').title=d?'Day':'Night';}
+MSCOMPACT.addEventListener('change',()=>{if(!MS.open)return;msDesc(MATCH.map);msTodLabel();msPlanUI();});
 $('mstod').addEventListener('click',()=>{TOD.force=(TOD.force||OPT.tod)==='day'?'night':'day';applyGfx();isoScene(true);msTodLabel();blip(980,0.022,0.012,false,'ui');});
 function msOpen(go){updOpen(false,true);dioHide();MS.go=go;MS.open=true;$('mapscr').hidden=false;$('menu').classList.add('mapon');
   const mv=$('modesel'),zw=mv.value==='zr'?zcSel():0,w2t=zw===2;$('msmode').textContent=(go==='online'?'Online · ':'')+(w2t?'Week 2 tour: Fallout → Chronofield → Low Orbit → Event Horizon':zw===1?'Week 1 tour: Yard → Foundry → Atrium → Warren':mv.options[mv.selectedIndex].text.split(':')[0]);
+  if(msEndless())$('msmode').textContent=(go==='online'?'Online · ':'')+(MSCOMPACT.matches?'Endless':'Endless · pick how the stadiums come up');
   $('msgo').textContent=go==='online'?'Join match':'Start match';msSync();
   TOD.force=OPT.tod==='day'?'day':'night';applyGfx();isoScene(true);msTodLabel();ISO.t=0;isoReset();mapPick(w2t?'fallout':zw===1?'yard':MATCH.map,true);blip(660,0.05,0.03,false,'ui');
   const on=MAPEL.querySelector('[aria-checked=true]');if(on)on.focus({preventScroll:true});}
 function msClose(){if(!MS.open)return;MS.open=false;$('mapscr').hidden=true;$('menu').classList.remove('mapon');isoScene(false);TOD.cur='';applyGfx();}
-function msSync(){const on=MS.go==='online';$('msgo').disabled=on&&$('joinbtn').disabled;$('msnote').textContent=on?$('netstatus').textContent:(matchMedia('(pointer:coarse)').matches?'Pinch to zoom, drag to look around':'Scroll or +/- to zoom, drag to look around');}
+function msSync(){const on=MS.go==='online';$('msgo').disabled=on&&$('joinbtn').disabled;msPlanUI();$('msnote').textContent=on?$('netstatus').textContent:(matchMedia('(pointer:coarse)').matches?'Pinch to zoom, drag to look around':'Scroll or +/- to zoom, drag to look around');}
 new MutationObserver(()=>{if(MS.open)msSync();}).observe($('netstatus'),{childList:true,characterData:true,subtree:true});
-document.querySelectorAll('.msgo').forEach(b=>b.addEventListener('click',()=>msOpen(b.dataset.go)));
+document.querySelectorAll('.msgo').forEach(b=>b.addEventListener('click',()=>{if($('modesel').value==='zr'){mpWeapon(b.dataset.go);return;}msOpen(b.dataset.go);}));
+/* Zombie Rumble campaign (Joe 2026-12-11): the week already tours four stadiums, so the mode screen opens the weapon pick directly */
+function mpWeapon(go){if(go==='online'&&$('joinbtn').disabled)return;MS.go=go;MS.via='mode';shopOpen(me.wPref,go==='online'?'online':'solo');}
 $('msback').addEventListener('click',()=>{msClose();if(!$('mpanel').hidden)dioShow($('modesel').value);const b=document.querySelector(`.msgo[data-go="${MS.go}"]`);if(b)b.focus({preventScroll:true});});
-$('msgo').addEventListener('click',()=>{if($('modesel').value==='zr'){if(MS.go==='online'&&$('joinbtn').disabled)return;shopOpen(me.wPref,MS.go==='online'?'online':'solo');return;}if(MS.go==='online'){if(!$('joinbtn').disabled){$('msgo').disabled=true;$('joinbtn').click();}}else $('practice').click();});
+$('msgo').addEventListener('click',()=>{if(/^zre?$/.test($('modesel').value)){if(msEndless()&&+$('endplan').value===2&&!EP.list.length)return;MS.via='';if(MS.go==='online'&&$('joinbtn').disabled)return;shopOpen(me.wPref,MS.go==='online'?'online':'solo');return;}if(MS.go==='online'){if(!$('joinbtn').disabled){$('msgo').disabled=true;$('joinbtn').click();}}else $('practice').click();});
 window.addEventListener('keydown',e=>{if(!MS.open||$('menu').hidden||!$('settings').hidden)return;
   if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$('msback').click();}
   else if(/^(ArrowLeft|KeyA)$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();mapStep(-1);MAPEL.querySelector('[aria-checked=true]').focus({preventScroll:true});}
@@ -8301,9 +8697,11 @@ $('mszin').addEventListener('click',()=>isoZoom(1.5));$('mszout').addEventListen
     if(pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0)isoZoom(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d;}
     else isoPan(dx,dy);});
   const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)M.classList.remove('drag');};M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);}
-function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr')MATCH.zrStart=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
+function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr'&&mv!=='zre')MATCH.zrStart=null;MATCH.zrEndless=mv==='zre';MATCH.zrPlan=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zre'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=1;MATCH.zrLen='full';MATCH.zrCarry=false;MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);
+    MATCH.zrPlan={m:clamp(+$('endplan').value|0,0,2),start:MAPS[MATCH.map]?MATCH.map:'yard',list:EP.list.slice()};}
+  else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
   if(SB.on&&SB.test&&W[SB.test]){me.wPref=SB.test;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;}/* Workshop range test: that gun, without changing the saved menu pick */
-  else if(W[$('wsel').value]){me.wPref=$('wsel').value;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;try{localStorage.setItem('za-w',me.wPref);}catch(e){}}me.name=($('nick').value||'Player').replace(/[^\w .'-]/g,'').slice(0,16)||'Player';me.teamPref=+$('teampref').value;diffMul=+$('diff').value;try{localStorage.setItem('za-name',me.name);}catch(e){}}
+  else if(W[$('wsel').value]){me.wPref=$('wsel').value;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;try{localStorage.setItem('za-w',me.wPref);}catch(e){}}me.name=($('nick').value||'Player').replace(/[^\w .'-]/g,'').slice(0,16)||'Player';me.teamPref=+$('teampref').value;diffMul=MATCH.mode==='zr'?ZBOTMUL[MATCH.zrDif|0]||1:+$('diff').value;try{localStorage.setItem('za-name',me.name);}catch(e){}}
 function enterGame(){updOpen(false,true);dioHide();camNear(0.03);if(MS.open){MS.open=false;isoScene(false);TOD.cur='';}$('mapscr').hidden=true;$('menu').classList.remove('mapon');$('menu').hidden=true;for(const id of ['topbar','mini','vitals','ammo','cross','netpill'])$(id).hidden=false;requestLock();blip(660,0.05,0.03,false,'ui');}
 function startSolo(){readMenu();net.mode='solo';net.myPeer='local';net.host=true;net.hostPeer='local';S=null;newMatch();S.diff=diffMul;
   const p=S.players[me.teamPref===1?1:0];p.bot=false;p.peer='local';p.name=me.name;
@@ -8490,7 +8888,7 @@ function toggleSettings(force){const el=$('settings');const open=force!==undefin
 let pauseAt=0;
 function inPlay(){return !!S&&$('menu').hidden;}
 function autoLock(gesture){if(inPlay()&&!locked&&$('pause').hidden&&!otherOverlay())grabMouse(gesture);}
-function otherOverlay(){return !$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
+function otherOverlay(){return !$('khpick').hidden||!$('khend').hidden||!$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
 function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$('pause').hidden=false;mmPauseRow();pauseAt=performance.now();
   for(const k in keys)keys[k]=false;mouseDown=false;adsDown=false;if(locked)document.exitPointerLock();
   restartArm=0;restartUI();
@@ -8499,7 +8897,7 @@ function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$
 function resumeLock(){grabMouse();}
 /* restart: the host builds a fresh match (scores, zones, HP, cover, timers, spawns) and online clients pick it up from the next state packet */
 let restartArm=0;
-function canRestart(){return !!S&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
+function canRestart(){return !!S&&!KH.trial&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
 function restartUI(){const b=$('prestart');if(!b)return;const ok=canRestart();b.disabled=!ok;b.classList.toggle('warn',ok&&restartArm>performance.now());
   b.textContent=!ok?'Restart match (host only)':restartArm>performance.now()?'Click again to restart':'Restart match';}
 function restartMatch(){if(!canRestart())return;restartArm=0;closeWheel(false);
@@ -8529,7 +8927,7 @@ function endBtns(){return [...$('endbtns').children].filter(b=>!b.disabled&&!b.h
 function endFocus(i,pad){const bs=[...$('endbtns').children].filter(b=>!b.hidden);END.padI=(i+bs.length)%bs.length;for(const b of bs)b.classList.toggle('pad',!!pad&&b===bs[END.padI]);try{bs[END.padI].focus({preventScroll:true});}catch(e){}}
 function endTick(P){const over=!!S&&S.phase==='over'&&inPlay();if(!over){endHide();$('endcr').hidden=true;return;}endShow();
   {const zr=S.mode==='zr'&&!SB.on&&S.zr,ec=$('endcr');ec.hidden=!zr;if(zr){const n=(ZW.cr|0)+(ZW.crK===S.mid?ZW.runCr|0:0),txt=`+${n} Credits this run · ${(ZCAMP.cr|0).toLocaleString('en-US')} in your Locker`;if(ec.textContent!==txt)ec.textContent=txt;
-    if(ZW.runSaved!==S.mid){ZW.runSaved=S.mid;const R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:(ZCAMP.runs=[]);const dt=new Date();R.push({w:S.zr.week|0||1,cr:n,won:!!S.zr.won,d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});while(R.length>5)R.shift();zcSave();}}}
+    if(ZW.runSaved!==S.mid){ZW.runSaved=S.mid;const R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:(ZCAMP.runs=[]);const dt=new Date();R.push({w:S.zr.week|0||1,e:S.zr.endless?S.zr.seg|0:0,cr:n,won:!!S.zr.won,d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});while(R.length>5)R.shift();zcSave();}}}
   const s=mySlot(),hum=S.players.filter(p=>!p.bot),rd=hum.filter(p=>S.again&&S.again.includes(p.s)).length,mine=s>=0&&!!S.again&&S.again.includes(s);
   const ag=$('eagain'),solo=net.mode==='solo',cont=zrCanContinue(),nw=cont?(S.zr.week||1)+1:0,rp=$('ereplay'),rpOn=cont&&(solo||net.host);
   if(rp.hidden===rpOn){rp.hidden=!rpOn;}if(rpOn){const t2=`Replay Week ${nw-1}`;if(rp.textContent!==t2)rp.textContent=t2;}
@@ -8551,13 +8949,13 @@ document.addEventListener('keydown',e=>{if($('endscr').hidden)return;const c=e.c
 function closePause(){if($('pause').hidden)return;if(HE.on)heClose(false);$('pause').hidden=true;toggleSettings(false);autoLock();blip(660,0.05,0.03,false,'ui');}
 function leaveMatch(){endHide();net.inLobby=false;$('lobby').hidden=true;xpFlush();bigCountOff();closeWheel(false);WH.auto=false;$('pause').hidden=true;toggleSettings(false);toggleSB(false);
   if(net.room){try{net.room.leave().catch(()=>{});}catch(e){}}
-  net.mode='none';net.room=null;net.host=false;net.hostPeer=null;net.myPeer=null;rgClear();RG.init=false;RG.shots=RG.hits=0;RG.read='';S=null;zrHide();rgSync();setMap(MATCH.map);tuneApply();SB.on=false;me.sp=-1;me.round=0;me.mid=0;coverTick();
+  net.mode='none';net.room=null;net.host=false;net.hostPeer=null;net.myPeer=null;rgClear();RG.init=false;RG.shots=RG.hits=0;RG.read='';S=null;zrHide();rgSync();const khT=khLeave();setMap(MATCH.map);tuneApply();SB.on=false;me.sp=-1;me.round=0;me.mid=0;coverTick();
   for(const id of ['topbar','mini','vitals','ammo','cross','rlring','netpill','banner','prompt','ring','lockhint','down','dead','fps'])$(id).hidden=true;
   $('feed').replaceChildren();$('feed').dataset.k='';$('confirm').style.opacity=0;$('flash').style.opacity=0;$('hitmark').style.opacity=0;
   for(const a of avatars)a.g.visible=false;
   if(locked)document.exitPointerLock();
   $('menu').hidden=false;$('joinbtn').disabled=!roomNS;applyGfx();
-  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);}
+  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);else if(khT)lockOpen(true);}
 $('presume').addEventListener('click',()=>{closePause();autoLock(true);});
 $('pnext').addEventListener('click',()=>{mmSkip();$('pnowT').textContent='…';});
 $('psettings').addEventListener('click',()=>toggleSettings(true));
@@ -8604,7 +9002,7 @@ function tPress(a,el,down){
   else if(a==='ads')adsDown=!adsDown;
   else if(a==='menu'){touchRelease();openPause();}
   else if(a==='wheel'){if(canHoldWheel()){touchRelease();openWheel('hold');}}
-  else if(a==='tune'){if(SB.on&&(DEVMODE||!SB.test)){touchRelease();toggleSB();}}}
+  else if(a==='tune'){if(SB.on&&!SB.kh&&(DEVMODE||!SB.test)){touchRelease();toggleSB();}}}
 function tStart(e){TOUCH.seen=true;if(!TOUCH.on)touchApply();e.preventDefault();if(TE.on)return;
   const r=TL.getBoundingClientRect();
   for(const t of e.changedTouches){const x=t.clientX-r.left,y=t.clientY-r.top;const el=t.target&&t.target.closest?t.target.closest('.tb'):null;
@@ -8933,7 +9331,7 @@ function padScope(){
   if(INTRO.on)return 'intro';
   for(const id of ['cloudAsk','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
   if(!$('menu').hidden){if(MS.open)return $('mapscr');return !$('mpanel').hidden?$('mpanel'):$('menu');}
-  for(const id of ['endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
+  for(const id of ['khpick','khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
   if(WH.open)return 'wheel';
   for(const id of ['zrint','dead'])if(!$(id).hidden)return $(id);
   return null;}
@@ -9567,14 +9965,14 @@ function hud(dt){
   else if(S.phase==='buy')obj='Get ready. Round starts in '+Math.ceil(S.t);
   else if(S.armed)obj=role==='atk'?`Charge armed at ${S.armed.site}. Keep defenders off it.`:`Charge armed at ${S.armed.site}. Defuse it!`;
   else if(role==='atk')obj='Push in and arm the charge at A or B';else if(role==='def')obj='Hold sites A and B until time runs out';
-  if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
+  if(S.range&&KH.trial)obj=`Kill house: clear every room. Gold earns ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv}; anything less loses it`;else if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
   $('objective').textContent=obj;
   const C=S.center||{own:-1,cap:-1,p:0};
   const cTxt=C.cap>=0&&C.p>0?`${C.cap===myTeam?'you are':TEAMN[C.cap]+' is'} taking the center ${Math.round(C.p*100)}%`:C.own<0?'center neutral':C.own===myTeam?`you hold the center (+${CENTER_HP} HP spawn)`:`${TEAMN[C.own]} holds the center`;
   /* the center only earns a line while someone is taking it; who holds it shows on the minimap */
   if(!dm&&!S.range&&S.phase==='live'&&!S.armed&&C.cap>=0&&C.p>0)$('objective').textContent=cTxt[0].toUpperCase()+cTxt.slice(1);
   $('tickets').textContent=P&&S.range?`Bot kills ${P.k|0} · deaths ${P.d|0}`:'';
-  document.body.classList.toggle('zrmode',zr);
+  document.body.classList.toggle('zrmode',zr);document.body.classList.toggle('khmode',!!(KH.on&&S.range));
   if(zr)zrHud(P);else zrHide();
   // feed
   const fd=$('feed');const items=S.feed.filter(f=>S.clock-f.t<6).slice(-(TOUCH.on?3:4));const fk=items.map(f=>f.t+f.m).join('|');
@@ -9592,7 +9990,7 @@ function hud(dt){
   if(P&&P.st==='alive'&&S.phase==='live'){
     const mate=S.players.find(o=>o.team===myTeam&&o!==P&&o.st==='down'&&hyp(o.x,o.z,me.x,me.z)<2.2);
     if(mate)prompt=`Hold <kbd>F</kbd> to revive ${esc(mate.name)} (gets up at ${zr?CFG.zrRevHP:returnHP(roleOf(mate.team,S.round),zoneOf(mate.x))} HP)`;
-    else if(prole==='atk'&&!S.armed){for(const k of ['A','B'])if(hyp(me.x,me.z,SITES[k].x,SITES[k].z)<3)prompt=`Hold <kbd>F</kbd> to arm the charge at ${k}`;}
+    else if(prole==='atk'&&!S.armed&&!KH.on){for(const k of ['A','B'])if(hyp(me.x,me.z,SITES[k].x,SITES[k].z)<3)prompt=`Hold <kbd>F</kbd> to arm the charge at ${k}`;}
     else if(prole==='def'&&S.armed&&hyp(me.x,me.z,SITES[S.armed.site].x,SITES[S.armed.site].z)<3)prompt='Hold <kbd>F</kbd> to defuse';
   }
   if(prompt&&PAD.on)prompt=prompt.replace('<kbd>F</kbd>',pk('x'));
@@ -9646,7 +10044,7 @@ function hud(dt){
   $('lockmode').textContent=dragMode?'mouse capture is blocked here, so drag with the mouse button held (or use arrow keys) to look':'click or press any key to take back the mouse · Esc opens the menu';
   // net pill
   let np='';
-  if(net.mode==='solo')np=SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
+  if(net.mode==='solo')np=SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
   else{const humans=S.players.filter(p=>!p.bot).length;np=`Online · match ${net.code} · ${humans} player${humans===1?'':'s'}, ${S.players.length-humans} bot${S.players.length-humans===1?'':'s'}`+(net.host?' · you are hosting':'')+(s<0?' · spectating (match full)':'');}
   $('netpill').textContent=np;$('netpill').style.visibility=S.phase==='live'&&!SB.on&&s>=0?'hidden':'';
   drawMini(P,myTeam,role);
@@ -9659,7 +10057,7 @@ function drawMini(P,myTeam,role){
   g.strokeStyle='#9aa4ab';g.lineWidth=1.5;for(const b of BOXES){if(b.wall&&!b.solid)continue;if(b.y1<=0.01){if(b.rb)g.strokeRect(b.x0*sc,b.z0*sc,(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);continue;}g.globalAlpha=b.solid?0.85:b.stage===1?0.5:1;g.fillRect(b.x0*sc,b.z0*sc,(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);}
   g.globalAlpha=1;
   if(S.mode==='zr'){g.fillStyle='#8dff9a';for(const z of ZB.list){if(z.st==='dead')continue;g.globalAlpha=z.st==='rise'?0.4:0.9;g.beginPath();g.fillStyle=ZTYPES[z.t].boss?'#ff3030':z.elite?'#ffd040':'#8dff9a';g.arc(z.x*sc,z.z*sc,ZTYPES[z.t].boss?10:ZTYPES[z.t].bloat?6:3.5,0,Math.PI*2);g.fill();}g.globalAlpha=1;}
-  if(S.mode==='zone'||S.range)for(const k of ['A','B']){const s=SITES[k];const armed=S.armed&&S.armed.site===k;g.strokeStyle=armed&&(S.clock*2|0)%2?'#e3584d':'#ffd27a';g.lineWidth=3;g.beginPath();g.arc(s.x*sc,s.z*sc,3*sc,0,Math.PI*2);g.stroke();g.fillStyle='#ffd27a';g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k,s.x*sc,s.z*sc);}
+  if(S.mode==='zone'||(S.range&&!KH.on))for(const k of ['A','B']){const s=SITES[k];const armed=S.armed&&S.armed.site===k;g.strokeStyle=armed&&(S.clock*2|0)%2?'#e3584d':'#ffd27a';g.lineWidth=3;g.beginPath();g.arc(s.x*sc,s.z*sc,3*sc,0,Math.PI*2);g.stroke();g.fillStyle='#ffd27a';g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k,s.x*sc,s.z*sc);}
   const s=mySlot();
   for(let i=0;i<S.players.length;i++){const p=S.players[i];if(p.st==='dead'||i===s)continue;const a=avatars[i];
     if(P&&p.team!==myTeam){const seen=losPts(me.x,me.y+1.6,me.z,a.rx,a.ry+1,a.rz)||S.players.some(o=>o.team===myTeam&&o!==P&&o.st==='alive'&&losPts(avatars[o.s].rx,avatars[o.s].ry+1.5,avatars[o.s].rz,a.rx,a.ry+1,a.rz));if(!seen)continue;}
@@ -9734,7 +10132,7 @@ function blastLight(){const a=BL.age;
 
 /* Zombie Rumble has no bomb sites, so the pads are hidden there (shown again in every other mode and on the menu) */
 function siteShow(on){for(const k of ['A','B'])if(siteGrp[k].visible!==on)siteGrp[k].visible=on;}
-function siteFx(){siteShow(S.mode!=='zr');alarm.intensity=S.armed?(1.5+Math.sin(performance.now()/120)*1.2)*SITE_I:0;if(S.armed)alarm.position.set(SITES[S.armed.site].x,2,SITES[S.armed.site].z);
+function siteFx(){siteShow(S.mode!=='zr'&&!KH.on);alarm.intensity=S.armed?(1.5+Math.sin(performance.now()/120)*1.2)*SITE_I:0;if(S.armed)alarm.position.set(SITES[S.armed.site].x,2,SITES[S.armed.site].z);
   for(const k of ['A','B']){const m=siteMeshes[k];const armed=S.armed&&S.armed.site===k;m.core.material.emissive.setHex(armed?0x661100:0x000000,THREE.LinearSRGBColorSpace);m.capM.color.copy(lin(armed?0xff2020:NEON.am));m.ring.material.color.copy(lin(armed?0xff2020:NEON.am));}
   blastLight();}
 
@@ -9976,7 +10374,7 @@ function dioPlan(mode){const C=dioCast(mode),P=C.P,sq=mode==='zone'?0.85:0.75,W=
         if(on&&clear(cx,hgt,cz,q[0],q[1],q[2]))sc+=q[3];else if(on)sc+=q[3]*0.2;if(Math.hypot(q[0]-cx,q[2]-cz)<4.5)sc-=1.5;}
       if(!best||sc>best.sc)best={sc,pos,zs,cam:[cx,hgt,cz],look:[cx0,1.05,cz0]};}}
   return{C,P,...best};}
-function dioShow(mode){if(S||SB.on||MS.open)return;
+function dioShow(mode){if(S||SB.on||MS.open)return;if(mode==='zre')mode='zr';
   if(MATCH.map!==MAP.id&&setMap(MATCH.map)){SHOW.map=MAP_IDS.indexOf(MAP.id);SHOW.want=-1;}
   const fresh=!DIO.on;dioClear();DIO.on=true;DIO.mode=mode;
   const Q=dioPlan(mode),P=Q.P,pos=Q.pos,zs=Q.zs;
@@ -10105,7 +10503,7 @@ warmUI(0,'Compiling shaders…');
   const TOKEN='za-cloud-token',CLOUD_AT='za-cloud-at';
   /* Deliberately excludes za-relay (a shared link could repoint it at a third-party relay), dev/sandbox
      switches and the release cache. Values are strings because that is what localStorage stores. */
-  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-settab','za-intro','za-intro2','za-updseen'];
+  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-updseen'];
   let me=null,baseline='',busy=false,conflict=null;
   /* `at` of the cloud save this browser last synced with; uploads send it as `base` so the relay refuses (409) if another
      device saved since, instead of one device silently overwriting newer progress from another */
@@ -10293,6 +10691,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>
