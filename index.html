@@ -7355,7 +7355,7 @@ const ZROMAN=['','I','II','III'];
 /* the houses sponsor the set bonuses (ZSET); the brands (SPONSORS, on the wall boards) make the cards, and a brand's logo is its cards' glyph.
    Each brand's cards count toward one house's set (the third entry). */
 const ZHOUSE={arm:['Armoury','#ff8a5c','HEXFORGE'],kin:['Kinetics','#5ff2ff','VOLTEX'],med:['Medica','#4dffa6','PULSE-9'],brd:['Broadcast','#ffc23d','STRATA'],ark:['Arena Works','#c99bff','IRONLEAF']};
-const ZRAR=['','Standard','Rare','Signature','Benefactor'],ZRARC=['','#b9c3cf','#3fa0ff','#ffc23d','#ff4655'],ZRARP=['','◆','◆◆','◆◆◆','✦'],ZCOST=[0,60,90,130,200],ZREROLL=30,ZGUN=50;
+const ZRAR=['','Standard','Rare','Signature','Benefactor'],ZRARC=['','#b9c3cf','#3fa0ff','#ffc23d','#ff4655'],ZRARP=['','◆','◆◆','◆◆◆','✦'],ZCOST=[0,60,90,130,200],ZREROLL=30,ZGUN=[0,50,80,120];
 /* a sponsor's logo as a little badge (data URL, made once), the same drawing as on its wall board */
 const ZGLY={};
 function zGlyph(n){if(ZGLY[n])return ZGLY[n];const sp=n==='THE BENEFACTORS'?{bg:'#140306',ac:'#ff4655',logo:'bnf'}:SPONSORS.find(q=>q.n===n);if(!sp)return '';
@@ -7570,10 +7570,12 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
     if(Z.t<=0||hum.every(p=>Z.ready[p.s])){for(const p of S.players)if(!Z.picked[p.s]&&(Z.offers[p.s]||[]).length)zrCardAct(p,{a:'pick',id:Z.offers[p.s][0]});zrSeg(Z.seg+1);}}
   Z.left=Z.ph==='surge'?alive:Z.q.length+alive;}
 /* the intermission: everyone healed and up, three cards each (bots pick one at once) */
-function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=30;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
-  for(const p of S.players)if(!p.bot){const cur=p.dropW||p.w,ks=PVPK.filter(k=>k!==cur);Z.gun[p.s]=ks[(Math.random()*ks.length)|0];}/* a gun from the drop pool, for the next segment */
+function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=40;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
+  for(const p of S.players)if(!p.bot)Z.gun[p.s]=zrGunRoll(p);/* a special (Rare or better) gun for the next segment; rerolls redraw it */
   for(const p of S.players){Z.offers[p.s]=zrRoll(p,3+(zlv(p,'d')?1:0));if(p.bot){const o=Z.offers[p.s].filter(id=>ZCARDS[id].r!==4);zrCardAct(p,{a:'pick',id:o[(Math.random()*o.length)|0]});Z.ready[p.s]=1;}}
   feed(`Intermission · segment ${Z.seg+1} next`);}
+/* the intermission weapon offer: a special weapon, Rare 55% / Epic 33% / Legendary 12%, never your current gun */
+function zrGunRoll(p){const cur=p.dropW||p.w,u=Math.random(),r=u<0.12?3:u<0.45?2:1;let sw=zrSwRoll(r);for(let i=0;i<8&&sw.k===cur;i++)sw=zrSwRoll(r);return sw;}
 /* levels: a Standard or Rare card you hold can come back until it is level III; Signature and Benefactor cards are one per run */
 function zCap(id){return ZCARDS[id].r>=3?1:3;}
 function zrRoll(p,n){const own=new Set((S.zr.offers&&S.zr.offers[p.s])||[]),wk=(S.zr&&S.zr.week)|0,pool=[];
@@ -7589,8 +7591,8 @@ function zrCardAct(p,c){const Z=S&&S.zr;if(!Z||Z.ph!=='inter'||!p||!c)return;con
     const to=c.to?S.players.find(q=>q!==p):p;if(!to||(ZCARDS[c.id].req&&!zrLv(to,ZCARDS[c.id].req))||zrLv(to,c.id)>=zCap(c.id))return;to.cards=to.cards||[];
     p.fv-=cost;to.cards.push(c.id);of.splice(of.indexOf(c.id),1);feed(to===p?`${p.name} buys ${ZCARDS[c.id].n}`:`${p.name} buys ${ZCARDS[c.id].n} for ${to.name}`);}
   else if(c.a==='dir'&&Z.dir){Z.dirOn=Z.dirOn?0:1;feed(Z.dirOn?`${p.name} takes the directive: ${ZDIR[Z.dir].n}`:`${p.name} turns the directive down`);}
-  else if(c.a==='gun'&&Z.picked[s]&&Z.gun&&Z.gun[s]&&(p.fv|0)>=ZGUN){p.fv-=ZGUN;p.dropW=Z.gun[s];p.sw=null;Z.gun[s]=null;feed(`${p.name} takes the ${W[p.dropW].name} drop`);}
-  else if(c.a==='reroll'&&of.length&&(p.fv|0)>=zrRerollCost(p)){p.fv-=zrRerollCost(p);Z.rrN=Z.rrN||{};Z.rrN[s]=(Z.rrN[s]|0)+1;Z.offers[s]=[];Z.offers[s]=zrRoll(p,of.length);}
+  else if(c.a==='gun'&&Z.picked[s]&&Z.gun&&Z.gun[s]&&W[Z.gun[s].k]&&(p.fv|0)>=ZGUN[Z.gun[s].r]){const g=Z.gun[s];p.fv-=ZGUN[g.r];p.dropW=g.k;p.sw=g;Z.gun[s]=null;feed(`${p.name} takes the ${swName(g)}`);}
+  else if(c.a==='reroll'&&(of.length||(Z.gun&&Z.gun[s]))&&(p.fv|0)>=zrRerollCost(p)){p.fv-=zrRerollCost(p);Z.rrN=Z.rrN||{};Z.rrN[s]=(Z.rrN[s]|0)+1;Z.offers[s]=[];Z.offers[s]=zrRoll(p,of.length);if(Z.gun&&Z.gun[s])Z.gun[s]=zrGunRoll(p);}
   else if(c.a==='ready'&&Z.picked[s])Z.ready[s]=1;}
 function zrCardSend(c){const s=mySlot();if(s<0||!S)return;if(net.mode!=='online'||net.host)zrCardAct(S.players[s],c);else if(net.room)net.room.emit('hit',{zc:c}).catch(()=>{});}
 function zrEnd(won,why){const Z=S.zr;Z.won=won;Z.why=why;S.phase='over';S.t=Math.max(CFG.overT,16);S.last={team:won?0:1,why};
@@ -7820,8 +7822,8 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
   if(!on)return;const s=P.s,of=Z.offers[s]||[],pk=!!Z.picked[s],rd=!!Z.ready[s],fv=P.fv|0;
   $('zrintT').textContent=Math.ceil(Math.max(0,Z.t))+'s';
   const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ready':Z.picked[mate.s]?'shopping':'choosing'}`:'';
-  const gun=(Z.gun||{})[s],gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
-  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gun,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
+  const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
+  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
   $('zrintS').textContent=pk?`Favor ${fv}. Buy another card, reroll, or ready up for segment ${Z.seg+1}${nxt}`:`Segment ${Z.seg} survived. The patrons are bidding: take one card, free · Favor ${fv}`;
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
@@ -7833,15 +7835,17 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
     b.append(top,mk('span','zr',`${ZRARP[c.r]} ${ZRAR[c.r]}`+(c.t&&lv&&!mx?` · Level ${ZROMAN[lv+1]}`:'')),mk('b','',c.n+(lv&&!mx?' '+ZROMAN[lv+1]:'')),mk('span','zd',zDesc(c,mx?lv:lv+1)),st,
       mk('span','zc',pk?`${cost} Favor${who!==P?' · for '+who.name:''}`:c.r===4?`${cost} Favor · after your free pick`:'Free pick'));
     b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;blip(980,0.022,0.012,false,'ui');zrCardSend(pk?{a:'buy',id,to:who!==P?1:0}:{a:'pick',id});});return b;}));
-  if(gun&&W[gun]){const no=rd||!pk||fv<ZGUN,b=mk('button','zcard gun');b.type='button';b.style.setProperty('--rc','#d8dee8');b.setAttribute('aria-disabled',no);
+  if(gun&&W[gun.k]&&ZSW[gun.r]){const gc=ZGUN[gun.r],no=rd||!pk||fv<gc,b=mk('button','zcard gun');b.type='button';b.style.setProperty('--rc',ZSWC[gun.r]);b.setAttribute('aria-disabled',no);
     {const top=mk('span','ztop'),spn=mk('span','zsp');spn.append(mk('b','',ZHOUSE.arm[2]),mk('span','','Gun drop'));top.append(zGlyphEl('HEXFORGE'),spn,mk('span','zk',TOUCH.on?'':String(of.length+1)));b.append(top);}
-    b.append(mk('span','zr','Weapon'),mk('b','',W[gun].name),mk('span','zd',`Swap your gun for the ${W[gun].name} for the rest of the run, from the next segment`),mk('span','zc',pk?`${ZGUN} Favor`:'After your free pick'));
+    const sm=swMods(gun),bo=[['dmg','damage'],['rate','fire rate'],['mag','magazine'],['reload','reload time'],['spread','spread'],['range','range']].filter(([k])=>sm[k]!==1).map(([k,n])=>`${sm[k]>1?'+':'−'}${Math.round(Math.abs(sm[k]-1)*100)}% ${n}`).join(' · ');
+    const st=mk('span','zst up');st.textContent=bo;
+    b.append(mk('span','zr',`${ZSW[gun.r]} weapon`),mk('b','',swName(gun)),mk('span','zd',`Swap your gun for it for the rest of the run, from the next segment`),st,mk('span','zc',pk?`${gc} Favor`:'After your free pick'));
     b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;blip(980,0.022,0.012,false,'ui');zrCardSend({a:'gun'});});$('zrcards').append(b);}
   {const dr=Z.dir&&ZDIR[Z.dir];$('zrdir').hidden=!dr;if(dr){$('zrdirN').textContent=dr.n;$('zrdirD').textContent=dr.d;const b=$('zrdirB');b.disabled=rd;b.classList.toggle('on',!!Z.dirOn);
     b.textContent=Z.dirOn?`Taken${TOUCH.on?'':' (D to drop it)'}`:`Take it${TOUCH.on?'':' (D)'}`;}}
   const gf=$('zrfor');gf.hidden=!mate||!pk||rd;gf.textContent=`Buying for: ${gift?mate.name:'you'}`;
   if(!of.length&&!gun)$('zrcards').append(mk('p','',pk?'You took every card on offer.':''));
-  const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||!of.length||fv<rc;}
+  const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||(!of.length&&!gun)||fv<rc;}
   const go=$('zrready');go.textContent=rd?'Waiting for your partner':!pk?'Pick a card first':`Ready${TOUCH.on?'':' (Enter)'}`;go.disabled=rd||!pk;
   zrFit();}
 /* fit the intermission on screen with no scroll: columns from the width, then smaller steps (f1..f3) until nothing overflows */
@@ -8186,6 +8190,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.13.2',d:'2026-12-11',t:'Rare guns at the intermission',n:[
+    'The Zombie Rumble intermission weapon offer is now always a special gun: Rare, Epic or Legendary, with its boosts shown on the card. Rare costs 50 Favor, Epic 80, Legendary 120.',
+    'Reroll now redraws the weapon offer along with the cards.',
+    'The intermission timer is 10 seconds longer (40 s).']},
   {v:'0.13.1',d:'2026-12-11',t:'Kill house results screen',n:[
     'Every kill house run now ends on a results screen: your medal, time, how far off gold you were, don\'t-shoot hits and accuracy, and what you earned or lost.',
     'Failed a Locker run? Try again pays the entry once more and restarts the same kill house at once. It is greyed out when you can\'t afford it.',
