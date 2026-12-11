@@ -393,6 +393,16 @@ body.touch .stabhint{display:none}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto}
 #endscr{background:rgba(6,5,14,.62);z-index:11;overflow-y:auto;align-items:flex-start}
 #khend{background:rgba(6,5,14,.7);z-index:11;overflow-y:auto}
+#khpick{background:rgba(6,5,14,.72);z-index:11;overflow-y:auto}
+#khpick .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(860px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:20px 22px;text-align:center}
+#khpickT{font-family:var(--display);font-size:clamp(28px,5vw,42px);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);line-height:1}
+#khpickL{margin:0;color:var(--muted);font-size:15px}.khph{margin:0;color:var(--muted);font-size:13px}
+#khcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.khcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 14px;border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,rgba(39,230,255,.1),rgba(10,12,20,.9));color:var(--fg);cursor:pointer;font:inherit;min-height:170px;justify-content:center}
+.khcard:hover,.khcard:focus-visible,.khcard.pad{border-color:var(--accent);box-shadow:0 0 18px rgba(39,230,255,.35);outline:none}
+.khcard b{font-family:var(--display);font-size:clamp(20px,3vw,28px);letter-spacing:.04em;text-transform:uppercase}
+.khcard .kn{position:absolute;top:8px;left:10px;font:700 13px var(--mono);color:var(--muted)}.khcard .kd{font-size:14px;color:var(--fg)}.khcard .ks{font-size:12.5px;color:var(--muted)}.khcard .kb{font-size:12px;color:#ffd34d}
+@media (max-width:620px){#khcards{grid-template-columns:1fr}.khcard{min-height:0;padding:12px}}
 #khend .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:center}
 #khmedal{font:700 15px var(--mono);letter-spacing:.18em;padding:5px 14px;border-radius:999px;border:2px solid currentColor}
 #khtitle{font-family:var(--display);font-size:clamp(30px,6vw,46px);letter-spacing:.05em;text-transform:uppercase;line-height:1}
@@ -891,6 +901,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 </div>
 <div class="hud" id="lockhint" hidden>Click to aim · <span id="lockmode"></span></div>
 
+<div class="overlay" id="khpick" hidden role="dialog" aria-label="Pick your gun"><div class="khpanel"><b id="khpickT">Pick your gun</b><p id="khpickL"></p><div id="khcards"></div><p class="khph">This is your only gun for the run. Press 1, 2 or 3.</p></div></div>
 <div class="overlay" id="khend" hidden role="dialog" aria-label="Kill house result"><div class="khpanel"><div id="khmedal"></div><b id="khtitle"></b><div id="khtime" class="num"></div><p id="khsub"></p><div id="khstats"></div><div id="khbtns"><button class="btn primary" type="button" id="khagain">Try again</button><button class="btn" type="button" id="khlock">Return to Locker</button></div><p id="khnote"></p></div></div>
 <div class="overlay" id="endscr" hidden role="dialog" aria-label="Match over"><div id="endcol"><div id="endbtns"><button class="btn primary" type="button" id="eagain">Play again</button><button class="btn" type="button" id="ereplay" hidden>Replay week</button><button class="btn" type="button" id="emenu">Main menu</button></div><p id="endnote"></p><p id="endcr" hidden></p></div></div>
 <div class="overlay" id="down" hidden>
@@ -4832,7 +4843,7 @@ function lanceRelease(s,cw){me.lanceF=clamp(me.chgT/cw.chg,0,1);me.chgT=0;pullSh
 /* the gun you spawn with: your pick, unless it is locked (or a Zombie Rumble exclusive), then the first gun on your wheel */
 const prefOK=k=>!!W[k]&&!W[k].zr&&!gunLock(k);
 const myPref=()=>prefOK(me.wPref)?me.wPref:wheelKeys()[0];
-function setWeapon(k){if(!W[k]||(!SB.on&&!prefOK(k))||zrNoWheel())return;me.wPref=k;try{localStorage.setItem('za-w',k);}catch(e){}
+function setWeapon(k){if(KH.on)return;if(!W[k]||(!SB.on&&!prefOK(k))||zrNoWheel())return;me.wPref=k;try{localStorage.setItem('za-w',k);}catch(e){}
   const s=mySlot();const P=s>=0&&S?S.players[s]:null;
   if(S&&(S.phase==='buy'||SB.on)&&P&&P.st==='alive'&&me.w!==k){me.w=k;me.ammo=myW(k).mag;me.reloadT=0;showWeapon(k);blip(520,0.06,0.03,false,undefined,undefined,'ui');}
   lastPickerKey='';}
@@ -4880,7 +4891,7 @@ const wheelUI=makeWheel($('wheelHost'),{keys:true,onHover:k=>{if(!locked)wheelHo
 const deadWheel=makeWheel($('wpick'),{keys:false,selLabel:'next life',onHover:k=>deadWheel.set(me.wPref,k),onPick:k=>{setWeapon(k);deadWheel.set(me.wPref,null);}});
 function wheelHover(k){if(k===WH.hov)return;WH.hov=k;if(k)blip(760,0.03,0.015,false,'ui');if(WH.mode==='start'&&k)setWeapon(k);wheelUI.set(me.wPref,WH.hov);}
 function canHoldWheel(){if(zrNoWheel())return false;const s=mySlot();const P=s>=0&&S?S.players[s]:null;return !!(P&&P.st==='alive'&&(SB.on||S.phase==='buy')&&$('pause').hidden&&$('settings').hidden&&$('dead').hidden);}
-function openWheel(mode){if(WH.open&&WH.mode===mode)return;WH.open=true;WH.mode=mode;WH.hov=null;WH.vx=WH.vy=0;mouseDown=false;adsDown=false;
+function openWheel(mode){if(KH.on)return;if(WH.open&&WH.mode===mode)return;WH.open=true;WH.mode=mode;WH.hov=null;WH.vx=WH.vy=0;mouseDown=false;adsDown=false;
   $('wheelK').innerHTML=PAD.on?(mode==='start'?`Push a stick toward a weapon, then press ${pk('a')} to lock it in`:`Push a stick toward a weapon and let go of ${pk('y')} to equip it · ${pk('b')} cancels`):TOUCH.on?(mode==='start'?'Tap a weapon to lock it in':'Tap a weapon to equip it, or tap outside to close'):mode==='start'?`Move the mouse to a weapon, then click or press ${kbRange(6)} to lock in`:`Point at a weapon and let go of ${kbK('wheel')} to equip`;
   wheelUI.dot.setAttribute('cx',0);wheelUI.dot.setAttribute('cy',0);wheelUI.dot.style.display=locked?'':'none';
   $('wheel').classList.toggle('free',!locked);wheelUI.refresh();wheelUI.set(me.wPref,null);$('wheel').hidden=false;wheelTitle();}
@@ -6137,7 +6148,9 @@ const KH_LAYOUTS=[
       [{k:'t',x:-11,z:7},{k:'d',x:-11,z:2,m:'strafe'},{k:'t',x:-5,z:4},{k:'ns',x:-6,z:6.5},{k:'t',x:-2,z:-6.5},{k:'ns',x:-12,z:-6.5}],
       [{k:'t',x:8,z:-4},{k:'ns',x:8,z:3},{k:'d',x:12,z:-6.5,m:'adad'},{k:'t',x:12.5,z:6.5},{k:'t',x:2,z:6.5}],
       [{k:'z',t:'sham',x:22,z:0},{k:'z',t:'sprint',x:27,z:0},{k:'t',x:21.5,z:6.5},{k:'ns',x:23,z:6.5},{k:'t',x:21.5,z:-6.5},{k:'z',t:'sham',x:27,z:-6,e:1},{k:'z',t:'sham',x:27,z:6}]]}];
-const KH={refund:0.5,trial:null,prevMap:null,sel:'shoot',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
+const KH={refund:0.5,last:'',wk:'',offer:[],trial:null,prevMap:null,sel:'random',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
+/* a random kill house for each playthrough, never the one you just ran */
+function khRandLay(){const c=KH_LAYOUTS.filter(l=>l.id!==KH.last);const L=c[Math.floor(Math.random()*c.length)]||KH_LAYOUTS[0];KH.last=L.id;return L.id;}
 function khL(){return KH.L||KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0];}
 function khSave(){if(KH.save)return KH.save;let o=null;try{o=JSON.parse(localStorage.getItem('za-kh')||'null');}catch(e){}o=(o&&typeof o==='object')?o:{};if(!o.b||typeof o.b!=='object')o.b={};return KH.save=o;}
 let KHM=null;
@@ -6175,14 +6188,14 @@ function khRoom(r,v){v=v|0;KH.room=r;KH.wave=v;const L=khL(),fx=L.x[r],fz=L.dz[r
     let ux=fx-x,uz=fz-z;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;it.yaw=Math.atan2(ux,uz);it.ax=-uz;it.az=ux;it.g.rotation.y=it.yaw;it.g.position.y=-1.6;
     if(it.ns)it.g.traverse(o=>{if(o.isMesh&&Array.isArray(o.material))o.material=[o.material[0],khMats().ns,khMats().ns];});}}
 function khWaves(r){let n=0;for(const q of khL().r[r])n=Math.max(n,(q.v|0)+1);return n;}
-function khStop(){khEndHide();if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;for(const it of [...RG.list])if(it.kh!=null)rgRemove(it);
+function khStop(){khEndHide();khPickHide();KH.wk='';if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;for(const it of [...RG.list])if(it.kh!=null)rgRemove(it);
   for(const z of KH.zs){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}KH.zs.length=0;khFree();rebuildGrid();renderer.shadowMap.needsUpdate=true;$('khhud').hidden=true;}
 /* lay=a layout id to run (the Sandbox picker's when left out; 'random' picks one) */
-function khStart(lay){if(!rgOn())return;khStop();lay=typeof lay==='string'?lay:KH.sel;if(lay==='random')lay=KH_LAYOUTS[Math.floor(Math.random()*KH_LAYOUTS.length)].id;
+function khStart(lay){if(!rgOn())return;khStop();lay=typeof lay==='string'?lay:KH.sel;if(lay==='random')lay=khRandLay();
   KH.L=KH_LAYOUTS.find(l=>l.id===lay)||KH_LAYOUTS[0];
   const go=()=>{if(!rgOn())return;khStop();rgClear();zClear();if(S)S.armed=null;khBuild();
     KH.on=true;KH.go=false;KH.t=0;KH.ns=0;KH.done=null;KH.fail='';KH.room=-1;KH.wave=0;const P=sbMe();if(P){if(P.st!=='alive'){P.st='alive';P.hp=100;}rgHome(P);me.x=P.x;me.z=P.z;me.y=0;me.vx=me.vy=me.vz=0;me.yaw=-Math.PI/2;me.pitch=0;}
-    RG.shots=RG.hits=0;RG.read='';KH.endShown=false;khEndHide();toggleSB(false);khHud(true);};
+    RG.shots=RG.hits=0;RG.read='';KH.endShown=false;khEndHide();toggleSB(false);khHud(true);khPickShow();};
   if(MAP.id!=='yard'&&net.mode==='solo'){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';readMenu();restartMatch();toggleSB(true);setTimeout(go,0);}else go();}
 /* a hit on a kill house prop (called from rgDeliver once a board is hit or a dummy drops) */
 function khHit(it){if(it.downT>=1e8)return;it.downT=1e9;it.dead=true;
@@ -6197,7 +6210,7 @@ function khTick(dt){if(!KH.on)return;
     if(it.dead&&it.fall<1){it.fall=Math.min(1,it.fall+dt/0.25);if(it.kind==='dummy'&&it.fig)it.fig.rotation.x=-1.5*it.fall;else it.g.position.y=-1.5*it.fall;}}
   for(const d of KH.doors)if(d&&d.open&&d.g.position.y>-KH_H)d.g.position.y=Math.max(-KH_H,d.g.position.y-dt*KH_H/0.45);
   const P=sbMe(),L=khL(),n=L.x.length-1;
-  if(!KH.go&&!KH.done){if(P&&P.st==='alive'&&P.x>L.x[0]+0.3&&Math.abs(P.z)<KH_Z){KH.go=true;KH.t=0;khRoom(0,0);}}
+  if(!KH.go&&!KH.done){if(P&&P.st==='alive'&&KH.wk&&P.x>L.x[0]+0.3&&Math.abs(P.z)<KH_Z){KH.go=true;KH.t=0;khRoom(0,0);}}
   else if(KH.go){KH.t+=dt;
     if(!P||P.st!=='alive'){KH.go=false;KH.done={fail:true};KH.doneT=0;feed('Kill house: you went down. Run over');khSettle('down',KH.t);}
     else if(KH.room>=0&&khLeft(KH.room)===0){const r=KH.room;const cf=t=>{$('confirm').classList.remove('multi');$('confirm').textContent=t;confirmT=1;};
@@ -6218,6 +6231,7 @@ function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=tru
     `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv}${T.ref?` lost, ${T.ref} of ${T.cost} Credits back`:` and ${T.cost} Credits lost`} · ${back}`;}
   else if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
   else if(KH.done){const d=KH.done;cls=d.md;s=`${d.md.toUpperCase()} · ${d.tot.toFixed(2)} s${KH.ns?` (${d.t.toFixed(2)} + ${KH.ns}×${KH.pen} s)`:''}${d.pb?' · new best':''} · Range tab (T) to run it again`;}
+  else if(!KH.go&&!KH.wk)s=`${khL().n} · pick your gun`;
   else if(!KH.go)s=T?`${khL().n} · ${ZLOCK[T.k].n} level ${T.lv} · gold under ${khGold()} s · walk through the doorway to start`:`${khL().n} · gold under ${khGold()} s · walk through the doorway to start the clock`;
   else{const pen=KH.ns*KH.pen;s=`${khL().n} · room ${KH.room+1}/${khL().x.length-1}${khWaves(KH.room)>1?` wave ${KH.wave+1}/${khWaves(KH.room)}`:''} · ${khLeft(KH.room)} left · ${khClock(KH.t+pen)}${pen?` (+${pen} s)`:''}`;}
   if(s!==KH.hudS||force){KH.hudS=s;el.textContent=s;el.className='hud '+cls;}el.hidden=false;}
@@ -6228,9 +6242,8 @@ function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Mat
   const cost=L.cost[lv];if((ZCAMP.cr|0)<cost)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.khr={k,lv:lv+1,cost,md:'left',at:Date.now()};zcSave();
   lockOpen(false);KH.trial={k,lv:lv+1,cost,ok:false,done:false,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};
   if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;
-  RG.init=true;tuneApply();startSolo();khStart(khTrialLay(k,lv+1).id);$('pleave').textContent='Back to Locker';}
+  RG.init=true;tuneApply();startSolo();khStart('random');$('pleave').textContent='Back to Locker';}
 /* which kill house a Locker upgrade level is run in: each upgrade walks through the layouts, a different one per level */
-function khTrialLay(k,lv){const i=Math.max(0,ZLOCKK.indexOf(k));return KH_LAYOUTS[(i*2+lv-1)%KH_LAYOUTS.length];}
 function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
   ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,lay:khL().n,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
   if(md==='silver'){T.ref=Math.round(T.cost*KH.refund);ZCAMP.cr=(ZCAMP.cr|0)+T.ref;ZCAMP.khr.ref=T.ref;}
@@ -6266,9 +6279,9 @@ function khEndFocus(i,pad){const bs=[...$('khbtns').children].filter(b=>!b.hidde
   for(const b of $('khbtns').children)b.classList.toggle('pad',!!pad&&b===bs[KHE.i]);try{bs[KHE.i].focus({preventScroll:true});}catch(e){}}
 /* Try again: pay the same entry again and rerun the same kill house at once */
 function khAgain(){const T=KH.trial;blip(660,0.05,0.03,false,'ui');
-  if(!T){khEndHide();khStart(khL().id);autoLock(true);return;}
+  if(!T){khEndHide();khStart();return;}
   if((ZCAMP.cr|0)<T.cost)return;ZCAMP.cr=(ZCAMP.cr|0)-T.cost;ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,md:'left',at:Date.now()};zcSave();
-  T.done=false;T.ok=false;T.ref=0;const P=sbMe();if(P){P.hp=100;P.st='alive';}khEndHide();khStart(khL().id);autoLock(true);}
+  T.done=false;T.ok=false;T.ref=0;const P=sbMe();if(P){P.hp=100;P.st='alive';}khEndHide();khStart('random');}
 function khToLocker(){blip(520,0.05,0.03,false,'ui');if(KH.trial){leaveMatch();return;}khEndHide();khStop();rgDefault();}
 $('khagain').addEventListener('click',()=>{if(!$('khagain').disabled)khAgain();});$('khlock').addEventListener('click',khToLocker);
 document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.code;
@@ -6276,12 +6289,30 @@ document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.co
   else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i+(e.shiftKey&&c==='Tab'?-1:1),true);}
   else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const b=[...$('khbtns').children].filter(b=>!b.hidden&&!b.disabled)[KHE.i];if(b)b.click();}
   else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
+/* before each playthrough: three random PvP guns as cards; the pick is the only gun for the run (your Workshop build for
+   it, wheel and number keys locked). Keys 1-3 or arrows + Enter, tap, click or pad. */
+function khPickShow(){const pool=PVPK.slice();KH.offer=[];while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
+  const el=$('khpick'),box=$('khcards');if(!el)return;$('khpickL').textContent=`${khL().n} · ${khL().d}`;
+  box.replaceChildren(...KH.offer.map((k,i)=>{const b=document.createElement('button');b.type='button';b.className='khcard';
+    const n=document.createElement('span');n.className='kn';n.textContent=i+1;const t=document.createElement('b');t.textContent=W[k].name;
+    const d=document.createElement('span');d.className='kd';d.textContent=WDESC[k]||'';const st=document.createElement('span');st.className='ks';st.textContent=wStats(k);
+    const bd=document.createElement('span');bd.className='kb';bd.textContent='Your build: '+buildOf(k).n;b.append(n,t,d,st,bd);b.addEventListener('click',()=>khPick(k));return b;}));
+  el.hidden=false;document.body.classList.add('ended');closeWheel(false);WH.auto=false;touchRelease();kbReleaseAll();if(locked)document.exitPointerLock();KHE.p=0;khPickFocus(0,!!PAD.on);}
+function khPickHide(){const el=$('khpick');if(!el||el.hidden)return;el.hidden=true;if($('endscr').hidden&&$('khend').hidden)document.body.classList.remove('ended');}
+function khPickFocus(i,pad){const bs=[...$('khcards').children];if(!bs.length)return;KHE.p=(i+bs.length)%bs.length;for(const b of bs)b.classList.toggle('pad',!!pad&&b===bs[KHE.p]);try{bs[KHE.p].focus({preventScroll:true});}catch(e){}}
+function khPick(k){if(!W[k]||!KH.on)return;KH.wk=k;me.w=k;me.ammo=myW(k).mag;me.reloadT=0;me.chgT=0;showWeapon(k);blip(660,0.05,0.03,false,'ui');khPickHide();khHud(true);autoLock(true);}
+document.addEventListener('keydown',e=>{if(!$('khpick')||$('khpick').hidden)return;const c=e.code;const m=/^(Digit|Numpad)([1-3])$/.exec(c);
+  if(m){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[+m[2]-1];if(k)khPick(k);}
+  else if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p-1,true);}
+  else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p+(e.shiftKey&&c==='Tab'?-1:1),true);}
+  else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[KHE.p];if(k)khPick(k);}
+  else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
 function khUI(el,mk){el.append(mk('h3','','Kill house'));
   const L=KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0],sv=khSave();
   const ll=mk('label','');ll.append(document.createTextNode('Layout'));const ls=document.createElement('select');
   for(const l of [...KH_LAYOUTS,{id:'random',n:'Random'}]){const o=document.createElement('option');o.value=l.id;const b=sv.b[l.id];o.textContent=l.n+(b&&b.t?` · best ${(+b.t).toFixed(2)} s, ${b.md}`:'');ls.append(o);}
   ls.value=KH.sel;ls.addEventListener('change',()=>{KH.sel=ls.value;buildSB();});ll.append(ls);el.append(ll);
-  el.append(mk('div','note',(KH.sel==='random'?'A random layout each start. ':`${L.d} Gold under ${L.g} s, silver under ${L.s} s. `)+`Walk in to start the clock. Red ringed boards drop with one hit, dummies need their full HP. Blue boards with a white X are don't-shoot (+${KH.pen} s each). Clear a room to open the next door. Locker trials tighten gold by 3 s a level.`));
+  el.append(mk('div','note',(KH.sel==='random'?'A random layout each start (never the same twice running). ':`${L.d} Gold under ${L.g} s, silver under ${L.s} s. `)+`Walk in to start the clock. Red ringed boards drop with one hit, dummies need their full HP. Blue boards with a white X are don't-shoot (+${KH.pen} s each). Clear a room to open the next door. Every run starts with a pick of three random guns. Locker trials tighten gold by 3 s a level.`));
   const b=mk('div','btns'),x=mk('button','btn primary',KH.on?'Restart kill house':'Start kill house');x.type='button';x.addEventListener('click',()=>khStart());b.append(x);
   if(KH.on){const y=mk('button','btn','Leave kill house');y.type='button';y.addEventListener('click',()=>{khStop();rgDefault();buildSB();});b.append(y);}el.append(b);
   if(KH.sel!=='random'){devKnob(el,`Gold under (s): ${L.n}`,8,150,1,()=>L.g,v=>{L.g=v;},L.g);devKnob(el,`Silver under (s): ${L.n}`,10,200,1,()=>L.s,v=>{L.s=v;},L.s);}
@@ -7296,10 +7327,10 @@ function lockUI(){const el=$('zrlocklist');if(!el)return;const mk=(t,c,x)=>{cons
     for(const k of ZLOCKK){const L=ZLOCK[k];if((L.shelf||1)!==sn)continue;
       const lv=Math.min(L.cost.length,o[k]|0),max=lv>=L.cost.length,cost=max?0:L.cost[lv],row=mk('div','zlrow'+(open?'':' locked'));
       const pips=mk('span','zlpips');for(let i=0;i<L.cost.length;i++)pips.append(mk('i',i<lv?'on':''));
-      const info=mk('div','zlinfo'),KL=khTrialLay(k,lv+1),KG=Math.max(Math.round(KL.g*0.7),KL.g-3*lv);info.append(mk('b','',L.n),mk('span','',L.d),pips);
-      if(open&&!max)info.append(mk('span','zlkhn',`Level ${lv+1} kill house: ${KL.n} · gold under ${KG} s`));
+      const info=mk('div','zlinfo');info.append(mk('b','',L.n),mk('span','',L.d),pips);
+      if(open&&!max)info.append(mk('span','zlkhn',`Level ${lv+1}: random kill house, pick 1 of 3 guns${lv?` · gold ${3*lv} s tighter`:''}`));
       const b=mk('button','btn'+(!open||max?'':' primary'),!open?'Locked':max?'Maxed':`Kill house · ${cost}`);b.type='button';b.disabled=!open||max||cr<cost;
-      if(open&&!max){b.title=`Pay ${cost} Credits to run ${KL.n}. Gold (under ${KG} s) earns level ${lv+1}; silver gets ${Math.round(cost*KH.refund)} back; bronze or worse loses the Credits`;}
+      if(open&&!max){b.title=`Pay ${cost} Credits to run a random kill house with one of three random guns. Gold earns level ${lv+1}; silver gets ${Math.round(cost*KH.refund)} back; bronze or worse loses the Credits`;}
       b.addEventListener('click',()=>{if(b.disabled)return;blip(980,0.04,0.02,false,'ui');khTrial(k);});
       row.append(info,b);nodes.push(row);}}
   {const r=ZCAMP.khr;if(r&&ZLOCK[r.k]){const L=ZLOCK[r.k],d=mk('div','zlkh'+(r.md==='gold'?' ok':r.ref?' part':''));
@@ -8231,6 +8262,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.14.2',d:'2026-12-11',t:'Kill houses: pick your gun, random house every run',n:[
+    'Every kill house run starts with three random guns as cards. Pick one (tap, click, 1-3 or controller); it is your only gun for that run, with your Workshop build.',
+    'The kill house itself is now random for every playthrough, including Try again, and never the same one twice in a row.']},
   {v:'0.14.1',d:'2026-12-11',t:'Revenants stop getting stuck in props',n:[
     'Revenants no longer get caught inside crates, cover or map pieces. If cover rebuilds, a container lands or a shutter closes on one, it steps out onto open floor.',
     'Big Revenants (Bloaters, elites, the Juggernaut, the Matriarch) no longer clip into the edges of props as they walk past.',
@@ -8669,7 +8703,7 @@ function toggleSettings(force){const el=$('settings');const open=force!==undefin
 let pauseAt=0;
 function inPlay(){return !!S&&$('menu').hidden;}
 function autoLock(gesture){if(inPlay()&&!locked&&$('pause').hidden&&!otherOverlay())grabMouse(gesture);}
-function otherOverlay(){return !$('khend').hidden||!$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
+function otherOverlay(){return !$('khpick').hidden||!$('khend').hidden||!$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
 function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$('pause').hidden=false;mmPauseRow();pauseAt=performance.now();
   for(const k in keys)keys[k]=false;mouseDown=false;adsDown=false;if(locked)document.exitPointerLock();
   restartArm=0;restartUI();
@@ -9112,7 +9146,7 @@ function padScope(){
   if(INTRO.on)return 'intro';
   for(const id of ['cloudAsk','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
   if(!$('menu').hidden){if(MS.open)return $('mapscr');return !$('mpanel').hidden?$('mpanel'):$('menu');}
-  for(const id of ['khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
+  for(const id of ['khpick','khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
   if(WH.open)return 'wheel';
   for(const id of ['zrint','dead'])if(!$(id).hidden)return $(id);
   return null;}
