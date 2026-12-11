@@ -8301,6 +8301,9 @@ function shopFrame(t){SHOP.raf=requestAnimationFrame(shopFrame);if(!SHOP.r||$('s
   if(w&&h&&(cv.width!==Math.round(w*SHOP.r.getPixelRatio())||cv.height!==Math.round(h*SHOP.r.getPixelRatio()))){SHOP.r.setSize(w,h,false);SHOP.cam.aspect=w/h;SHOP.cam.zoom=Math.min(1,(w/h)/1.78)/* narrow preview: pull back so the whole gun stays in view */;SHOP.cam.updateProjectionMatrix();}
   if(!SHOP.drag)SHOP.yaw+=0.0025;SHOP.piv.rotation.set(SHOP.pitch,SHOP.yaw,0,'YXZ');shopModel();SHOP.r.render(SHOP.sc,SHOP.cam);}
 function shopUI(){const k=SHOP.k,b=buildOf(k),mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+  /* the lists below are rebuilt: keep keyboard/controller focus on the same spot (else it drops to the page and the D-pad goes dead) */
+  const fa=document.activeElement,fbox=fa&&fa.closest&&fa.closest('#shopGuns,#shopWheel,#shopBuilds,#shopSlots'),
+    fsel=fbox?[...fbox.querySelectorAll('button,select')].indexOf(fa):-1;
   const l=lvlOf(PROG.xp);$('shopLvl').textContent=`Level ${l.L}`+(l.need?` · ${fmtN(l.into)} / ${fmtN(l.need)} XP`:' · max');
   // gun tabs
   const gt=$('shopGuns');gt.replaceChildren();for(const g of PVPK){const wl=wlvlOf(PROG.wxp[g]),gl=gunLock(g),bt=mk('button','btn'+(g===k?' on':'')+(gl?' lock':''));bt.type='button';bt.setAttribute('aria-pressed',g===k);
@@ -8332,7 +8335,8 @@ function shopUI(){const k=SHOP.k,b=buildOf(k),mk=(t,c,x)=>{const n=document.crea
     c.addEventListener('click',()=>{if(glowLock(g))return;b.g=g.id;progSave();shopUI();});gc.append(c);}
   gr.append(gc);sl.append(gr);
   shopFit();
-  $('shopAll').checked=PROG.all;{const tb=$('shopTest'),gl=gunLock(k);tb.disabled=!!gl;$('shopGo').disabled=!!gl;$('shopGo').title=gl?`${W[k].name} unlocks at ${gl}`:'';tb.title=gl?`${W[k].name} unlocks at ${gl}`:`Try the ${W[k].name} (${b.n}) at the shooting range, then come back here`;}shopStats();}
+  $('shopAll').checked=PROG.all;{const tb=$('shopTest'),gl=gunLock(k);tb.disabled=!!gl;$('shopGo').disabled=!!gl;$('shopGo').title=gl?`${W[k].name} unlocks at ${gl}`:'';tb.title=gl?`${W[k].name} unlocks at ${gl}`:`Try the ${W[k].name} (${b.n}) at the shooting range, then come back here`;}shopStats();
+  if(fbox&&fsel>=0&&!fbox.contains(document.activeElement)){const c=[...fbox.querySelectorAll('button,select')];const t=c[Math.min(fsel,c.length-1)];if(t)try{t.focus({preventScroll:true});}catch(e){}}}
 /* names that don't fit their button shrink a step at a time instead of clipping (Joe's Fold scales text up): gun tabs stay one line,
    part names wrap between words and shrink only when one word is wider than the chip. */
 function fitText(els){for(const e of els){e.style.fontSize='';if(!e.clientWidth)continue;let f=parseFloat(getComputedStyle(e).fontSize),n=0;
@@ -8346,7 +8350,12 @@ function shopStats(){const k=SHOP.k,cur=modW(k,effParts(k)),nx=modW(k,shopParts(
     const row=mk('div','stat '+d);row.append(mk('span','',lab));const br=mk('div','sbar'),f=mk('i'),g=mk('em');
     const fa=clamp(bar(cur),0.03,1),fb=clamp(bar(nx),0.03,1);f.style.width=(Math.min(fa,fb)*100)+'%';g.style.left=(Math.min(fa,fb)*100)+'%';g.style.width=(Math.abs(fb-fa)*100)+'%';br.append(f,g);
     row.append(br,mk('b','',txt(nx)));el.append(row);}
-  const hv=SHOP.hov&&SHOP.hov.sl!=='glow'?partBy(SHOP.hov.sl,SHOP.hov.id):null;const gl=gunLock(k);$('shopHint').textContent=hv?`${hv.n}: ${hv.d}.`+(nx.supp&&!cur.supp?' Enemies hear you less and see no flash.':''):(gl?`${W[k].name} unlocks at ${gl}. You can set up its builds now. `:'')+`${W[k].name} · ${buildOf(k).n}. Hover a part to compare, click to fit it. Drag the gun to turn it.`;}
+  const hv=SHOP.hov&&SHOP.hov.sl!=='glow'?partBy(SHOP.hov.sl,SHOP.hov.id):null;const gl=gunLock(k);$('shopHint').textContent=hv?`${hv.n}: ${hv.d}.`+(nx.supp&&!cur.supp?' Enemies hear you less and see no flash.':''):(gl?`${W[k].name} unlocks at ${gl}. You can set up its builds now. `:'')+`${W[k].name} · ${buildOf(k).n}. `+(PAD.on?`${padL('lb')} ${padL('rb')} change gun · highlight a part to compare, ${padL('a')} to fit it`+(SHOP.pick?` · ${padL('start')} start run`:'')+'.':'Hover a part to compare, click to fit it. Drag the gun to turn it.');}
+/* step to the previous/next gun (controller bumpers); the weapon picker skips guns you can't take yet */
+function shopCycle(d){const bs=[...$('shopGuns').children],n=PVPK.length;if(bs.length!==n)return;let i=PVPK.indexOf(SHOP.k);
+  for(let j=0;j<n;j++){i=(i+d+n)%n;const g=PVPK[i];if(!SHOP.pick||!gunLock(g)||g===SHOP.carry)break;}
+  const wasTab=$('shopGuns').contains(document.activeElement);bs[i].click();blip(980,0.022,0.012,false,'ui');
+  if(wasTab){const on=$('shopGuns').querySelector('.btn.on');if(on)padFocus(on);}}
 $('shopbtn').addEventListener('click',()=>shopOpen());
 /* Test in range: drop into the shooting range with the Workshop's gun and build; Leave (now "Back to Workshop") comes straight back here */
 function shopTest(){const k=SHOP.k;if(gunLock(k))return;$('shop').hidden=true;cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();
@@ -8417,6 +8426,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.15.2',d:'2026-12-11',t:'Controller weapon picking',n:[
+    'Choose your weapon works on a controller: the D-pad moves between guns, parts and buttons, A picks, B goes back, LB and RB flip through your guns, and Menu starts the run. Before, the D-pad and A were still driving the mode screen behind it.',
+    'The Workshop gets the same controls, and keeps your place when you change gun or fit a part.',
+    'Respawn screen: the D-pad now moves around the next-life weapon wheel (Left and Right walk round the ring) and up to the zones.']},
   {v:'0.15.1',d:'2026-12-11',t:'Skip intros',n:[
     'New setting (Settings > Sound): Skip intros. The campaign intro, the Week 2 cold open and the tunnel announcer stop playing on their own, and a solo Zombie Rumble run goes straight to the 3-2-1 countdown.',
     'Watch the intro on the week picker still plays it whenever you want. Online, the host\'s setting decides how long everyone waits in the tunnel.']},
@@ -8762,7 +8775,7 @@ MI.forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')
   if(b.dataset.p)b.addEventListener('click',()=>{miSet(b);mPanel($('mpanel').hidden||!b.classList.contains('act')?b.dataset.p:null);});});
 $('mback').addEventListener('click',()=>{const a=MI.find(b=>b.classList.contains('act'));mPanel(null);if(a)miSet(a,true);});
 miSet(MI[0]);
-document.addEventListener('keydown',e=>{if($('menu').hidden||!$('settings').hidden)return;
+document.addEventListener('keydown',e=>{if($('menu').hidden||!$('settings').hidden||!$('shop').hidden)return;/* the weapon picker opens over the mode screen: its keys are its own */
   const typing=e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
   if(e.code==='Escape'||(e.code==='Backspace'&&!typing)){if(!$('mpanel').hidden){e.preventDefault();$('mback').click();}else if(typing)e.target.blur();return;}
   if(typing){if(e.code==='Enter'&&e.target.id==='code'&&!$('mpanel').hidden){e.preventDefault();$('mpgo').click();}return;}
@@ -9345,6 +9358,7 @@ function padVis(el){if(el.disabled||el.closest('[hidden]'))return false;const r=
 function padFocusables(scope){return [...scope.querySelectorAll(PADSEL)].filter(padVis);}
 function padFocus(el){if(!el)return;try{el.focus({preventScroll:true});}catch(e){}try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}}
 function padDefault(scope){const c=padFocusables(scope);if(!c.length)return null;
+  if(scope===$('shop')){const g=$('shopGuns').querySelector('.btn.on');if(g&&padVis(g))return g;}/* the weapon picker starts on the gun you have */
   return c.find(e=>e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.classList.contains('sel'))||c.find(e=>e.classList.contains('primary'))||c[0];}
 function padSpatial(scope,dx,dy,skip){const ae=document.activeElement,cands=padFocusables(scope).filter(c=>!skip||!skip(c));
   if(!ae||!scope.contains(ae)||ae===scope||!padVis(ae)){padFocus(padDefault(scope));return;}
@@ -9374,6 +9388,12 @@ function padDir(scope,d){const [code,dx,dy]=ARROW[d],ae=document.activeElement,i
   if(scope===$('mapscr')&&dy){if(!inS){padFocus($('msgo'));return;}padSpatial(scope,dx,dy);return;}
   if(inS&&dx&&ae.tagName==='INPUT'&&ae.type==='range'){if(dx>0)ae.stepUp();else ae.stepDown();ae.dispatchEvent(new Event('input',{bubbles:true}));ae.dispatchEvent(new Event('change',{bubbles:true}));return;}
   if(inS&&dx&&ae.tagName==='SELECT'){const n=clamp(ae.selectedIndex+dx,0,ae.options.length-1);if(n!==ae.selectedIndex){ae.selectedIndex=n;ae.dispatchEvent(new Event('change',{bubbles:true}));blip(760,0.022,0.012,false,'ui');}return;}
+  /* respawn screen (zones + next-life weapon wheel): the game's own movement keys would eat the arrows, so move focus directly */
+  if(scope===$('dead')){if(dx&&inS&&ae.classList.contains('wseg')){/* on the wheel, Left/Right walk round the ring */
+      const sv=ae.ownerSVGElement.getBoundingClientRect(),cx=sv.left+sv.width/2,cy=sv.top+sv.height/2,ang=e=>{const q=e.getBoundingClientRect();return Math.atan2(q.top+q.height/2-cy,q.left+q.width/2-cx);};
+      const ring=[...ae.ownerSVGElement.querySelectorAll('.wseg')].filter(padVis).sort((p,q)=>ang(p)-ang(q)),i=ring.indexOf(ae);
+      if(ring.length>1){padFocus(ring[(i+dx+ring.length)%ring.length]);blip(980,0.022,0.012,false,'ui');}return;}
+    padSpatial(scope,dx,dy);return;}
   const typing=inS&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=='checkbox';
   if(!typing&&padKey(code))return;
   padSpatial(scope,dx,dy);}
@@ -9403,10 +9423,16 @@ function padTick(dt){
     if(scope==='intro'){if(hit(PB.a)||hit(PB.b)||hit(PB.start))padKey('Enter','Enter');return;}
     const dirs={L:b[PB.left]||(ls[2]>0.5&&ls[0]<-Math.abs(ls[1])),R:b[PB.right]||(ls[2]>0.5&&ls[0]>Math.abs(ls[1])),U:b[PB.up]||(ls[2]>0.5&&ls[1]<-Math.abs(ls[0])),D:b[PB.down]||(ls[2]>0.5&&ls[1]>Math.abs(ls[0]))};
     const n=performance.now();
+    /* a screen opened on top (the weapon picker over the mode screen, say) leaves focus on the control behind it, which would
+       take the D-pad and A; the first press brings focus onto the top screen instead */
+    if(typeof scope!=='string'&&(Object.values(dirs).some(Boolean)||hit(PB.a))){const fa=document.activeElement;
+      if(fa&&fa!==document.body&&!scope.contains(fa)){const d0=padDefault(scope);if(d0){padFocus(d0);for(const d in dirs)PAD.rep[d]=dirs[d]?n+380:0;return;}}}
     for(const d in dirs){const r=PAD.rep[d];if(!dirs[d]){PAD.rep[d]=0;continue;}if(!r){PAD.rep[d]=n+380;padDir(scope,d);}else if(n>=r){PAD.rep[d]=n+110;padDir(scope,d);}}
     if(hit(PB.a))padA(scope);
     if(hit(PB.b))padB(scope);
-    if(hit(PB.lb))padKey('KeyQ','q');if(hit(PB.rb))padKey('KeyE','e');
+    if(scope===$('shop')){if(hit(PB.lb))shopCycle(-1);if(hit(PB.rb))shopCycle(1);
+      if(hit(PB.start)&&SHOP.pick&&!$('shopGo').disabled){$('shopGo').click();return;}}/* weapon picker: bumpers flip guns, Start starts the run */
+    else{if(hit(PB.lb))padKey('KeyQ','q');if(hit(PB.rb))padKey('KeyE','e');}
     if(hit(PB.start)){if(scope===$('pause'))closePause();else if(scope===$('settings')||scope===$('sbpanel')||scope===$('shop')||scope===$('zrlocker')||scope===$('updscr'))padB(scope);}
     if(hit(PB.back)&&scope===$('sbpanel')){toggleSB(false);autoLock();}
     // the right stick scrolls long panels (settings, workshop, sandbox)
@@ -9466,6 +9492,7 @@ function padHints(){const on=PAD.on;
   const sh=document.querySelector('#settings .stabhint');if(sh){if(PADH.sh==null)PADH.sh=sh.innerHTML;sh.innerHTML=on?`${pk('lb')} ${pk('rb')} switch tabs`:PADH.sh;}
   const pkx=$('padkeys');if(pkx)pkx.innerHTML=[['ls','move · click to sprint'],['rs','look'],['rt','fire'],['lt','aim'],['a','jump'],['b','crouch, slide'],['rb','dash'],['x','reload · hold to use'],['lb','revive, arm, defuse'],['y','hold for guns (start of round)'],['dpad','◂ ▸ lean'],['start','this menu']]
     .map(([k,t])=>`<span>${pk(k)} ${t}</span>`).join('');
+  if(!$('shop').hidden)shopStats();
   lastPickerKey='';}
 padStat();
 
