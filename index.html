@@ -8231,6 +8231,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.14.1',d:'2026-12-11',t:'Revenants stop getting stuck in props',n:[
+    'Revenants no longer get caught inside crates, cover or map pieces. If cover rebuilds, a container lands or a shutter closes on one, it steps out onto open floor.',
+    'Big Revenants (Bloaters, elites, the Juggernaut, the Matriarch) no longer clip into the edges of props as they walk past.',
+    'A Revenant that stays wedged for a couple of seconds is moved to the nearest open floor, so waves never stall on one you can\'t reach.']},
   {v:'0.14.0',d:'2026-12-11',t:'Zombie Rumble difficulty',n:[
     'Zombie Rumble has its own Difficulty: Easy, Normal, Hard or Brutal, picked beside Length. It replaces the Bots row in Rumble: one setting for the Revenants and your bot partner\'s aim.',
     'Easy: Revenants have 75% health, hit for 60%, move a little slower, waves are 20% smaller and the headliner has 70% health. Pays 25% less Credits and XP.',
