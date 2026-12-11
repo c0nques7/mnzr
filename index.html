@@ -3191,7 +3191,7 @@ const LX=(function(){
   bar(new THREE.BoxGeometry(SEG-0.06,0.04,0.08),gl,0.4);
   return{units,meshes,dark:0,cues:[],st:{phase:'',prev:[],sec:-1,armed:false,cown:-2,clock:0,mid:null},dirty:true,armedK:0};
 })();
-const LXC={amber:lin(0xffb020),red:lin(0xff2840),white:lin(0xffffff),green:lin(0x35ffa0),cyan:lin(NEON.cy),orange:lin(0xffa040)};
+const LXC={amber:lin(0xffb020),red:lin(0xff2840),white:lin(0xffffff),green:lin(0x35ffa0),cyan:lin(NEON.cy),orange:lin(0xffa040),ice:lin(0xbfe8ff)};
 const teamCol=t=>lin(TEAMC[t]);
 function lxCue(kind,o){if(!OPT.lights)return;LX.cues.push(Object.assign({kind,age:0,x:0,col:LXC.white},o));if(LX.cues.length>24)LX.cues.shift();}
 const gauss=(d,s)=>Math.exp(-(d*d)/(2*s*s));
@@ -3240,13 +3240,46 @@ function lxEvents(dt){const Q=LX.st;
   // while the charge is armed every light breathes red, faster as the fuse runs down
   LX.darkT=OPT.lights&&S.phase==='buy'&&S.t<=3.25?1:0;/* house lights drop for 3-2-1 so each count flashes out of the dark */
   LX.armedOn=armed&&!!OPT.lights;LX.armedK=armed?clamp(1-S.armed.t/CFG.fuse,0,1):0;}
+/* ---------- hazard alert lighting (Joe 2026-12-11): the arena lights warn of map hazards ----------
+   lxHaz() reads the same pure timelines every client already uses (pourAt, dropAt, scanAt, breachAt, coreAt), so guests light up in step
+   with the host and nothing is sent. Each alert: col, ph 'warn' (k = 0..1 through the warning, the pulse speeds up as k rises) or 'live'
+   (k = seconds since it went live), and where it is: x and z (a spot), x only (a band across the arena) or z only (one long wall).
+   The roof LEDs carry it when Lights is on; otherwise #hazglow tints the screen edges so the warning is never lost. */
+const LXH={list:[],glow:null};
+function lxHaz(){const L=LXH.list;L.length=0;if(!S||S.phase!=='live')return L;const t=mfT();
+  if(MF.pour&&!S.range&&!RG.stowed){const u=t%POUR_P,ph=pourAt(t),sx=pourSide(t)*MF.pour.x/2;
+    if(ph===1)L.push({col:LXC.orange,ph:'warn',k:(u-POUR_WARN)/(POUR_ON-POUR_WARN),x:sx,z:0});
+    else if(ph===2)L.push({col:LXC.orange,ph:'live',k:u-POUR_ON,x:sx,z:0,hold:0.35});}
+  if(!zsZ()||!MF.zs)return L;const zt=zsT();
+  if(zsOn('drop')){const d=dropAt(zt);if(d){const c=MF.zs.dropC[d.i];if(c){if(d.ph===0)L.push({col:LXC.red,ph:'warn',k:d.u/2,x:c[0],z:c[1],x2:-c[0],z2:-c[1]});
+    else if(d.u<3.2)L.push({col:LXC.red,ph:'live',k:d.u-2,x:c[0],z:c[1],x2:-c[0],z2:-c[1]});}}}
+  if(zsOn('scan')){const s=scanAt(zt);if(s.ph===1)L.push({col:LXC.ice,ph:'warn',k:(s.u-12)/2,x:-48*s.dir});
+    else if(s.ph===2)L.push({col:LXC.ice,ph:'live',k:s.u-14,x:s.x,hold:0.9,band:1});}
+  if(zsOn('breach')){const b=breachAt(zt);if(b.ph===1)L.push({col:LXC.red,ph:'warn',k:(b.u-ZS.BREACH_AT)/ZS.BREACH_W,z:b.side*20});
+    else if(b.ph===2&&b.u<ZS.BREACH_AT+ZS.BREACH_W+ZS.BREACH_ON)L.push({col:LXC.red,ph:'live',k:b.u-ZS.BREACH_AT-ZS.BREACH_W,z:b.side*20,hold:0.5});}
+  if(zsOn('core')){const c=coreAt(zt);if(c&&c.ph===0){const q=MF.zs.core[c.i];if(q)L.push({col:LXC.amber,ph:'warn',k:c.u/ZS.CORE_W,x:q.x,z:q.z});}}
+  return L;}
+/* how strongly one alert lights a roof unit at (x,z) */
+function lxHazAmp(h,x,z,t){const dd=(ax,az)=>ax!=null&&az!=null?Math.hypot(x-ax,(z-az)*1.4):ax!=null?Math.abs(x-ax):Math.abs(z-az)*1.6;
+  let d=dd(h.x,h.z);if(h.x2!=null)d=Math.min(d,dd(h.x2,h.z2));
+  if(h.ph==='warn'){const k=clamp(h.k,0,1),f=1.4+4.6*k,p=CALM?0.75:0.5+0.5*Math.sin(t*Math.PI*2*f);return(1+1.4*k)*p*(0.5+0.5*gauss(d,20));}
+  const a=h.k,st=a<1?(CALM?0.7:(((a*8)%1)<0.5?1:0.15))*2.6*(1-0.6*a):0;/* a sharp strobe for the first second, then a steady glow while it lasts */
+  return st*(0.35+0.65*gauss(d,h.band?8:18))+(h.hold||0)*gauss(d,h.band?5:14)*(0.8+0.2*Math.sin(t*9));}
+/* screen-edge tint for players with the arena lights switched off */
+function hazGlow(t){const L=LXH.list;let el=LXH.glow;
+  if(OPT.lights||!L.length){if(el&&el.style.opacity!=='0')el.style.opacity='0';return;}
+  if(!el){el=LXH.glow=document.createElement('div');el.id='hazglow';el.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .12s';document.body.appendChild(el);}
+  let best=null,ba=0;for(const h of L){const a=lxHazAmp(h,h.x==null?me.x:h.x,h.z==null?me.z:h.z,t);if(a>ba){ba=a;best=h;}}
+  if(!best){el.style.opacity='0';return;}const c=best.col,css=`rgb(${Math.round(Math.pow(c.r,1/2.2)*255)},${Math.round(Math.pow(c.g,1/2.2)*255)},${Math.round(Math.pow(c.b,1/2.2)*255)})`;
+  el.style.boxShadow=`inset 0 0 90px 22px ${css}`;el.style.opacity=String(clamp(ba*0.55,0,0.8).toFixed(2));}
 const _lc=new THREE.Color();
 function lxTick(dt,t){lxEvents(dt);
   for(const c of LX.cues)c.age+=dt;
   const cues=LX.cues.filter(c=>c.age>=0);
   const pulse=S&&LX.armedOn?0.35+0.65*Math.max(0,Math.sin(t*Math.PI*2*(0.6+2.4*LX.armedK))):0;
+  const HZ=lxHaz();hazGlow(t);const hz=OPT.lights&&HZ.length;
   const dk0=LX.dark;LX.dark+=clamp((LX.darkT||0)-LX.dark,-dt*5,dt*4);
-  if(!cues.length&&!pulse&&!LX.dirty&&!LX.dark&&!dk0)return;
+  if(!cues.length&&!pulse&&!hz&&!LX.dirty&&!LX.dark&&!dk0)return;
   let alive=false;
   for(const u of LX.units){const c=u.c;c.copy(u.base);if(LX.dark)c.multiplyScalar(1-0.93*LX.dark);let sum=0;_lc.setRGB(0,0,0);
     for(const q of cues){const a=lxAmp(q,u.x);if(a<0){q.done=true;continue;}if(a<0.003)continue;alive=true;let col=q.col;
@@ -3256,10 +3289,11 @@ function lxTick(dt,t){lxEvents(dt);
       else if(q.kind==='multi'&&q.n===3&&q.age>0.6&&q.age<1.25)col=LXC.white;
       _lc.r+=col.r*a;_lc.g+=col.g*a;_lc.b+=col.b*a;sum+=a;}
     if(pulse){_lc.r+=LXC.red.r*pulse*0.9;_lc.g+=LXC.red.g*pulse*0.9;_lc.b+=LXC.red.b*pulse*0.9;sum+=pulse*0.9;}
+    if(hz)for(const h of HZ){const a=lxHazAmp(h,u.x,u.z,t);if(a<0.003)continue;_lc.r+=h.col.r*a;_lc.g+=h.col.g*a;_lc.b+=h.col.b*a;sum+=a;}
     c.multiplyScalar(1-0.75*Math.min(1,sum)).add(_lc);
     u.m.setColorAt(u.i,c);}
   for(const m of LX.meshes)m.instanceColor.needsUpdate=true;
-  LX.cues=LX.cues.filter(c=>!c.done);LX.dirty=alive||pulse>0||LX.dark>0;}
+  LX.cues=LX.cues.filter(c=>!c.done);LX.dirty=alive||pulse>0||hz||LX.dark>0;}
 let flk={i:-1,t:0,next:3},fpsN=0,fpsT=0;const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fxTick(dt,now){
   rainTick(dt);glassTick(dt);marksTick(dt);mfTick(dt);
