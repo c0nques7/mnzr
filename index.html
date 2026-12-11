@@ -6591,6 +6591,17 @@ function zPaint(z,p,lk,L,u,v,w,ix,iy,iz,c,ao){const nm=p.name,sd=z.seed,h=zHash(
 function zTargets(){const out=S.players.filter(p=>p.st==='alive'&&!(SB.on&&p.bot&&!p.rgId&&S.range));
   const Z=zsZ();if(zsOn('echo')&&Z&&Array.isArray(Z.ech))for(const e of Z.ech)out.push({x:e[0],y:e[1],z:e[2],yaw:e[3],st:'alive',echo:true,s:-1});
   return out;}
+/* Revenants and props. The walk grid keeps them off anything solid, but the floor changes under them (cover rebuilds where they stand,
+   a container lands, a shutter or pane closes, a charge ends in a wall), and a body is wider than the grid's point. zPropAt: is (x,z)
+   inside something solid at foot height (grown by pad)? zUnprop: caught inside a prop, step to the nearest open cell.
+   zPropPush: ease the body (scaled by its size) out of any prop edge it overlaps. */
+function zPropAt(x,z,pad,y){y=y||0;for(const b of BOXES){if(b.y1<=0.2||y>=b.y1-0.05||(b.y0||0)>y+1.5)continue;if(x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)return true;}return false;}
+function zUnprop(z){if(!zPropAt(z.x,z.z,0.05,z.y))return false;let c=nearestFree(...cellOf(z.x,z.z));
+  if(blocked[c[0]*GD+c[1]]){/* nothing open nearby: widen the search */let bd=1e9;for(let i=0;i<GW*GD;i++){if(blocked[i])continue;const gx=(i/GD)|0,gz=i%GD,d=(gx-50+0.5-z.x)**2+(gz-20+0.5-z.z)**2;if(d<bd){bd=d;c=[gx,gz];}}}
+  z.x=c[0]-50+0.5;z.z=c[1]-20+0.5;z.vx=z.vz=0;z.kvx=z.kvz=0;z.wp=null;z.esc=null;z.prog={x:z.x,z:z.z,t:0};ZB.unprop=(ZB.unprop|0)+1;return true;}
+const ZPP={x:0,z:0};
+function zPropPush(z){const r=Math.min(0.7,0.3*zSize(z));ZPP.x=z.x;ZPP.z=z.z;resolveCircle(ZPP,r,z.y||0);
+  if((ZPP.x!==z.x||ZPP.z!==z.z)&&!zPropAt(ZPP.x,ZPP.z,0.05,z.y)&&(freeAt(ZPP.x,ZPP.z)||!freeAt(z.x,z.z))){z.x=ZPP.x;z.z=ZPP.z;}}
 /* walking distance from every free cell to the nearest living player (8-way, diagonals cost 1.414, no corner cutting) */
 function zField(T){const D=ZB.dist,st=++FP.stamp,{gen,closed,hf,hi}=FP;let hn=0;D.fill(1e9);
   const push=(i,f)=>{let k=hn++;while(k>0){const p=(k-1)>>1;if(hf[p]<=f)break;hf[k]=hf[p];hi[k]=hi[p];k=p;}hf[k]=f;hi[k]=i;};
@@ -6641,10 +6652,11 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     if(z.st==='rise'){z.riseT-=dt;if(z.riseT<=0){z.st='walk';z.riseT=0;}continue;}
     const zdt=dt*chronoAt(z.x,z.z);
     if(z.zg){z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}continue;}
+    if(!z.chg)zUnprop(z);/* caught inside a prop (a Juggernaut mid-charge is flattening it) */
     z.cd=Math.max(0,z.cd-zdt);z.slow=Math.max(0,z.slow-zdt);z.flinch=Math.max(0,z.flinch-zdt*4);
     if(z.burnT>0){z.burnT=Math.max(0,z.burnT-zdt);const bdm=(z.burnDps||18)*zdt*(ZTYPES[z.t].boss?0.75:1);if(!zShieldAbsorb(z,bdm)){z.reg.torso.hp-=bdm;z.hp=Math.max(1,Math.round(z.reg.torso.hp));if(z.t==='matri'&&(z.gen|0)<2&&z.reg.torso.hp<=z.max*((z.gen|0)?0.5:0.66)){zKill(z,false,z.burnBy);continue;}if(z.reg.torso.hp<=0){zKill(z,false,z.burnBy);continue;}}}
     if((z.mk||0)>zClk())z.flash=Math.max(z.flash,0.22+0.18*Math.sin(S.clock*14));
-    if(z.kvx||z.kvz){const inP=pourCell(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y)),sx=z.kvx*zdt,sz=z.kvz*zdt,ns=Math.max(1,Math.ceil(Math.hypot(sx,sz)/0.35));
+    if(z.kvx||z.kvz){const inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y)),sx=z.kvx*zdt,sz=z.kvz*zdt,ns=Math.max(1,Math.ceil(Math.hypot(sx,sz)/0.35));
       for(let i=0;i<ns;i++){const knx=z.x+sx/ns,knz=z.z+sz/ns;if(fr(knx,knz)){z.x=knx;z.z=knz;}else if(fr(knx,z.z)){z.x=knx;z.kvz*=0.25;}else if(fr(z.x,knz)){z.z=knz;z.kvx*=0.25;}else{z.kvx=0;z.kvz=0;break;}}
       z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);const kd=Math.exp(-7*zdt);z.kvx*=kd;z.kvz*=kd;if(Math.hypot(z.kvx,z.kvz)<0.25){z.kvx=0;z.kvz=0;}}
     if(!ZTYPES[z.t].boss&&z.stun>0){z.stun=Math.max(0,z.stun-zdt);z.wind=0;z.sw=0;z.spd=0;z.vx=z.vz=0;z.atkK=Math.max(0,z.atkK-zdt*3);continue;}
@@ -6680,16 +6692,21 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     for(const o of L){if(o===z||o.st==='dead')continue;const dx=z.x-o.x,dz=z.z-o.z,d=dx*dx+dz*dz;if(d<0.49&&d>1e-6){const k=(0.7-Math.sqrt(d))*4;z.vx+=dx*k*zdt*6;z.vz+=dz*k*zdt*6;}}
     // and out of the players they are clawing at (stop inward motion and gently ease overlap without adding knockback velocity)
     if(tg&&td<0.75&&td>1e-3){const ux=(z.x-tg.x)/td,uz=(z.z-tg.z)/td,vn=z.vx*ux+z.vz*uz;if(vn<0){z.vx-=ux*vn;z.vz-=uz*vn;}}
-    const nx=z.x+z.vx*zdt,nz=z.z+z.vz*zdt,inP=pourCell(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y));/* caught on the channel floor when it closes: still free to walk out */
+    const nx=z.x+z.vx*zdt,nz=z.z+z.vz*zdt,inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y));/* inM: on the margin round a prop (it closed on them): free to walk off it *//* caught on the channel floor when it closes: still free to walk out */
     if(fr(nx,nz)){z.x=nx;z.z=nz;}else if(fr(nx,z.z)){z.x=nx;z.vz*=0.5;}else if(fr(z.x,nz)){z.z=nz;z.vx*=0.5;}else{z.vx*=0.2;z.vz*=0.2;}
     if(tg){const dx=z.x-tg.x,dz=z.z-tg.z,d=Math.hypot(dx,dz);if(d<0.55&&d>1e-3){const push=Math.min(0.55-d,2*zdt),px=z.x+dx/d*push,pz=z.z+dz/d*push;if(fr(px,pz)){z.x=px;z.z=pz;}}}
-    z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);z.spd=Math.hypot(z.vx,z.vz);
+    zPropPush(z);z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);z.spd=Math.hypot(z.vx,z.vz);
     // face where it walks, or the target when close
     let fyaw=z.yaw;if(tg&&(td<3||z.hold===1))fyaw=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));else if(z.spd>0.3)fyaw=Math.atan2(-z.vx,-z.vz);
     let dy=fyaw-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-7*zdt,7*zdt);
     // stuck: under a third of the expected progress over 0.6 s of trying to walk = back off somewhere free and retry
     if(want&&!z.esc&&z.wind<=0&&td>3.5){z.prog.t+=zdt;if(z.prog.t>=0.6){const moved=hyp(z.x,z.z,z.prog.x,z.prog.z);
-        if(moved<spd*0.6/3&&spd>0.5){for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,r=1.5+Math.random()*2,ex=z.x+Math.cos(a)*r,ez=z.z+Math.sin(a)*r;if(freeAt(ex,ez)&&segClear(z.x,z.z,ex,ez)){z.esc={x:ex,z:ez,t:0.8};ZB.stuck=(ZB.stuck|0)+1;break;}}z.wp=null;}
+        if(moved<spd*0.6/3&&spd>0.15){z.strk=(z.strk|0)+1;ZB.stuck=(ZB.stuck|0)+1;
+          if(z.strk>=4||(z.strk>=2&&!freeAt(z.x,z.z))){/* the safety net: still wedged after the back-offs, so step it onto the nearest open cell */
+            const c=nearestFree(...cellOf(z.x,z.z));if(!blocked[c[0]*GD+c[1]]&&hyp(c[0]-50+0.5,c[1]-20+0.5,z.x,z.z)>0.05){z.x=c[0]-50+0.5;z.z=c[1]-20+0.5;z.vx=z.vz=0;ZB.unprop=(ZB.unprop|0)+1;}z.strk=0;}
+          else if(!freeAt(z.x,z.z)){const c=nearestFree(...cellOf(z.x,z.z));z.esc={x:c[0]-50+0.5,z:c[1]-20+0.5,t:1};}/* on a prop's margin: head for open floor */
+          else for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,r=1.5+Math.random()*2,ex=z.x+Math.cos(a)*r,ez=z.z+Math.sin(a)*r;if(freeAt(ex,ez)&&segClear(z.x,z.z,ex,ez)){z.esc={x:ex,z:ez,t:0.8};break;}}z.wp=null;}
+        else if(moved>spd*0.6/2)z.strk=0;
         z.prog={x:z.x,z:z.z,t:0};}}
     else z.prog={x:z.x,z:z.z,t:0};
     z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}}
