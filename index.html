@@ -1490,7 +1490,7 @@ function regenTick(dt){const rg=S.regen;if(!rg)return;for(let i=0;i<rg.length;i+
   for(const k in botMem)botMem[k].path=null;}}
 /* ---------- map features, host side: the Foundry pour burns whoever stands on the channel floor, glass panes rebuild ---------- */
 function envHurt(p,d,why){if(!S||S.phase!=='live'||!p)return;if(SB.on&&SB.god&&!p.bot)return;
-  if(S.mode==='zr'&&d<500)d*=1-0.15*zlv(p,'h');
+  if(S.mode==='zr'&&d<500)d*=1-0.15*zlv(p,'h');if(d<500)d*=zsMarkK(p);
   if(p.st==='alive'){if(p.prot>0)return;p.hp-=d;p.ak=null;p.ap=0;p.burnT=S.clock;
     if(S.mode==='zr'&&d<500&&p.hp>0&&p.hp<30&&!p.edUsed&&zrV(p,'ed')){p.edUsed=1;p.hp=Math.min(zrMaxHp(p),p.hp+zrV(p,'ed'));feed(`An ORBIT drone patches ${p.name} up`);}
     if(S.mode==='zr'&&d<500&&p.hp<=0){const q=S.players.find(o=>o!==p&&o.st==='alive'&&zrHas(o,'lf')&&!o.lfUsed&&hyp(o.x,o.z,p.x,p.z)<6);if(q){q.lfUsed=1;p.hp=1;feed(`${q.name}'s Lifeline keeps ${p.name} up`);}}
@@ -1521,18 +1521,20 @@ function mfHost(dt){if(S.mode==='zr'||S.range)zsHost(dt);foHost(dt);orbHost(dt);
    and scan marks (S.zr.mk) are host state in S.zr. Collision lives in dyn boxes (y1 0 = open), toggled by zsTick on every client. ---------- */
 const ZST={yard:[{k:'drop',n:'Container Drop',d:'the crane drops containers into new lanes. Stay off the red shadows'},{k:'magnet',n:'Magnet Sweep',d:'the electromagnet lifts and slams whatever passes under it'}],
   foundry:[{k:'vent',n:'Steam Vents',d:'vents launch whoever stands on them and scald Revenants'},{k:'door',n:'Blast Doors',d:'doors seal the lanes in turn'}],
-  atrium:[{k:'portal',n:'Portal Panes',d:'the glass opens onto its twin across the floor. Walk or shoot through'},{k:'scan',n:'Security Scan',d:'anyone the scan line catches in the open is marked for the horde'}],
+  atrium:[{k:'portal',n:'Portal Panes',w1:1,d:'the glass opens onto its twin across the floor. Walk or shoot through'},{k:'scan',n:'Security Scan',d:'anyone the scan line catches in the open takes 30% more damage for 6 s. Duck behind cover'}],
   warren:[{k:'shut',n:'Shutter Maze',d:'shutters drop and lift, rerouting the maze'},{k:'hatch',n:'Hatches',d:'Revenants climb out of floor hatches. Hold Use on one to weld it shut'}],
   fallout:[{k:'core',n:'Core Vent',d:'the reactor vents into a new quarter of the floor. Watch for the flashing ring'},{k:'rain',n:'Fallout Rain',d:'debris falls through the roof onto the marked circles'}],
   chrono:[{k:'rewind',n:'Rewind',d:'every 25 s broken cover snaps back to how it stood 10 s ago'},{k:'echo',n:'Echoes',d:'ghosts of you from 5 s ago draw Revenants away'}],
   orbit:[{k:'breach',n:'Hull Breach',d:'a side airlock blows and decompression drags everything toward space'},{k:'null',n:'Null Lanes',d:'two zero-gravity strips float players and Revenants across'}],
   horizon:[{k:'pulse',n:'Collapse Pulse',d:'the core inhales hard, then blasts everything back. Dash against the pull or ride the blast'},{k:'orb',n:'Orbiting Debris',d:'cover lifts off the floor and circles the core, so it keeps moving'}]};
 const ZS={DROP_P:16,DROP_HURT:40,MAG_P:10,MAG_LAP:30,MAG_R:4.5,MAG_Y:2.2,MAG_DMG:120,VENT_P:8,VENT_V:12.3,VENT_DMG:60,DOOR_P:20,PTL_P:12,SCAN_P:20,SCAN_V:16,
-  SHUT_P:40,HATCH_P:12,HATCH_R:1.6,HATCH_WELD:2,HATCH_FV:10,MARK_T:5,CORE_P:22,CORE_W:3,CORE_R:4,CORE_K:1.6,RAIN_P:16,RAIN_W:3,RAIN_ON:6,RAIN_R:FO_RAIN_R,RAIN_K:2,RAIN_DPS:14,RAIN_ZDPS:30,
+  SHUT_P:40,HATCH_P:12,HATCH_R:1.6,HATCH_WELD:2,HATCH_FV:10,MARK_T:6,MARK_DMG:1.3,SCAN_HIDE:4.5,CORE_P:22,CORE_W:3,CORE_R:4,CORE_K:1.6,RAIN_P:16,RAIN_W:3,RAIN_ON:6,RAIN_R:FO_RAIN_R,RAIN_K:2,RAIN_DPS:14,RAIN_ZDPS:30,
   REW_P:25,REW_W:2.5,REW_BACK:10,ECHO_BACK:5,BREACH_P:24,BREACH_AT:16,BREACH_W:3,BREACH_ON:5,
   PULSE_P:20,PULSE_AT:14,PULSE_IN:3,PULSE_K:2.6,PULSE_R:18,PULSE_V:13,PULSE_ZV:9,ORB_W:Math.PI*2/36,ORB_LIFT:2,link:null};
 function zsWant(Z){if(!Z||!ZST[MAP.id])return'';const ph=Z.ph;if(ph==='surge'||ph==='boss')return'ab';if(ph!=='wave'&&ph!=='break')return'';
-  const n=ph==='break'?Z.w+1:Z.w;if(n<2)return'';const first=Z.seg%2?'a':'b';if(Z.nw<=2)return first;return n===2?first:first==='a'?'b':'a';}
+  const n=ph==='break'?Z.w+1:Z.w;const L=ZST[MAP.id],w1=L[0].w1?'a':L[1].w1?'b':'';
+  if(w1)return n>=2?'ab':n>=1?w1:'';/* a change marked w1 runs from wave 1; the other joins at wave 2 */
+  if(n<2)return'';const first=Z.seg%2?'a':'b';if(Z.nw<=2)return first;return n===2?first:first==='a'?'b':'a';}
 function zsZ(){if(!S)return null;if(S.range)return S.rgz||null;return S.mode==='zr'?S.zr||null:null;}
 function zsOn(k){const Z=zsZ();if(!Z)return false;const L=ZST[MAP.id],st=Z.stg||'';if(!L||!st)return false;return(L[0].k===k&&st.indexOf('a')>=0)||(L[1].k===k&&st.indexOf('b')>=0);}
 function zsName(k){for(const id in ZST)for(const e of ZST[id])if(e.k===k)return e;return null;}
@@ -1614,7 +1616,8 @@ function zsLinks(){const L=new Map();for(let i=0;i<MF.panes.length;i++){if(!zsPt
     const a=cells(i),c=cells(i^1);for(const k of a)L.set(k,c);}ZS.link=L.size?L:null;}
 function zsHurt(o,dm){if(!o||o.st==='dead')return;dm*=zrHazM();if(zShieldAbsorb(o,dm))return;const boss=!!ZTYPES[o.t].boss;o.reg.torso.hp-=boss?dm*0.3:dm;o.flash=1;o.flinch=1;if(!boss)o.slow=1;
   if(o.reg.torso.hp<=0)zKill(o,false,null);else o.hp=Math.max(1,Math.round(o.reg.torso.hp));}
-function zsFocus(T){const Z=zsZ();if(!Z||!Z.mk)return T;const M=T.filter(p=>Z.mk[p.s]>0);return M.length?M:T;}
+function zsFocus(T){return T;}/* scan marks no longer draw the horde (they raise damage taken: zsMarkK) */
+function zsMarkK(p){const Z=zsZ();return Z&&Z.mk&&p&&Z.mk[p.s]>0?ZS.MARK_DMG:1;}
 function zsHatchNear(p){const Z=zsZ();if(!zsOn('hatch')||!Z.hat)return-1;const H=MF.zs.hatch;for(let i=0;i<H.length;i++)if(Z.hat[i]===1&&hyp(p.x,p.z,H[i].x,H[i].z)<ZS.HATCH_R)return i;return-1;}
 function zsWeld(p,i){const Z=zsZ();if(!Z||!Z.hat||Z.hat[i]!==1)return;Z.hat[i]=2;if(S.zr)zrFavor(p,ZS.HATCH_FV);feed(`${p.name} welded a hatch shut`);}
 /* a Revenant rising from an open hatch (zrRise asks first) */
@@ -1741,8 +1744,8 @@ function zsHost(dt){const Z=zsZ();if(!Z)return;const want=S.range?(ZST[MAP.id]?R
         p.x=e.x;p.z=e.z;p.ptT=S.clock+0.8;if(m)m.path=null;}}}
   zsBots(t);
   if(zsOn('scan')){const s=scanAt(t);if(s.ph===2)for(const p of P){if(p.st!=='alive'||Math.abs(p.x-s.x)>1||(Z.mkn[p.s]===s.n))continue;Z.mkn[p.s]=s.n;
-      /* cover within 2.5 m on the side the scan comes from hides you; glass does not */
-      if(losSee(p.x-s.dir*2.5,0.95,p.z,p.x,0.95,p.z)){Z.mk[p.s]=ZS.MARK_T;feed(`The scan marked ${p.name}`);}}}
+      /* cover within 4.5 m on the side the scan comes from hides you; glass does not */
+      if(losSee(p.x-s.dir*ZS.SCAN_HIDE,0.95,p.z,p.x,0.95,p.z)){Z.mk[p.s]=ZS.MARK_T;feed(`The scan exposed ${p.name}`);}}}
   if(zsOn('hatch')&&Z.hat){const n=t<2?-1:Math.floor((t-2)/ZS.HATCH_P);if(n>=0&&ZSH.hatch!==n){ZSH.hatch=n;const H=MF.zs.hatch,al=P.filter(p=>p.st==='alive'),sc=[];
       /* open the two shut hatches nearest the players (not right under them) */
       for(let i=0;i<H.length;i++)if(Z.hat[i]===0){let d=99;for(const p of al){const e=hyp(p.x,p.z,H[i].x,H[i].z);if(e>=6&&e<d)d=e;}sc.push([d+Math.random()*6,i]);}
@@ -5609,6 +5612,10 @@ function zsVis(){ZS.link=null;ZSV.drops.length=0;ZSV.mag=null;ZSV.mags=[];ZSV.ve
     const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
     const m=add(new THREE.Mesh(new THREE.PlaneGeometry(40,6),mat));m.rotation.y=Math.PI/2;m.position.y=3;m.visible=false;
     const core=add(new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,40),new THREE.MeshBasicMaterial({color:lin(0xff3030),toneMapped:false})));core.position.y=0.95;core.visible=false;ZSV.scan={m,mat,core};
+    /* scan shadows (Joe 2026-12-11: easier hiding): a pale strip on the floor behind each piece of cover tall enough to hide you, 4.5 m deep on the side away from the scanner */
+    const stex=mfCanvas(64,8,(q,w,h)=>{const g=q.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(150,225,255,1)');g.addColorStop(0.75,'rgba(150,225,255,.55)');g.addColorStop(1,'rgba(150,225,255,0)');q.fillStyle=g;q.fillRect(0,0,w,h);});
+    const shM=new THREE.MeshBasicMaterial({map:stex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}),sg=new THREE.PlaneGeometry(1,1);sg.rotateX(-Math.PI/2);sg.translate(0.5,0,0);
+    const sh=add(new THREE.InstancedMesh(sg,shM,96));sh.position.y=0.035;sh.count=0;sh.renderOrder=2;sh.frustumCulled=false;sh.visible=false;ZSV.scan.sh=sh;ZSV.scan.shM=shM;
     for(let i=0;i<8;i++){const c=add(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,7,14,1,true),new THREE.MeshBasicMaterial({color:lin(0xff2a2a),transparent:true,opacity:0.4,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})));c.visible=false;ZSV.marks.push(c);}}
   // Warren: floor hatches (lid, glowing shaft, weld seam)
   if(Z.hatch.length){const plateM=smat(0x2a2d2a,0.6,0.7),lidM=smat(0x3b4038,0.5,0.75),weldM=new THREE.MeshBasicMaterial({color:lin(0xff8a20),toneMapped:false});
@@ -5698,9 +5705,12 @@ function zsTick(dt){const Z=MF.zs;if(!Z)return;const ZZ=zsZ(),live=!!S&&S.phase=
   if(ZSV.scan){const on=zsOn('scan'),s=on?scanAt(t):null,V=ZSV.scan,vis=!!s&&s.ph>0;V.m.visible=V.core.visible=vis;
     if(vis){const x=s.ph===2?s.x:-s.dir*48;V.m.position.x=V.core.position.x=x;V.mat.opacity=s.ph===2?0.6:(Math.sin(now*16)>0?0.4:0.05);}
     if(on&&edge('scan',s.n*4+s.ph)&&s.ph===1)mfSfx('alarm',-s.dir*45,0,0.45,{rate:1.2});
+    if(V.sh){V.sh.visible=vis;if(vis){let c=0;const M4=ZSV.m4||(ZSV.m4=new THREE.Matrix4());
+        for(const b of BOXES){if(c>=96)break;if(b.pane!=null||b.ptl||b.y1<=0.95)continue;M4.makeScale(s.dir*ZS.SCAN_HIDE,1,b.z1-b.z0);M4.setPosition(s.dir>0?b.x1:b.x0,0,(b.z0+b.z1)/2);V.sh.setMatrixAt(c++,M4);}
+        V.sh.count=c;V.sh.instanceMatrix.needsUpdate=true;V.shM.opacity=s.ph===2?0.3:0.16+0.1*Math.sin(now*8);}}
     const mk=live&&ZZ.mk||{},ms=mySlot();for(let i=0;i<ZSV.marks.length;i++){const M=ZSV.marks[i],av=avatars[i],P=S&&S.players[i];M.visible=live&&mk[i]>0&&i!==ms&&!!av&&!!P&&P.st!=='dead';
       if(M.visible){M.position.set(av.rx,3.5,av.rz);M.material.opacity=0.28+0.18*Math.sin(now*10);}}
-    const mine=live&&ms>=0&&mk[ms]>0;if(mine&&!ZSV.myMk)zrCap('Marked','The scan caught you. Every Revenant is coming for you');ZSV.myMk=mine;}
+    const mine=live&&ms>=0&&mk[ms]>0;if(mine&&!ZSV.myMk)zrCap('Exposed','The scan caught you. You take 30% more damage for 6 s');ZSV.myMk=mine;}
   // Hatches
   if(ZSV.hatch.length){const on=zsOn('hatch'),H=live&&ZZ.hat;
     for(let i=0;i<ZSV.hatch.length;i++){const V=ZSV.hatch[i],st=on&&H?H[i]|0:0;V.g.visible=on;if(!on){V.st=0;continue;}
@@ -6712,6 +6722,7 @@ function zClear(){ZB.list.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length
 function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive')return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
   {const m=zDif().dmg;if(m!==1)dmg=Math.max(1,Math.round(dmg*m));}
   if(S.mode==='zr'){dmg*=1-zrV(p,'ts');if(zrHas(p,'ex'))dmg*=1.25;if(p.rcN)dmg*=1+0.1*p.rcN;dmg*=1-0.04*zlv(p,'t');if(zrAct('glass'))dmg*=1.25;if(zrSet(p,'med'))dmg*=0.9;if(burst)dmg*=1-zrV(p,'bp');if(burst&&zrSet(p,'ark'))dmg*=0.75;dmg=Math.round(dmg);}
+  {const k=zsMarkK(p);if(k!==1)dmg=Math.round(dmg*k);}/* Atrium scan: exposed players take more */
   p.hp-=dmg;p.ak=null;p.ap=0;
   if(S.mode==='zr'&&p.hp>0&&p.hp<30&&!p.edUsed&&zrV(p,'ed')){p.edUsed=1;p.hp=Math.min(zrMaxHp(p),p.hp+zrV(p,'ed'));feed(`An ORBIT drone patches ${p.name} up`);}
   if(S.mode==='zr'&&p.hp<=0){const q=S.players.find(o=>o!==p&&o.st==='alive'&&zrHas(o,'lf')&&!o.lfUsed&&hyp(o.x,o.z,p.x,p.z)<6);if(q){q.lfUsed=1;p.hp=1;feed(`${q.name}'s Lifeline keeps ${p.name} up`);}}
@@ -8521,7 +8532,9 @@ const MAPDESC={yard:['Three lanes of crates.','A crane moves a container between
 function msDesc(id){const el=$('mscap'),D=MAPDESC[id]||[MAPS[id].cap,''],st=ZST[id];el.textContent='';
   if($('modesel').value!=='zr'||!st){el.textContent=D[0]+' '+D[1];el.classList.remove('stg');return;}
   el.classList.add('stg');const up=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
-  for(const [w,n,d] of [['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,'Both at once, through the boss fight.']]){
+  const f=st[0].w1?0:st[1].w1?1:-1,o=st[1-f],rows=f<0?[['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,'Both at once, through the boss fight.']]
+    :[['Wave 1',st[f].n,up(st[f].d)],['Wave 2, 3',st[f].n+' + '+o.n,up(o.d)],['Finale',st[f].n+' + '+o.n,'Both, through the boss fight.']];
+  for(const [w,n,d] of rows){
     const r=document.createElement('span');r.className='msst';const l=document.createElement('i');l.textContent=w;const b=document.createElement('em');b.textContent=n+(d?'. ':'.');r.append(l,b);if(d){const x=document.createElement('small');x.textContent=d;r.append(x);}el.append(r);}}
 function mapStep(d){const n=MAP_IDS[(MAP_IDS.indexOf(MATCH.map)+d+MAP_IDS.length)%MAP_IDS.length];mapPick(n);}
 for(const id of MAP_IDS){const b=document.createElement('button');b.type='button';b.className='mapt';b.dataset.m=id;b.setAttribute('role','radio');
