@@ -488,6 +488,28 @@ body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ende
 .mcpip{position:absolute;right:14px;top:clamp(8px,1.4vh,12px);display:flex;align-items:center;gap:3px}
 .mcpip i{width:8px;height:15px;border-radius:4px 4px 1px 1px;background:var(--team0);box-shadow:0 0 6px var(--team0)}.mcpip i.t1{background:var(--team1);box-shadow:0 0 6px var(--team1)}
 .mcpip i.zz{background:#9dff4d;box-shadow:0 0 6px #9dff4d;transform:skewX(-10deg);opacity:.85}
+.mcpip i.zz.ze{background:#ff8a3d;box-shadow:0 0 6px #ff8a3d}
+.msplanw{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.msplanw[hidden]{display:none}
+.msplanchip{display:none}
+/* compact map screen on short touch screens (Joe on the folded Fold, 2026-12-11): name, one line, preview, order chip, tiles, Start */
+@media (pointer:coarse) and (max-height:520px){
+  #mapscr .mszoom,#mapscr #msnote,#mapscr .msar,#mapscr .msplan,#mapscr #msplanc{display:none}
+  #mapscr .msplanchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px;min-height:30px;border-radius:15px;border-color:#ff8a3d;color:#ffd2b3}
+  #mapscr .msplanchip::after{content:'\21C4';font-size:14px;opacity:.8}
+  #mapscr #mstod{min-width:0;width:44px;padding:6px 0;font-size:20px;text-align:center}
+  #mapscr #msgo{font-size:17px;padding:6px;width:min(300px,100%)}
+  #mapscr .msbar{width:min(640px,100% - 24px);gap:6px}
+  #mapscr #mscap{font-size:15px}
+}
+.msplan{width:min(520px,100%)}
+.msplan>span{width:4.2em}
+#msplanc{font-size:13px;text-align:center;min-height:1.2em}
+.mapt{position:relative}
+.mapt .mspn{position:absolute;top:2px;left:2px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#ff8a3d;color:#0a0714;font-weight:700;font-size:12px;line-height:20px;font-style:normal;text-align:center;box-shadow:0 0 8px rgba(255,138,61,.6)}
+.mapt .mspn:empty{display:none}
+.mapt.inpl{border-color:#ff8a3d}
+@media (max-height:520px){.msplan button{min-height:26px;padding:2px 6px;font-size:12px}#msplanc{font-size:12px}.mapt .mspn{top:50%;left:4px;transform:translateY(-50%);min-width:17px;height:17px;line-height:17px;font-size:11px}.mapt.inpl span{padding-left:18px}}
 .mcpip em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 3px}
 .mcd:hover{border-color:color-mix(in srgb,var(--mc) 70%,transparent)}
 .mcd[aria-checked=true]{transform:translateX(8px);border-color:var(--mc);background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 32%,transparent),rgba(12,8,24,.85) 80%);box-shadow:0 0 22px color-mix(in srgb,var(--mc) 40%,transparent)}
@@ -993,12 +1015,13 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
         <button class="mcd" type="button" role="radio" data-m="dm2" style="--mc:#ff5fa8"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="t1"></i><i class="t1"></i></span><span class="mctag">Team · 2v2</span><b>Team deathmatch</b><span class="mccap"></span></button>
         <button class="mcd" type="button" role="radio" data-m="dm4" style="--mc:#ffc23d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><i class="t0"></i><i class="t0"></i><em>vs</em><i class="t1"></i><i class="t1"></i><i class="t1"></i><i class="t1"></i></span><span class="mctag">Team · 4v4</span><b>Team deathmatch</b><span class="mccap"></span></button>
         <button class="mcd" type="button" role="radio" data-m="zr" style="--mc:#9dff4d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="zz"></i><i class="zz"></i><i class="zz"></i><i class="zz"></i></span><span class="mctag">Co-op · 2 players</span><b>Zombie Rumble</b><span class="mccap"></span></button>
+        <button class="mcd" type="button" role="radio" data-m="zre" style="--mc:#ff8a3d"><span class="mcpip"><i class="t0"></i><i class="t0"></i><em>vs</em><i class="zz ze"></i><i class="zz ze"></i><i class="zz ze"></i><em>&#8734;</em></span><span class="mctag">Survival · co-op</span><b>Endless</b><span class="mccap"></span></button>
       </div>
     </div>
     <div class="mside" id="mside"><div class="mshd2"><span class="mctag" id="msideTag"></span><b id="msideT"></b></div>
       <div class="mpopts">
         <div id="msetup">
-          <select id="modesel" hidden><option value="zone">Zone 2v2: attack and defend</option><option value="dm1">Deathmatch 1v1</option><option value="dm2">Team deathmatch 2v2</option><option value="dm4">Team deathmatch 4v4</option><option value="zr">Zombie Rumble: co-op against Revenant waves</option></select>
+          <select id="modesel" hidden><option value="zone">Zone 2v2: attack and defend</option><option value="dm1">Deathmatch 1v1</option><option value="dm2">Team deathmatch 2v2</option><option value="dm4">Team deathmatch 4v4</option><option value="zr">Zombie Rumble: co-op against Revenant waves</option><option value="zre">Endless: Zombie Rumble until you fall</option></select>
           <div class="cap" id="modecap" hidden></div>
           <label for="wsel" hidden>Weapon<select id="wsel"><option value="rifle">Rifle</option><option value="smg">SMG</option><option value="br">Battle rifle</option><option value="sg">Shotgun</option><option value="lmg">LMG</option><option value="sniper">Sniper rifle</option></select></label>
           <div class="cap" id="wbuildcap" hidden></div>
@@ -1050,6 +1073,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
   <div class="mszoom" role="group" aria-label="Zoom"><button class="btn" type="button" id="mszin" aria-label="Zoom in">+</button><button class="btn" type="button" id="mszout" aria-label="Zoom out">&minus;</button><button class="btn" type="button" id="mszfit" aria-label="Show the whole map">Fit</button></div>
   <div class="msinfo" aria-live="polite"><b id="msname"></b><span class="cap" id="mscap"></span></div>
   <div class="msbar">
+    <select id="endplan" hidden><option value="0">Random</option><option value="1">Starting map</option><option value="2">Playlist</option></select>
+    <div class="msplanw" id="msplanw" hidden><div class="mseg msplan" id="msplan" data-for="endplan" role="radiogroup" aria-label="Map order"><span>Maps</span><button type="button" role="radio" data-v="0">Random</button><button type="button" role="radio" data-v="1">Starting map</button><button type="button" role="radio" data-v="2">Playlist</button></div><div class="cap" id="msplanc"></div><button class="btn msplanchip" type="button" id="msplanchip" aria-label="Map order, tap to change"></button></div>
     <div class="msrow"><button class="btn msar" type="button" id="msprev" aria-label="Previous map">&#8249;</button><div class="maps" id="maps" role="radiogroup" aria-label="Map"></div><button class="btn msar" type="button" id="msnext" aria-label="Next map">&#8250;</button></div>
     <button class="btn primary mgo" type="button" id="msgo">Start match</button>
     <div class="cap" id="msnote"></div>
@@ -2202,7 +2227,7 @@ function packState(){
   const packDrops=L=>L&&L.length?L.map(d=>d.t==='w'?['w',d.i,r1(d.x),r1(d.z),d.e,d.sw.k,d.sw.r,d.sw.s,d.m==null?3:d.m]:d.t==='c'?['c',d.i,r1(d.x),r1(d.z),d.e,d.v]:d.m!=null?[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o,d.m]:[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o]):null;
   const mk=(tn,xs,withHits)=>{const o={...S,t:r(S.t),timer:r(S.timer),clock:r(S.clock),mft:r(S.mft||0),paneR:S.paneR?S.paneR.map(v=>v>0?r(v):0):undefined,armed:S.armed?{site:S.armed.site,t:r(S.armed.t)}:null,regen:(S.regen||[]).map(v=>v>0?r(v):0),
     players:S.players.map(p=>pl(p,xs))};delete o.tn;if(tn)o.tn=tunePack();
-    if(zr){const Z=S.zr,z={...Z,qs:Z.q.map(t=>ZTK.indexOf(t)).join('')};delete z.q;delete z.drops;delete z.cyd;delete z.maps;
+    if(zr){const Z=S.zr,z={...Z,qs:Z.q.map(t=>ZTK.indexOf(t)).join('')};delete z.q;delete z.drops;delete z.cyd;delete z.maps;delete z.plan;
       if(Z.ph!=='inter'){delete z.offers;delete z.picked;delete z.ready;delete z.rrN;delete z.gun;}
       if(!z.why)delete z.why;if(z.mine&&!z.mine.A&&!z.mine.B)delete z.mine;
       const dp=packDrops(Z.drops);if(dp)z.dp=dp;
@@ -2278,7 +2303,7 @@ const TOUCH={on:false,mx:0,my:0,run:false};
 
 /* ---------- settings (graphics, sound, controls), saved per browser ---------- */
 const OPT0={preset:'high',res:1,autoRes:true,shadows:2,bloom:1,fxaa:true,film:0.6,rain:true,tod:'night',particles:1,marks:true,crowd:1,fog:1,bright:1,fov:78,shake:1,fps:false,lights:true,mblur:0.35,ao:false,refl:false,beams:false,smaa:false,aniso:false,
-  vMaster:0.8,vWeapons:0.9,vFx:0.9,vSteps:0.8,vUi:0.8,vAmb:0.6,vMap:0.6,vRain:0,vMusic:0.6,vMatch:0.5,reverb:0.4,vVoice:1.3,vxPitch:-1,vxRobot:0.24,vxEcho:1,vxVerb:1,vxBass:1.25,vxGrit:1.2,sens:1,adsSens:1,invertY:false,touch:'auto',tSens:1,tAdsSens:1,tSize:1,tFire2:true,tDblFire:true,tAutoRun:true,dmgDir:'arc',pSens:1,pAdsSens:0.85,pDead:0.12,pCurve:1.8,pBoost:true,pAssist:true,pAutoRun:false,pRumble:true,sndAdv:false,sv:{}};
+  skipIntro:false,vMaster:0.8,vWeapons:0.9,vFx:0.9,vSteps:0.8,vUi:0.8,vAmb:0.6,vMap:0.6,vRain:0,vMusic:0.6,vMatch:0.5,reverb:0.4,vVoice:1.3,vxPitch:-1,vxRobot:0.24,vxEcho:1,vxVerb:1,vxBass:1.25,vxGrit:1.2,sens:1,adsSens:1,invertY:false,touch:'auto',tSens:1,tAdsSens:1,tSize:1,tFire2:true,tDblFire:true,tAutoRun:true,dmgDir:'arc',pSens:1,pAdsSens:0.85,pDead:0.12,pCurve:1.8,pBoost:true,pAssist:true,pAutoRun:false,pRumble:true,sndAdv:false,sv:{}};
 const PRESETS={low:{mblur:0,res:0.75,shadows:0,bloom:0,fxaa:false,film:0,rain:false,particles:0.5,marks:false,crowd:0.35,ao:false,refl:false,beams:false,smaa:false,aniso:false},
   medium:{mblur:0.35,res:1,shadows:1,bloom:1,fxaa:true,film:0.4,rain:true,particles:1,marks:true,crowd:0.7,ao:false,refl:false,beams:false,smaa:false,aniso:false},
   high:{mblur:0.35,res:1,shadows:2,bloom:1,fxaa:true,film:0.6,rain:true,particles:1,marks:true,crowd:1,ao:false,refl:false,beams:false,smaa:false,aniso:false},
@@ -3377,6 +3402,7 @@ function applyTod(){const k=TODS[TOD.force]?TOD.force:TODS[OPT.tod]?OPT.tod:'nig
   for(const m of wallMats)m.color.setScalar(P.wall);
   rain.material.color.copy(lin(P.rain));rain.material.opacity=P.rainOp;GLASS.tod(day);}
 function applyGfx(){
+  try{gunSurfGfx();}catch(e){}
   const sh=OPT.shadows|0,en=sh>0,size=[0,1024,2048,4096,4096][sh]||2048,chg=renderer.shadowMap.enabled!==en;
   sun.shadow.radius=sh>=4?2.6:1;
   renderer.shadowMap.enabled=en;sun.castShadow=en;
@@ -3565,6 +3591,13 @@ function mlFinish(grp,K,M){for(const k in K){if(!K[k].length)continue;const geos
     if(M[k].transparent)mesh.renderOrder=1;grp.add(mesh);if(k==='flick'||k==='furn')ML.flick.push({m:M[k],base:M[k].color.clone(),k,id:grp.userData.id});}}
 function mlFloorDecal(grp,mat,x,z,w,d,rot){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.set(-Math.PI/2,0,rot||0);m.position.set(x,0.022,z);m.renderOrder=1;m.userData.noMerge=true;grp.add(m);return m;}
 function mlWallDecal(grp,mat,f,u,y,w,h,off){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.userData.noMerge=true;m.renderOrder=1;onWall(m,f,u,y,off||0.08);scene.remove(m);grp.add(m);return m;}
+/* detail pass 2026-12: a wall-mounted piece that turns about the wall normal (gears, clock hands, rings), and a stencil drawn on the floor */
+function mlSpinner(grp,f,u,y,off,v){const h=new THREE.Group();onWall(h,f,u,y,off);scene.remove(h);grp.add(h);const s=new THREE.Group();h.add(s);ML.spin.push({o:s,v,id:grp.userData.id,axis:'z'});return s;}
+function mlStencil(w,h,draw,op){const m=mlBoard(w,h,draw,0);m.opacity=op||0.55;m.roughness=0.9;return m;}
+function mlGear(r,teeth,th,m){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,th,24).rotateX(Math.PI/2),m);g.add(c);
+  for(let i=0;i<teeth;i++){const a=i/teeth*Math.PI*2,t=new THREE.Mesh(new THREE.BoxGeometry(r*0.22,r*0.2,th),m);t.position.set(Math.cos(a)*(r+r*0.08),Math.sin(a)*(r+r*0.08),0);t.rotation.z=a+Math.PI/2;g.add(t);}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.28,r*0.28,th*1.6,12).rotateX(Math.PI/2),m);g.add(hub);
+  for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*1.6,r*0.12,th*0.6),m);s.rotation.z=i*Math.PI/4;g.add(s);}mergeByMat(g);return g;}
 const [WF_S,WF_N,WF_W,WF_E]=WALL_FACES;
 const ML_BUILD={
   /* Neon Yard: a container yard at night. Chain-link fence along the long walls, floodlight rigs on the wall tops, stencilled lane numbers */
@@ -3667,8 +3700,17 @@ const ML_BUILD={
       for(const u of [-34,-14,14,34]){mlWall(K.steel,f,u,6.9,0.36,0.36,0.22);const b=new THREE.SphereGeometry(0.14,10,8);const [x,z]=mlAt(f,u,0.34);b.translate(x,7.12,z);K.flick.push(b);}}
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#e2a81c';g.fillRect(0,0,W,H);g.strokeStyle='#151515';g.lineWidth=10;g.strokeRect(8,8,W-16,H-16);foTrefoil(g,W/2,H*0.42,H*0.27,'#151515');
       g.font=`700 ${Math.round(H*0.12)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#151515';g.textAlign='center';g.fillText('RADIATION AREA',W/2,H*0.86);},0.35);
-    for(const f of [WF_S,WF_N])for(const u of [-24,24])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-30,30])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: valve wheels on the coolant main, drain grates and RAD SAFE stencils at the wall foot, drip stains under the pipes
+    {const vm=smat(0xc8302a,0.5,0.3);for(const f of [WF_S,WF_N])for(let u=-42;u<=42;u+=12){const w=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.03,6,14),vm);const sp=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.03,0.03),vm);w.add(sp);const sp2=sp.clone();sp2.rotation.z=Math.PI/2;w.add(sp2);
+        const sg=mlSpinner(grp,f,u+2,4.75,0.46,0);sg.add(w);}
+      const grate=mlStencil(2.4,0.9,(g,W,H)=>{g.fillStyle='#1b1d20';g.fillRect(0,0,W,H);g.fillStyle='#5a5f66';for(let x=10;x<W-10;x+=18)g.fillRect(x,10,8,H-20);g.strokeStyle='#8a8f96';g.lineWidth=6;g.strokeRect(3,3,W-6,H-6);},0.8);
+      const safe=mlStencil(4,0.8,(g,W,H)=>{for(let x=-H;x<W;x+=H*0.9){g.fillStyle='#e2a81c';g.beginPath();g.moveTo(x,H);g.lineTo(x+H*0.45,H);g.lineTo(x+H*0.9+H*0.45,0);g.lineTo(x+H*0.9,0);g.fill();}
+        g.fillStyle='rgba(0,0,0,.75)';g.fillRect(W*0.25,H*0.12,W*0.5,H*0.76);g.font=`700 ${Math.round(H*0.5)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e2a81c';g.textAlign='center';g.textBaseline='middle';g.fillText('RAD SAFE LINE',W/2,H/2+2);},0.5);
+      for(const sz of [-1,1])for(const x of [-36,-12,12,36]){mlFloorDecal(grp,grate,x,sz*18.6,2.4,0.9,0);mlFloorDecal(grp,safe,x+6,sz*18.4,4,0.8,0);}
+      const drip=mlStencil(0.6,2.4,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(90,70,30,.8)');gr.addColorStop(1,'rgba(90,70,30,0)');g.fillStyle=gr;for(let i=0;i<5;i++){const x=W*(0.15+i*0.17);g.fillRect(x,0,W*0.07,H*(0.4+((i*37)%5)/8));}},0.7);
+      for(const f of [WF_S,WF_N])for(let u=-40;u<=40;u+=10)mlWallDecal(grp,drip,f,u+1,3.6,0.6,2.0,0.06);}
     mlFinish(grp,K,M);},
   /* Chronofield: Reach temporal capacitor columns along the walls, glowing cyan/gold ring emitters, TEMPORAL BAY boards */
   chrono(grp){const K={steel:[],brass:[],flick:[],cyan:[]},M={steel:smat(0x28363e,0.45,0.7),brass:smat(0x9a7d3a,0.35,0.85),flick:mlGlowM(0xffc857),cyan:mlGlowM(0x3ef0d4)};
@@ -3679,8 +3721,20 @@ const ML_BUILD={
       g.strokeStyle='#ffc857';g.lineWidth=6;g.beginPath();g.arc(W/2,H*0.41,H*0.24,0,7);g.stroke();
       g.beginPath();g.moveTo(W/2,H*0.41);g.lineTo(W/2,H*0.24);g.moveTo(W/2,H*0.41);g.lineTo(W/2+H*0.14,H*0.47);g.stroke();
       g.font=`700 ${Math.round(H*0.115)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#d8fff6';g.textAlign='center';g.fillText('CHRONOFIELD · REACH',W/2,H*0.86);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-22,22])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-30,30])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: brass clock faces with turning hands, turning gear trains beside them, and a time-grid stencil at the wall foot
+    {const face=mlBoard(2.4,2.4,(g,W,H)=>{g.fillStyle='#0c1e24';g.beginPath();g.arc(W/2,H/2,W*0.48,0,7);g.fill();g.strokeStyle='#ffc857';g.lineWidth=10;g.stroke();
+        for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r0=W*(i%5?0.42:0.36),r1=W*0.45;g.lineWidth=i%5?3:7;g.strokeStyle=i%5?'#3ef0d4':'#ffc857';g.beginPath();g.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);g.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);g.stroke();}
+        g.strokeStyle='rgba(62,240,212,.35)';g.lineWidth=3;for(const r of [0.16,0.26]){g.beginPath();g.arc(W/2,H/2,W*r,0,7);g.stroke();}},0.35);
+      const hm=mlGlowM(0xffc857),hc=mlGlowM(0x3ef0d4);
+      for(const f of [WF_S,WF_N])for(const u of [-10,10]){mlWallDecal(grp,face,f,u,6.4,2.4,2.4,0.1);
+        const a=mlSpinner(grp,f,u,6.4,0.13,-0.5);a.add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.95,0.03).translate(0,0.4,0),hm));
+        const b=mlSpinner(grp,f,u,6.4,0.15,-0.06);b.add(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.6,0.03).translate(0,0.26,0),hc));
+        const g1=mlSpinner(grp,f,u+2.1*Math.sign(u),5.2,0.12,0.4);g1.add(mlGear(0.5,14,0.08,M.brass));const g2=mlSpinner(grp,f,u-2.0*Math.sign(u),5.7,0.12,-0.6);g2.add(mlGear(0.34,10,0.08,M.brass));}
+      const grid=mlStencil(3,1.2,(g,W,H)=>{g.strokeStyle='#3ef0d4';g.lineWidth=3;for(let x=6;x<W;x+=24){g.beginPath();g.moveTo(x,6);g.lineTo(x,H-6);g.stroke();}g.lineWidth=5;g.strokeRect(4,4,W-8,H-8);
+        g.font=`700 ${Math.round(H*0.32)}px "Saira Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(12,30,36,.85)';g.fillRect(W*0.2,H*0.28,W*0.6,H*0.44);g.fillStyle='#ffc857';g.fillText('T-SYNC ±0.000',W/2,H/2+2);},0.45);
+      for(const sz of [-1,1])for(const x of [-30,0,30])mlFloorDecal(grp,grid,x,sz*18.5,3,1.2,0);}
     mlFinish(grp,K,M);},
   /* Low Orbit: pressurized bulkhead trusses, EVA orange strips, airlock frames and LOW ORBIT 0.45G boards */
   orbit(grp){const K={hull:[],trim:[],flick:[],cyan:[]},M={hull:smat(0x525c6c,0.42,0.7),trim:smat(0xd8621c,0.5,0.4),flick:mlGlowM(0xff7b29),cyan:mlGlowM(0x7ee8ff)};
@@ -3690,8 +3744,17 @@ const ML_BUILD={
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#101824';g.fillRect(0,0,W,H);g.strokeStyle='#7ee8ff';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);
       g.fillStyle='#ff7b29';g.fillRect(20,24,W-40,16);g.strokeStyle='#7ee8ff';g.lineWidth=5;g.beginPath();g.arc(W/2,H*0.5,H*0.2,0,7);g.stroke();
       g.font=`700 ${Math.round(H*0.115)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e8f6ff';g.textAlign='center';g.fillText('LOW ORBIT · 0.45G',W/2,H*0.87);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-20,20])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-31.5,31.5])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: portholes with a slowly turning planet view between the trusses, hull rivet bands and EVA guide chevrons on the floor
+    {const view=mlBoard(1.2,1.2,(g,W,H)=>{g.fillStyle='#02040a';g.fillRect(0,0,W,H);const r=mlRnd(7);g.fillStyle='#fff';for(let i=0;i<90;i++){const s=r()*2.2;g.globalAlpha=0.4+r()*0.6;g.fillRect(r()*W,r()*H,s,s);}g.globalAlpha=1;
+        const gr=g.createRadialGradient(W*0.62,H*1.05,W*0.2,W*0.6,H*1.1,W*0.75);gr.addColorStop(0,'#2b6fd8');gr.addColorStop(0.75,'#1a3c7a');gr.addColorStop(0.92,'#7ec8ff');gr.addColorStop(1,'rgba(126,200,255,0)');g.fillStyle=gr;g.beginPath();g.arc(W*0.6,H*1.12,W*0.72,0,7);g.fill();},0.55);
+      const rim=smat(0xb8c2d0,0.3,0.85);
+      for(const f of [WF_S,WF_N])for(let u=-38.5;u<=38.6;u+=7){if(Math.abs(u)<4)continue;const sp=mlSpinner(grp,f,u,4.7,0.07,0.03*(u>0?1:-1));sp.add(new THREE.Mesh(new THREE.CircleGeometry(0.33,28),view));
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.05,8,28),rim);ring.position.z=0.02;sp.parent.add(ring);for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.025,6,4),rim);const a=i/8*Math.PI*2;b.position.set(Math.cos(a)*0.36,Math.sin(a)*0.36,0.06);sp.parent.add(b);}}
+      for(const f of [WF_S,WF_N])for(const y of [4.45,7.55])mlPipe(K.trim,f,-46,46,y,0.025,0.05,6);
+      const chev=mlStencil(2,0.8,(g,W,H)=>{g.fillStyle='#ff7b29';for(let i=0;i<3;i++){const x=W*(0.12+i*0.28);g.beginPath();g.moveTo(x,H*0.1);g.lineTo(x+H*0.35,H*0.5);g.lineTo(x,H*0.9);g.lineTo(x+H*0.18,H*0.9);g.lineTo(x+H*0.53,H*0.5);g.lineTo(x+H*0.18,H*0.1);g.fill();}},0.5);
+      for(const sz of [-1,1])for(const x of [-30,-15,15,30])mlFloorDecal(grp,chev,x,sz*18.6,2,0.8,x>0?Math.PI:0);}
     mlFinish(grp,K,M);},
   /* Event Horizon: gravimetric coil rings along the long walls, violet field emitters, gold beacons, GRAVITY WELL boards */
   horizon(grp){const K={steel:[],coil:[],flick:[],vio:[]},M={steel:smat(0x2c2a38,0.5,0.7),coil:smat(0x8a6a3a,0.35,0.85),flick:mlGlowM(0xffa040),vio:mlGlowM(0xb47cff)};
@@ -3701,8 +3764,16 @@ const ML_BUILD={
     const board=(w,h)=>mlBoard(w,h,(g,W,H)=>{g.fillStyle='#14101e';g.fillRect(0,0,W,H);g.strokeStyle='#b47cff';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);
       g.strokeStyle='#ffa040';g.lineWidth=6;for(let i=0;i<4;i++){g.beginPath();g.arc(W/2,H*0.4,H*(0.06+i*0.06),0,7);g.stroke();}g.fillStyle='#000';g.beginPath();g.arc(W/2,H*0.4,H*0.06,0,7);g.fill();
       g.font=`700 ${Math.round(H*0.12)}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#e6dcff';g.textAlign='center';g.fillText('GRAVITY WELL',W/2,H*0.86);},0.4);
-    for(const f of [WF_S,WF_N])for(const u of [-20,20])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
+    for(const f of [WF_S,WF_N])for(const u of [-27,27])mlWallDecal(grp,board(1.6,1.6),f,u,6.3,1.6,1.6,0.09);
     for(const f of [WF_W,WF_E])for(const u of [-10,10])mlWallDecal(grp,board(1.4,1.4),f,u,5.6,1.4,1.4,0.09);
+    // detail pass: a pulsing violet conduit through the coils, turning gravimetric rings, and lensing-grid stencils at the wall foot
+    {K.furn=[];M.furn=mlGlowM(0xb47cff);for(const f of [WF_S,WF_N])mlPipe(K.furn,f,-46,46,4.5,0.05,0.4,8);
+      const rm=smat(0x8a6a3a,0.35,0.85),gm=mlGlowM(0xffa040);
+      for(const f of [WF_S,WF_N])for(const u of [-33,-13,-7,7,13,33]){const r=mlSpinner(grp,f,u,7.35,0.25,(u%2?0.5:-0.5));
+        r.add(new THREE.Mesh(new THREE.TorusGeometry(0.38,0.05,8,24),rm));for(let i=0;i<3;i++){const n=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),gm);const a=i/3*Math.PI*2;n.position.set(Math.cos(a)*0.38,Math.sin(a)*0.38,0);r.add(n);}}
+      const lens=mlStencil(2.6,1.3,(g,W,H)=>{g.strokeStyle='#b47cff';g.lineWidth=3;for(let i=0;i<9;i++){const y=H*(0.1+i*0.1);g.beginPath();for(let x=0;x<=W;x+=6){const d=(x-W/2)/W;g.lineTo(x,y+Math.exp(-d*d*18)*(H*0.5-y)*0.5);}g.stroke();}
+        g.fillStyle='#000';g.beginPath();g.arc(W/2,H*0.5,H*0.12,0,7);g.fill();g.strokeStyle='#ffa040';g.lineWidth=4;g.stroke();},0.4);
+      for(const sz of [-1,1])for(const x of [-34,-12,12,34])mlFloorDecal(grp,lens,x,sz*18.4,2.6,1.3,0);}
     mlFinish(grp,K,M);}};
 /* show one map's look: surfaces, its dressing group (built on first use) and the air particles */
 function mlApply(id){if(!ML_BUILD[id])id='yard';
@@ -3750,8 +3821,34 @@ function limb(a,b,t,m,parent,shadow){const A=new THREE.Vector3(...a),B=new THREE
    P (optional) picks the attachment models: {sight,barrel,muzzle,mag,stock} part ids from PARTS; without it the gun gets its stock parts. */
 const GUNGLOW={rifle:NEON.cy,smg:NEON.am,br:NEON.mg,sg:0x4dff6a,lmg:0xff5a2a,sniper:NEON.vi,hc:0xffc23d,bc:0x5ff2ff,asg:0xff3d6e,mp:0xff4dd8,lance:0xc9a2ff,arc:0x6fe3ff,gl:0xffe14d,ember:0xff5518};
 MAT.gunPlate=smat(0x171a27,0.42,0.7);MAT.gunTrim=smat(0x6a7290,0.28,0.9);MAT.gunDeep=smat(0x07080d,0.6,0.3);MAT.gunBrass=smat(0xb8913c,0.32,0.9);
+/* Gun surface detail. The arena scene has no environment map, so the guns' metal had nothing to reflect and read as flat black.
+   GUNENV is a tiny neon room (cyan and magenta strips, a warm key, dark walls) baked once with PMREM and used only by gun materials.
+   gunSurf() also adds worn, brighter edges on every box face (a fixed width in screen pixels, from the face UVs, faded out past
+   ~2.5 m so third-person guns stay clean) and fine object-space grain in the roughness. Low preset: no env map, no wear. */
+const GUNENV=(()=>{try{const sc=new THREE.Scene(),bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide}),em=(c,k)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)});
+  sc.add(new THREE.Mesh(new THREE.BoxGeometry(10,6,10),bm(0x0b0a14)));
+  const pn=(w,h,c,k,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),em(c,k));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);sc.add(m);};
+  pn(7,2.5,0xe8ecff,2.2,0,2.9,0,0,Math.PI/2);pn(8,0.3,0x27e6ff,2.5,-4.9,1.6,0,Math.PI/2);pn(8,0.3,0xff2bd6,2.2,4.9,1.6,0,-Math.PI/2);
+  pn(4,1.2,0xc9d4ff,1.6,0,1.4,-4.9);pn(4,1.2,0xc9d4ff,1.2,0,1.4,4.9,Math.PI);pn(10,10,0x2a2838,1,0,-2.9,0,0,-Math.PI/2);
+  const pm=new THREE.PMREMGenerator(renderer),t=pm.fromScene(sc,0.02).texture;pm.dispose();return t;}catch(e){return null;}})();
+const GSURF={on:null,mats:[],u:{gEdge:{value:1}}};
+function gunSurf(m,edge){if(m.userData.gs)return m;m.userData.gs=1;m.userData.gEnvI=m.metalness>0.5?2.4:1.0;
+  m.onBeforeCompile=sh=>{sh.uniforms.gEdge=GSURF.u.gEdge;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec2 vGU;').replace('#include <uv_vertex>','#include <uv_vertex>\nvGP=position;vGU=uv;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float gEdge;varying vec3 vGP;varying vec2 vGU;float gHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}')
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  float gD=length(vViewPosition),gK=gEdge*(1.0-smoothstep(1.2,2.6,gD));
+  if(gK>0.0){vec2 fw=max(fwidth(vGU),vec2(1e-5)),e2=min(vGU,1.0-vGU)/fw;float ed=1.0-smoothstep(0.6,${edge||'2.2'},min(e2.x,e2.y));
+    float gr=gHash(floor(vGP*900.0)),sc=gHash(floor(vGP*vec3(60.0,60.0,700.0)+0.5));
+    roughnessFactor=clamp(roughnessFactor*(0.86+0.28*gr)-ed*0.25*gK,0.05,1.0);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.6+0.05,ed*0.75*gK);diffuseColor.rgb*=1.0-0.12*gK*step(0.985,sc);}`);};
+  m.customProgramCacheKey=()=>'gsurf'+(edge||'');GSURF.mats.push(m);gunSurfSet(m);return m;}
+function gunSurfSet(m){const on=GSURF.on!==false;m.envMap=on?GUNENV:null;m.envMapIntensity=m.userData.gEnvI;m.needsUpdate=true;}
+function gunSurfGfx(){const on=OPT.preset!=='low';try{ZR.rimU.uZBev.value=on?1:0;}catch(e){}if(GSURF.on===on)return;GSURF.on=on;GSURF.u.gEdge.value=on?1:0;for(const m of GSURF.mats)gunSurfSet(m);}
+for(const k of ['gunPlate','gunTrim','gunDeep','gunBrass','gunMetal','gunPoly','gunAcc'])gunSurf(MAT[k]);
+gunSurfGfx();
 const GACC={};/* each glow colour's accent plate material, shared by every gun that uses it */
-function gunAcc(hex){return GACC[hex]||(GACC[hex]=new THREE.MeshStandardMaterial({color:lin(hex).multiplyScalar(0.28),roughness:0.4,metalness:0.6}));}
+function gunAcc(hex){return GACC[hex]||(GACC[hex]=gunSurf(new THREE.MeshStandardMaterial({color:lin(hex).multiplyScalar(0.28),roughness:0.4,metalness:0.6})));}
 const GSPEC={
   rifle:{rw:0.056,rl:0.34,gl:0.27,gw:0.062,gh:0.066,bl:0.17,br:0.011,hg:'slits',mag:'box',mw:0.036,mh:0.16,md:0.07,mrot:0.22,stock:'std',sight:'dot'},
   smg:{rw:0.05,rl:0.3,gl:0.2,gw:0.056,gh:0.06,bl:0.06,br:0.012,hg:'ports',mag:'box',mw:0.03,mh:0.2,md:0.046,mrot:0.04,stock:'stub',sight:'iron'},
@@ -3947,6 +4044,32 @@ function buildGun(parent,shadow,kind,P,hex,noMerge){
     const gp=B(0.038,0.06,0.03,A,0,-0.104,0.103);gp.rotation.x=-0.32;
     if(G.bl>=0.2&&G.hg!=='pump'&&G.hg!=='tube'&&G.hg!=='coil'){const sl=Math.min(0.14,BL*0.38),sz=gEnd-sl/2-0.004,sr=Math.max(0.017,br*1.75);cy(sr,sr,sl,M.gunPlate,0,0.006,sz,g,shadow,12);
       for(let i=0;i<3;i++)B(0.012,0.006,sl*0.18,M.gunDeep,0,0.006+sr,sz-sl*0.3+i*sl*0.3,false);cy(sr+0.002,sr+0.002,0.008,A,0,0.006,sz-sl/2,g,false,12);}}
+  // signature parts for the newer guns, so each reads as its own weapon and not a reskinned rifle
+  {const A=gunAcc(hex==null?NEON.cy:hex);
+    if(kind==='asg'){// Turnstile: a side shell carrier (brass heads, coloured hulls) and a four-vane rotary muzzle
+      B(0.008,0.05,0.13,M.gunPlate,-(hw+0.006),-0.004,zF+G.rl*0.45);
+      for(let i=0;i<5;i++){const z=zF+G.rl*0.45-0.052+i*0.026,sh=cy(0.0095,0.0095,0.038,i%2?A:M.gunPlate,-(hw+0.02),-0.004,z,g,false,8);sh.rotation.set(0,0,0);cy(0.0105,0.0105,0.008,M.gunBrass,-(hw+0.02),-0.025,z,g,false,8).rotation.set(0,0,0);}
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,v=B(0.006,0.03,0.05,M.gunTrim,Math.cos(a)*0.028,0.006+Math.sin(a)*0.028,tipZ+0.03,false);v.rotation.z=a+Math.PI/2;}
+      L(0.004,0.004,0.004,0,0.006+0.04,tipZ+0.03);}
+    else if(kind==='arc'){// Arc Caster: ceramic insulator stack on the emitter, copper coil wrap, exposed bus bars
+      const cer=MAT.gunCer||(MAT.gunCer=gunSurf(smat(0xd9d2c4,0.35,0.05))),cu=MAT.gunCu||(MAT.gunCu=gunSurf(smat(0xc8743c,0.3,0.95)));
+      B(0.012,0.012,0.012,M.gunTrim,0,-0.044,zF-G.gl*0.5,false);for(let i=0;i<4;i++){cy(0.013-i*0.001,0.013-i*0.001,0.008,cer,0,-0.056-i*0.012,zF-G.gl*0.5,g,false,12).rotation.x=0;}L(0.006,0.006,0.006,0,-0.1,zF-G.gl*0.5);
+      for(let i=0;i<7;i++){const r=cy(G.gw*0.56,G.gw*0.56,0.005,cu,0,0.004,zF-0.012-i*0.011,g,false,14);r.rotation.x=Math.PI/2;}
+      for(const sx of [-1,1])B(0.006,0.006,G.gl*0.9,cu,sx*(G.gw/2+0.006),-0.024,zF-G.gl*0.5,false);}
+    else if(kind==='gl'){// Encore: range dial, ribbed grip collar on the tube, a hazard band and a sling loop
+      {const dl=cy(0.016,0.016,0.012,M.gunTrim,-(hw+0.008),0.016,gEnd+0.03,g,false,14);dl.rotation.set(0,0,Math.PI/2);const dg=cy(0.012,0.012,0.014,glow,-(hw+0.009),0.016,gEnd+0.03,g,false,14);dg.rotation.set(0,0,Math.PI/2);}
+      for(let i=0;i<5;i++)cy(G.br+0.0165,G.br+0.0165,0.006,M.gunDeep,0,0.016,gEnd-0.03-i*0.014,g,false,16);
+      cy(G.br+0.0135,G.br+0.0135,0.03,A,0,0.016,gEnd-G.bl*0.55,g,false,16);
+      const lp=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.0025,6,12),M.gunTrim);lp.position.set(-(hw+0.004),-0.02,zR-0.02);lp.rotation.y=Math.PI/2;g.add(lp);}
+    else if(kind==='ember'){// Ember: fuel canister under the handguard, feed hose, pilot nozzle with a lit flame jet
+      const tk=cy(0.018,0.018,0.11,A,0,-0.052,zF-0.06,g,false,12);cy(0.0185,0.0185,0.012,M.gunTrim,0,-0.052,zF-0.012,g,false,12);cy(0.0185,0.0185,0.012,M.gunTrim,0,-0.052,zF-0.108,g,false,12);
+      cy(0.006,0.004,0.016,M.gunBrass,0,-0.052,zF-0.122,g,false,8);L(0.003,0.03,0.05,0.019,-0.052,zF-0.06);
+      const hs=cy(0.004,0.004,0.08,M.gunDeep,-(hw+0.004),-0.03,zF+0.02,g,false,6);hs.rotation.set(0.5,0,0);
+      cy(0.006,0.006,0.03,M.gunBrass,0,-0.022,bEnd+0.01,g,false,8);L(0.004,0.004,0.012,0,-0.022,bEnd-0.01);}
+    else if(kind==='lance'){// Reach Lance: heat-sink fins on the capacitor block
+      for(let i=0;i<5;i++)B(0.04,0.006,0.004,M.gunTrim,0,0.004+G.gh*0.6+0.012,zF-0.04-i*0.02,false);}
+    else if(kind==='bc'){// Tribune: a burst counter window (three lit pips) and a rear sight rail
+      B(0.004,0.016,0.04,M.gunDeep,hw+0.003,-0.012,zR-0.03,false);for(let i=0;i<3;i++)L(0.003,0.008,0.008,hw+0.005,-0.012,zR-0.042+i*0.012);}}
   // sights
   const red=()=>new THREE.MeshBasicMaterial({color:raw(0xff2a2a),toneMapped:false});
   if(P.sight==='dot'){
@@ -6611,6 +6734,12 @@ const ZR=(function(){
     P('shPad'+n,s.s,0.19,0.15,0.2,sx*0.02,0.01,0,'metal','arm'+n,{s:SH.pad,r:0.045,mod:'sh',soft:1});
     P('shBrac'+n,s.e,0.14,0.2,0.14,0,-0.17,0,'metal','arm'+n,{s:SH.shell,r:0.042,mod:'sh',soft:1});
     P('shGrv'+n,l.k,0.16,0.24,0.17,0,-0.14,-0.005,'metal','leg'+n,{s:SH.shell,r:0.045,mod:'sh',soft:1});}
+  // detail pass 2026-12 (append only): the Matriarch's glowing acid veins and shoulder bone spikes, Spitter/Matriarch acid drool
+  {const vein=(x,y)=>Math.abs(x+0.16*Math.sin(y*11))<0.055||(Math.abs(x-0.3+0.08*Math.sin(y*7+1))<0.055&&y>-0.15)||(Math.abs(x+0.31+0.08*Math.cos(y*8))<0.055&&y<0.25);
+    P('mvein',belly,0.4,0.44,0.03,0,0.27,-0.13,'glow','torso',{s:(x,y)=>vein(x,y),r:0.03,only:['matri'],soft:1});
+    P('mspk',spine,0.62,0.34,0.16,0,0.6,0.05,'bone','torso',{s:(x,y,z,i)=>i%3===1&&Math.abs(x)>0.14&&y+0.5<=0.15+1.7*(Math.abs(x)-0.14),r:0.034,only:['matri'],soft:1});
+    for(let i=0;i<2;i++){const s=sh[i],n=i?'R':'L';P('mvA'+n,s.s,0.03,0.28,0.03,0,-0.15,-0.062,'glow','arm'+n,{s:(x,y,z,a,j)=>j%3!==2||a===0,r:0.028,only:['matri'],soft:1});}
+    P('drool',jaw,0.12,0.14,0.04,0,-0.1,-0.06,'glow','head',{s:(x,y,z,i,j,k)=>i%2===0&&(0.5-y)<0.25+0.75*zHash(i*7+1,3,k*5+2),r:0.024,only:['spit','matri'],soft:1});}
   let maxN=0;for(const p of parts){if(p.n>maxN)maxN=p.n;if(p.glow)NG=Math.max(NG,p.n);}
   const PI={};parts.forEach((p,i)=>{PI[p.name]=i;});
   const shParts=[];parts.forEach((p,i)=>{if(p.mod==='sh')shParts.push(i);});
@@ -6624,10 +6753,15 @@ const ZR=(function(){
   const mk=(mat,n)=>{const m=new THREE.InstancedMesh(geo,mat,n);m.count=0;m.frustumCulled=false;m.userData.noMerge=true;m.castShadow=false;m.receiveShadow=true;
     m.setColorAt(0,new THREE.Color(1,1,1));m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m;};
   // day/night self-lit lift + Fresnel rim light so dark silhouettes separate cleanly on Warren and night maps without washing out Day mode
-  const rimU={uZRim:{value:new THREE.Vector2(0.14,0.28)},uZRimCol:{value:new THREE.Color(0x6a9cff)}};
-  const addRim=mat=>{mat.onBeforeCompile=sh=>{sh.uniforms.uZRim=rimU.uZRim;sh.uniforms.uZRimCol=rimU.uZRimCol;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 uZRim;\nuniform vec3 uZRimCol;')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\tfloat zRim=pow(1.0-saturate(abs(dot(normalize(vViewPosition),normal))),2.6);\n\ttotalEmissiveRadiance+=vColor.rgb*uZRim.x+mix(vColor.rgb,uZRimCol,0.45)*(zRim*uZRim.y);');};return mat;};
+  const rimU={uZRim:{value:new THREE.Vector2(0.14,0.28)},uZRimCol:{value:new THREE.Color(0x6a9cff)},uZBev:{value:1}};
+  /* voxel bevels (detail pass 2026-12): each voxel face gets a thin dark crease at its rim and a lighter bevel band inside it, so a
+     body reads as sculpted pixels up close. Faded out by how many screen pixels a voxel covers (none under ~3 px, so no shimmer at
+     range) and off on the Low preset (uZBev 0). */
+  const addRim=mat=>{mat.onBeforeCompile=sh=>{sh.uniforms.uZRim=rimU.uZRim;sh.uniforms.uZRimCol=rimU.uZRimCol;sh.uniforms.uZBev=rimU.uZBev;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vZU;').replace('#include <uv_vertex>','#include <uv_vertex>\nvZU=uv;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 uZRim;\nuniform vec3 uZRimCol;\nuniform float uZBev;\nvarying vec2 vZU;')
+      .replace('#include <color_fragment>','#include <color_fragment>\n\tif(uZBev>0.0){vec2 zfw=fwidth(vZU);float zpx=1.0/max(max(zfw.x,zfw.y),1e-4),zk=uZBev*smoothstep(3.0,8.0,zpx);\n\t\tvec2 ze=min(vZU,1.0-vZU);float zm=min(ze.x,ze.y);diffuseColor.rgb*=1.0+zk*(0.22*smoothstep(0.04,0.1,zm)*(1.0-smoothstep(0.12,0.24,zm))-0.38*(1.0-smoothstep(0.0,0.06,zm)));}')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\tfloat zRim=pow(1.0-saturate(abs(dot(normalize(vViewPosition),normal))),2.6);\n\ttotalEmissiveRadiance+=vColor.rgb*uZRim.x+mix(vColor.rgb,uZRimCol,0.45)*(zRim*uZRim.y);');};mat.customProgramCacheKey=()=>'zbev';return mat;};
   const bm=addRim(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.78,metalness:0.08}));
   const mm=addRim(new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.35,metalness:0.65}));
   const NG_CAP=cap*72+1200,NM_CAP=12000;
@@ -6637,6 +6771,7 @@ const ZR=(function(){
   const blob=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.2,1.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:poolTex,color:0x000000,transparent:true,opacity:0.5,depthWrite:false}),cap);
   blob.count=0;blob.frustumCulled=false;blob.userData.noMerge=true;blob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(blob);
   return{root,model,hips,spine,belly,head,jaw,sh,lg,parts,PI,shParts,regParts,regN,maxN,NB:cap*NB,NM:NM_CAP,NG:NG_CAP,body,metalM,glowM,dBody,dGlow,DN,blob,rimU,m:new THREE.Matrix4(),m2:new THREE.Matrix4(),q:new THREE.Quaternion(),v:new THREE.Vector3(),v2:new THREE.Vector3(),c:new THREE.Color()};})();
+ZR.rimU.uZBev.value=OPT.preset!=='low'?1:0;
 /* the debris pool */
 const ZD={n:0,px:new Float32Array(ZR.DN),py:new Float32Array(ZR.DN),pz:new Float32Array(ZR.DN),vx:new Float32Array(ZR.DN),vy:new Float32Array(ZR.DN),vz:new Float32Array(ZR.DN),
   t:new Float32Array(ZR.DN),life:new Float32Array(ZR.DN),sz:new Float32Array(ZR.DN),col:new Float32Array(ZR.DN*3),glow:new Uint8Array(ZR.DN),ax:new Float32Array(ZR.DN*3),spin:new Float32Array(ZR.DN),next:0};
@@ -7396,7 +7531,10 @@ function zrCanContinue(){const Z=S&&S.mode==='zr'&&S.zr;if(!Z||!Z.won||S.range||
 function zcAdvance(){const n=((S&&S.zr&&S.zr.week)||1)+1;if(!ZWEEKS[n])return;MATCH.zrWeek=n;MATCH.zrCarry=true;MATCH.zrStart=null;ZCAMP.sel=n;zcSave();
   $('zrcarry').value='1';try{localStorage.setItem('za-zrcarry','1');}catch(e){}segSync();zcUI();modeCap();}
 /* a run ended: every client that played it records it */
-function zcRecord(Z,secs){const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
+function zcRecord(Z,secs){if(Z.endless){const E=ZCAMP.e&&typeof ZCAMP.e==='object'?ZCAMP.e:(ZCAMP.e={best:0,runs:0});E.runs=(E.runs|0)+1;ZW.eNew=(Z.seg|0)>(E.best|0);if(ZW.eNew)E.best=Z.seg|0;
+    const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.bn|0)*60)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+    zcSave();zcUI();lockUI();modeCap();return false;}
+  const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
   // Credits: 12 per wave or surge cleared, 1 per 4 Revenants you dropped, and a bonus for the week (Full 250, Short 120)
   const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
   zcSave();zcUI();lockUI();return Z.won&&!was;}
@@ -7443,7 +7581,7 @@ function lockUI(){const el=$('zrlocklist');if(!el)return;const mk=(t,c,x)=>{cons
     d.textContent=r.md==='gold'?`Last kill house${r.lay?' ('+r.lay+')':''}: gold in ${r.t} s · ${L.n} level ${r.lv} earned`:`Last kill house${r.lay?' ('+r.lay+')':''}: ${r.md==='down'?'went down':r.md==='left'?'left before the end':`${r.md} in ${r.t} s (gold under ${r.gold} s)`} · ${L.n} level ${r.lv}${r.ref?` lost, ${r.ref} of ${r.cost} Credits back`:` and ${r.cost} Credits lost`}`;nodes.unshift(d);}}
   el.replaceChildren(...nodes);
   const rl=$('zrlockruns'),R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:[];rl.replaceChildren();if(R.length){rl.append(mk('h4','','Credits from recent runs'));
-    for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`Week ${q.w|0} · ${q.won?'retained':'eliminated'}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
+    for(const q of R.slice().reverse()){const d=mk('div');d.append(mk('span','',`${q.e?'Endless · stage '+q.e:'Week '+(q.w|0)+' · '+(q.won?'retained':'eliminated')}${q.d?' · '+q.d:''}`),mk('b','','+'+(q.cr|0)));rl.append(d);}}}
 function lockOpen(on){const el=$('zrlocker');el.hidden=!on;if(on){lockUI();const b=el.querySelector('.zlrow .btn:not(:disabled)')||$('zrlockx');b.focus();blip(660,0.05,0.03,false,'ui');}}
 function zcUI(){const el=$('zrweeks');if(!el)return;const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};const sel=zcSel();
   el.replaceChildren(...[1,2,3,4].map(n=>{const W0=ZWEEKS[n],w=ZCAMP.w[n]||{},open=zcOpen(n),play=zcPlayable(n),b=mk('button','zwk'+(n===sel?' on':''));b.type='button';
@@ -7664,20 +7802,28 @@ function zrWCard(P){const el=$('zrwcard'),L=S.zr.drops||[];let best=null,bd=6;
 function zrHome(p){const h=DM_HOME[p.s?2:0];let x=-h[0],z=-h[1];if(!freeAt(x,z)){const c=nearestFree(...cellOf(x,z));x=c[0]-50+0.5;z=c[1]-20+0.5;}
   dmPlace(p,x,z,Math.atan2(-(Math.sign(x)*48.5-x),-(Math.sign(z)*9-z)));}
 function zrStart(){S.center={own:-1,cap:-1,p:0};S.armed=null;S.tickets=[0,0];S.sudden=false;
-  const wk=MATCH.zrWeek||1,short=MATCH.zrLen==='short';
-  S.timer=0;S.phase='buy';S.t=wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1 */
+  const end=!!MATCH.zrEndless,wk=end?1:MATCH.zrWeek||1,short=!end&&MATCH.zrLen==='short',plan=end?MATCH.zrPlan||{m:0}:null;
+  S.timer=0;S.phase='buy';S.t=OPT.skipIntro?(net.mode!=='online'?4:Math.max(CFG.buy,CFG.buy1)):end?Math.max(CFG.buy,CFG.buy1):wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1; the host's Skip intros cuts the hold to a beat and the countdown (solo) or the normal 8 s (online, so everyone has loaded) */
   /* Week 2 (Containment Week) tours all four new stadiums: Full = Fallout -> Chronofield -> Low Orbit (away) -> Event Horizon; Short = Fallout -> Chronofield or Low Orbit -> Event Horizon */
   /* Week 1 (Draft Night) tours the first four stadiums the same way: Full = Yard -> Foundry -> Atrium (away) -> Warren; Short = Yard -> Foundry or Atrium -> Warren */
-  const maps=wk===2?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
-  const home=maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
-  const awaySeg=short?2:3,away=maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
-  S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:short?3:4,awaySeg,home,away,maps,
+  const maps=end?null:wk===2?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
+  const home=end?zeMap(plan,1,null):maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
+  const awaySeg=end?-1:short?2:3,away=end?home:maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
+  S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:end?0:short?3:4,awaySeg,home,away,maps,endless:end?1:0,plan,bn:0,
     w:0,nw:0,ph:'pre',t:0,q:[],sp:0,left:0,kills:0,cleared:0,won:false,why:'',boss:null,offers:{},picked:{},ready:{},mine:{A:0,B:0},drops:[],di:0,crT:0,carry:wk>=2&&MATCH.zrCarry?1:0,cyd:{},dif:MATCH.zrDif>=0&&MATCH.zrDif<=3?MATCH.zrDif|0:1};
   zClear();ZB.kills=0;ZB.hunt=true;ZB.endless=false;for(const p of S.players){p.team=0;p.k=0;p.d=0;p.fv=0;p.cards=[];p.dropW=null;p.sw=null;}
   zrSeg(1);if(S.zr.dif!==1)feed(`Difficulty: ${ZDIFF[S.zr.dif].n}`);}
+/* Endless: the stadium for stage n from the host's map order (m 0 random, 1 starting map then random, 2 playlist looping) */
+function zeMap(P,n,cur){P=P||{m:0};const L=(Array.isArray(P.list)?P.list:[]).filter(m=>MAPS[m]);
+  if(P.m===2&&L.length)return L[(n-1)%L.length];if(P.m===1&&n===1&&MAPS[P.start])return P.start;
+  const o=MAP_IDS.filter(m=>m!==cur);return o[(Math.random()*o.length)|0]||MAP_IDS[0];}
+/* the headliner: the week's own boss; in Endless every third stage, the Juggernaut and the Matriarch taking turns */
+function zrBossT(Z){if(Z&&Z.endless)return Z.bt||(Math.round(Z.seg/3)%2===0?'matri':'jugg');return Z&&(Z.week|0)===2?'matri':'jugg';}
+function zrBossName(Z){return (ZTYPES[zrBossT(Z)]||{}).name||'the headliner';}
 /* a segment starts: its map (switching for the away broadcast or tour stop), everyone up, healed and home */
 function zrSeg(n){const Z=S.zr;Z.act=n>1&&Z.dirOn&&Z.dir?Z.dir:null;Z.dir=null;Z.dirOn=0;Z.seg=n;Z.w=0;Z.nw=Z.len==='short'?2:3;Z.ph='pre';Z.t=S.phase==='buy'?0:5;Z.q=[];Z.boss=null;Z.offers={};Z.picked={};Z.ready={};Z.mine={A:0,B:0};Z.drops=[];
-  const id=(Z.maps&&Z.maps[n-1])||(n===Z.awaySeg?Z.away:Z.home);if(id!==MAP.id){zClear();setMap(id);S.mft=0;}S.map=MAP.id;
+  if(Z.endless)Z.week=n>=2?2:1;/* Endless: Week 2 Revenants (Spitters, elite modifiers) and cards from stage 2 on */
+  const id=Z.endless?(n===1?Z.home:zeMap(Z.plan,n,MAP.id)):(Z.maps&&Z.maps[n-1])||(n===Z.awaySeg?Z.away:Z.home);if(id!==MAP.id){zClear();setMap(id);S.mft=0;}S.map=MAP.id;
   S.cover=COVER.map(b=>b.max);S.regen=COVER.map(()=>0);
   for(const p of S.players){p.swUsed=0;p.edUsed=0;p.rcUsed=0;p.lfUsed=0;p.ak=null;p.ap=0;zrHome(p);}
 }
@@ -7703,6 +7849,7 @@ function zrSpot(far){const P=S.players.filter(p=>p.st!=='dead');let best=null,bs
 function zrRise(t,elite,far){const Z=S.zr,boss=ZTYPES[t]&&ZTYPES[t].boss;if(!elite&&!boss&&Z.act==='elite'&&Math.random()<0.25)elite=true;
   // Week 2: from segment 2 about one in twelve rises elite on its own, and most Week 2 elites carry a modifier (Shielded or Splitter)
   if(!elite&&!boss&&zDif().el&&Math.random()<zDif().el)elite=true;
+  if(Z.endless&&!elite&&!boss&&Math.random()<Math.min(0.25,0.025*(Z.seg-2)))elite=true;/* Endless: more elites the deeper you go */
   let mod=null;if((Z.week|0)>=2&&!boss){if(!elite&&Z.seg>=2&&Math.random()<0.08)elite=true;if(elite&&Math.random()<0.75)mod=Math.random()<0.5?'sh':'sp';}const c=(!far&&zsHatchSpot())||zrSpot(far);if(!c)return null;const P=S.players.filter(p=>p.st==='alive');let n=P[0]||S.players[0];for(const p of P)if(hyp(p.x,p.z,c.x,c.z)<hyp(n.x,n.z,c.x,c.z))n=p;
   return zSpawn(t,c.x,c.z,Math.atan2(-(n.x-c.x),-(n.z-c.z)),elite,mod);}
 /* everyone back up and healed (between waves and segments); anyone out of the fight comes back beside a partner */
@@ -7729,8 +7876,8 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
     if(Z.q.length&&Z.sp<=0&&alive<cap){if(zrRise(Z.q[0])){Z.q.shift();alive++;Z.sp=(0.3+Math.random()*0.6)*(Z.seg===1&&Z.w===1?1.5:1);}else Z.sp=0.25;}
     if(!Z.q.length&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.wave*(zrV(p,'sp')||1));}
       if(Z.w<Z.nw){Z.ph='break';Z.t=Z.act==='rush'?3:CFG.zrBreak;zrRegroup();}
-      else if(Z.seg<Z.segs){Z.ph='surge';Z.t=(short?25:40)*(Z.act==='long'?1.6:1);Z.sp=0.5;zrRegroup();}
-      else{Z.ph='boss';Z.sp=4;zrRegroup();const m=(Z.week|0)===2,b=zrRise(m?'matri':'jugg',false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1)*zDif().boss);zBossHp(b);Z.bossMax=b.max;}}}}
+      else if(Z.endless?Z.seg%3!==0:Z.seg<Z.segs){Z.ph='surge';Z.t=(short?25:40)*(Z.act==='long'?1.6:1);Z.sp=0.5;zrRegroup();}
+      else{Z.ph='boss';Z.sp=4;zrRegroup();Z.bt=null;const bt=zrBossT(Z),m=bt==='matri';Z.bt=bt;const b=zrRise(bt,false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1)*zDif().boss*(Z.endless?1+0.3*Math.floor((Z.seg-1)/3):1));zBossHp(b);Z.bossMax=b.max;}}}}
   else if(Z.ph==='break'){Z.t-=dt;if(Z.t<=0)zrWave(Z.w+1);}
   else if(Z.ph==='surge'){Z.t=Math.max(0,Z.t-dt);Z.sp-=dt;
     if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35*zDif().elM))alive++;Z.sp=(short?0.55:0.4)/zDif().cnt;}
@@ -7738,7 +7885,9 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
   else if(Z.ph==='boss'){const fam=ZB.list.filter(o=>ZTYPES[o.t].boss&&o.st!=='dead'),b=fam[0]||ZB.list.find(o=>ZTYPES[o.t].boss);
     if(fam.length){Z.boss={hp:zBossLeft(fam),max:Math.round(Z.bossMax||b.reg.torso.max),n:fam.length};Z.sp-=dt;
       if(Z.sp<=0&&alive<(short?5:7)){const r=Math.random();zrRise((Z.week|0)>=2&&r<0.2?'spit':r<0.5?'sham':r<0.85?'sprint':'crawl');Z.sp=2.5;}}
-    else if(b||Z.boss){Z.boss={hp:0,max:Z.boss?Z.boss.max:1};for(const p of S.players){xsAdd(p,'zb');zrFavor(p,ZFV.boss);}zrEnd(true,`${ZTYPES[b?b.t:'jugg'].name} is down`);return;}}/* the Matriarch's family counts as one: the bar sums every copy still up */
+    else if(b||Z.boss){Z.boss={hp:0,max:Z.boss?Z.boss.max:1};for(const p of S.players){xsAdd(p,'zb');zrFavor(p,ZFV.boss);}
+      if(Z.endless){Z.boss=null;Z.bn=(Z.bn|0)+1;Z.cleared++;feed(`${ZTYPES[b?b.t:Z.bt||'jugg'].name} is down · stage ${Z.seg} cleared`);zrInter();return;}/* Endless goes on */
+      zrEnd(true,`${ZTYPES[b?b.t:'jugg'].name} is down`);return;}}/* the Matriarch's family counts as one: the bar sums every copy still up */
   else if(Z.ph==='inter'){Z.t-=dt;const hum=S.players.filter(p=>!p.bot);
     if(Z.t<=0||hum.every(p=>Z.ready[p.s])){for(const p of S.players)if(!Z.picked[p.s]&&(Z.offers[p.s]||[]).length)zrCardAct(p,{a:'pick',id:Z.offers[p.s][0]});zrSeg(Z.seg+1);}}
   Z.left=Z.ph==='surge'?alive:Z.q.length+alive;}
@@ -7746,7 +7895,7 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
 function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=40;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
   for(const p of S.players)if(!p.bot)Z.gun[p.s]=zrGunRoll(p);/* a special (Rare or better) gun for the next segment; rerolls redraw it */
   for(const p of S.players){Z.offers[p.s]=zrRoll(p,3+(zlv(p,'d')?1:0));if(p.bot){const o=Z.offers[p.s].filter(id=>ZCARDS[id].r!==4);zrCardAct(p,{a:'pick',id:o[(Math.random()*o.length)|0]});Z.ready[p.s]=1;}}
-  feed(`Intermission · segment ${Z.seg+1} next`);}
+  feed(`Intermission · ${Z.endless?'stage':'segment'} ${Z.seg+1} next`);}
 /* the intermission weapon offer: a special weapon, Rare 55% / Epic 33% / Legendary 12%, never your current gun */
 function zrGunRoll(p){const cur=p.dropW||p.w,u=Math.random(),r=u<0.12?3:u<0.45?2:1;let sw=zrSwRoll(r);for(let i=0;i<8&&sw.k===cur;i++)sw=zrSwRoll(r);return sw;}
 /* levels: a Standard or Rare card you hold can come back until it is level III; Signature and Benefactor cards are one per run */
@@ -7769,7 +7918,7 @@ function zrCardAct(p,c){const Z=S&&S.zr;if(!Z||Z.ph!=='inter'||!p||!c)return;con
   else if(c.a==='ready'&&Z.picked[s])Z.ready[s]=1;}
 function zrCardSend(c){const s=mySlot();if(s<0||!S)return;if(net.mode!=='online'||net.host)zrCardAct(S.players[s],c);else if(net.room)net.room.emit('hit',{zc:c}).catch(()=>{});}
 function zrEnd(won,why){const Z=S.zr;Z.won=won;Z.why=why;S.phase='over';S.t=Math.max(CFG.overT,16);S.last={team:won?0:1,why};
-  feed(won?`Week complete: ${why}`:`Broadcast terminated: ${why}`);}
+  feed(won?`Week complete: ${why}`:`Broadcast terminated: ${why}${Z.endless?` · reached stage ${Z.seg}`:''}`);}
 /* ---------- card effects on the host ---------- */
 /* Revenants within r of (x,z) take up to dmg (less at the edge), may lose a limb, and drop at zero */
 function zAoe(x,zz,r,dmg,by){for(const o of ZB.list){if(o.st==='dead')continue;const d=hyp(o.x,o.z,x,zz);if(d>=r)continue;const dm=dmg*(1-0.5*d/r),ux=(o.x-x)/(d||1),uz=(o.z-zz)/(d||1);
@@ -7934,7 +8083,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   /* the co-op board: wave (and segment) | Revenants left, or the countdown between waves | your Favor; a bar fills as the wave dies */
   const t=Math.ceil(Z.t),live=S.phase==='live',buy=S.phase==='buy',cd=buy?Math.ceil(S.t):t;
   const W=Z.ph==='surge'?'Surge':Z.ph==='boss'?'Boss':`${Math.max(1,Z.w)}/${Z.nw}`;
-  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+`seg ${Z.seg||1}/${Z.segs}`+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
+  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+(Z.endless?`stage ${Z.seg||1}`:`seg ${Z.seg||1}/${Z.segs}`)+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
   const count=buy||live&&(Z.ph==='pre'||Z.ph==='break'||Z.ph==='inter'||(Z.ph==='surge'&&Z.t>0));
   $('zsL').textContent=count?cd:L;$('zsL').style.color=count?'var(--accent)':'';
   $('zsLl').textContent=buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
@@ -7944,7 +8093,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   const rb=$('role'),dir=Z.act&&ZDIR[Z.act];rb.hidden=!dir;if(dir){rb.className='zd';rb.textContent=`${ZDIR[Z.act].n} · 2× Favor`;}
   $('objective').textContent=!live?'':Z.ph==='surge'?(Z.t>0?'Elites incoming. Hold the floor':`Drop the last ${L}`):'';
   {const bb=$('zrboss'),on=S.phase==='live'&&Z.ph==='boss'&&!!Z.boss;bb.hidden=!on;const tb=$('topbar').getBoundingClientRect().bottom;
-    if(on){$('zrbossF').style.width=(100*clamp(Z.boss.hp/(Z.boss.max||1),0,1)).toFixed(1)+'%';bb.style.top=(tb+6)+'px';zBossText((Z.week|0)===2?'matri':'jugg',Z.boss.n);}
+    if(on){$('zrbossF').style.width=(100*clamp(Z.boss.hp/(Z.boss.max||1),0,1)).toFixed(1)+'%';bb.style.top=(tb+6)+'px';zBossText(zrBossT(Z),Z.boss.n);}
     $('zrcap').style.top=Math.max(innerHeight*0.28,(on?bb.getBoundingClientRect().bottom:tb)+12)+'px';}/* below everything up top */
   // Favor the audience paid you, as toasts
   zrCredT(Z);zrWCard(P);
@@ -7959,8 +8108,10 @@ function zrCardsLine(P){const el=$('zrheld'),cs=(P&&P.cards)||[],k=cs.join(',')+
   const max=TOUCH.on?(innerHeight<520?1:6):(innerHeight<520?3:8),kids=[...el.children];if(kids.length>max+1){const more=kids.slice(max);more.forEach(k=>k.remove());const m=document.createElement('span');m.className='zrcd more';m.textContent=`+${more.length} more`;m.title=more.map(k=>k.textContent).join(', ');el.append(m);}}
 function zrBanner(){const Z=S.zr,bn=$('banner');bn.hidden=S.phase==='buy';/* the tunnel wait has no text island: the PA voice and its subtitles carry it */
   if(S.phase==='buy'){$('bannerT').textContent='Monday Night Zombie Rumble';
+    if(Z.endless){$('bannerS').textContent=`Endless. Stage after stage, until you fall. First stadium: ${(MAPS[Z.home]||MAPS.yard).name} · Weapon: ${myW(me.w).name}`;return;}
     $('bannerS').textContent=`Draftee. You are awake, in the tunnel under the ${(MAPS[Z.home]||MAPS.yard).name}. Survive the week and you will be retained. Fall and you will be reprinted. · ${Z.segs} segments, about ${Z.len==='short'?10:25} min · Weapon: ${myW(me.w).name}${Z.carry&&zcMyCarried()?` · Build carried from Week ${(Z.week|0)-1}`:''}`;return;}
   $('bannerT').textContent=Z.won?'Week complete':'Broadcast terminated';
+  if(Z.endless){const E=ZCAMP.e||{};$('bannerS').textContent=`${Z.why} in stage ${Z.seg}${Z.ph==='boss'?', against '+zrBossName(Z):Z.w?', wave '+Z.w:''} · reached stage ${Z.seg}${ZW.eNew?' · new best':E.best?' · best: stage '+E.best:''} · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}${overIn('run')}`;return;}
   $('bannerS').textContent=(Z.won?'You have been retained'+(ZW.unl===3?' · Week 2 Locker shelf unlocked':'')+(ZW.unl&&ZWEEKS[ZW.unl]?` · Week ${ZW.unl}: ${ZWEEKS[ZW.unl].n} unlocked${ZWEEKS[ZW.unl].built?'':' (coming soon)'}`:''):`${Z.why} in segment ${Z.seg}${Z.ph==='boss'?', against '+((ZWEEKS[Z.week||1]||{}).boss||'the headliner'):Z.w?', wave '+Z.w:''}`)+` · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}`+`${overIn('run')}`;}
 /* the Circuit's announcer, as captions until the lines are recorded, and the crowd (on every client, from the shared state) */
 const ZW={k:'',st:{},fv:0,fvK:-1};
@@ -7975,17 +8126,18 @@ function vsubLines(keys,at,gap,subs){vsubClear();const el=$('vosub');let t=at||0
     t+=L+gap;}}
 function zrWatch(){const Z=S.zr,k=S.mid+':'+Z.seg+':'+Z.w+':'+Z.ph+':'+S.phase,was=ZW.k,fresh=!was.startsWith(S.mid+':');
   // a partner going down or getting up
-  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&(Z.week|0)===2&&!INTRO.on&&introDue(2,true))introStart(null,2,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
+  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1&&!Z.endless&&!OPT.skipIntro){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&(Z.week|0)===2&&!Z.endless&&!INTRO.on&&introDue(2,true))introStart(null,2,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
     if(o==='alive'&&p.st==='down')zrCap('Warrior down',p.name,'r9');else if(o==='down'&&p.st==='alive'&&Z.ph!=='inter')zrCap('Warrior revived',p.name,'r10');}
   if(k===was)return;ZW.k=k;
   if(fresh)return;
   if(S.phase==='over'){crowdCheer(Z.won?'win':'knock',1);sting(Z.won?'win':'lose');ZW.cr=0;ZW.unl=zcRecord(Z,S.timer)?(Z.week||1)+1:0;const winV=(Z.week|0)===2&&VB.w2_e?'w2_e':'e1';zrCap(Z.won?'Week complete':'Broadcast terminated',Z.won?'You have been retained':Z.why,Z.won?winV:'e3');if(Z.won)announce('e2');}
   else if(S.phase!=='live')return;
+  else if(Z.ph==='pre'&&Z.endless)zrCap(`Stage ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:`${MAPS[MAP.id].name}${Z.seg%3===0?' · headliner tonight':''}`);
   else if(Z.ph==='pre')zrCap(`Segment ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:Z.seg===Z.awaySeg?`Away broadcast from ${MAPS[MAP.id].name}`:Z.maps?`Stadium ${Z.seg}/${Z.segs}: ${MAPS[MAP.id].name}`:'The host world is watching');
-  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)>=2&&Z.seg===1&&Z.w===2?'Spitters in the field: shoot the glowing throat':`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
+  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',Z.endless?'Endless · survive as long as you can':`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)>=2&&(Z.endless?Z.seg===2&&Z.w===1:Z.seg===1&&Z.w===2)?'Spitters in the field: shoot the glowing throat':Z.endless?`Stage ${Z.seg}`:`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
   else if(Z.ph==='break'){crowdCheer('point',1);sting('win',0,0.04);}
   else if(Z.ph==='surge'){sting('armed',0,0.05);zrCap('Surge','Elites incoming. Hold the floor','r4');}
-  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if((Z.week|0)===2){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
+  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if(zrBossT(Z)==='matri'){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
   else if(Z.ph==='inter'){crowdCheer('win',0.8);zrCap('Intermission','The patrons are bidding','r5');announce('r6');}}
 /* the intermission: three patron cards. The first pick is free; then Favor buys the others or rerolls them. */
 const ZI={k:'',gift:false};
@@ -7998,7 +8150,7 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
   const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
   const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
-  $('zrintS').textContent=pk?`Buy another card, reroll, or ready up for segment ${Z.seg+1}${nxt}`:`Segment ${Z.seg} survived. The patrons are bidding: take one card, free`;
+  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, or ready up for ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
   {const f=$('zrfv');f.replaceChildren(String(fv));const l=document.createElement('small');l.textContent='Favor';f.append(l);}
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const who=gift&&pk?mate:P,held=h=>([...new Set(who.cards||[])].filter(q=>ZCARDS[q]&&ZCARDS[q].h===h).length);
@@ -8228,7 +8380,7 @@ function shopCarryUI(){const el=$('shopCarry'),show=!!SHOP.pick&&!!SHOP.carry;el
     :!SHOP.carry?extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.'
     :SHOP.mode==='carry'?(extra+`You'll start with the ${cname}; pick a different gun to change that.`)
     :(extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.');}
-function shopClose(go){const pk=SHOP.pick;SHOP.pick='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true)$('mapscr').hidden=false;cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
+function shopClose(go){const pk=SHOP.pick,via=MS.via;SHOP.pick='';MS.via='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true){if(via==='mode')$('mpgo').focus({preventScroll:true});else $('mapscr').hidden=false;}cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
 /* Zombie Rumble has no weapon wheel: after the map screen this Workshop view picks the gun (and build) for the run, then starts it */
 function shopGo(){const k=SHOP.k,go=SHOP.pick;if(!go)return;const carried=!!SHOP.carry&&SHOP.mode==='carry';if(!carried&&gunLock(k))return;
   MATCH.zrStart=carried?{carry:true,pick:SHOP.carry}:{carry:false,pick:k};/* the choice that zrCarryTick honours; a straight continue leaves this null */
@@ -8255,6 +8407,9 @@ function shopFrame(t){SHOP.raf=requestAnimationFrame(shopFrame);if(!SHOP.r||$('s
   if(w&&h&&(cv.width!==Math.round(w*SHOP.r.getPixelRatio())||cv.height!==Math.round(h*SHOP.r.getPixelRatio()))){SHOP.r.setSize(w,h,false);SHOP.cam.aspect=w/h;SHOP.cam.zoom=Math.min(1,(w/h)/1.78)/* narrow preview: pull back so the whole gun stays in view */;SHOP.cam.updateProjectionMatrix();}
   if(!SHOP.drag)SHOP.yaw+=0.0025;SHOP.piv.rotation.set(SHOP.pitch,SHOP.yaw,0,'YXZ');shopModel();SHOP.r.render(SHOP.sc,SHOP.cam);}
 function shopUI(){const k=SHOP.k,b=buildOf(k),mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+  /* the lists below are rebuilt: keep keyboard/controller focus on the same spot (else it drops to the page and the D-pad goes dead) */
+  const fa=document.activeElement,fbox=fa&&fa.closest&&fa.closest('#shopGuns,#shopWheel,#shopBuilds,#shopSlots'),
+    fsel=fbox?[...fbox.querySelectorAll('button,select')].indexOf(fa):-1;
   const l=lvlOf(PROG.xp);$('shopLvl').textContent=`Level ${l.L}`+(l.need?` · ${fmtN(l.into)} / ${fmtN(l.need)} XP`:' · max');
   // gun tabs
   const gt=$('shopGuns');gt.replaceChildren();for(const g of PVPK){const wl=wlvlOf(PROG.wxp[g]),gl=gunLock(g),bt=mk('button','btn'+(g===k?' on':'')+(gl?' lock':''));bt.type='button';bt.setAttribute('aria-pressed',g===k);
@@ -8286,7 +8441,8 @@ function shopUI(){const k=SHOP.k,b=buildOf(k),mk=(t,c,x)=>{const n=document.crea
     c.addEventListener('click',()=>{if(glowLock(g))return;b.g=g.id;progSave();shopUI();});gc.append(c);}
   gr.append(gc);sl.append(gr);
   shopFit();
-  $('shopAll').checked=PROG.all;{const tb=$('shopTest'),gl=gunLock(k);tb.disabled=!!gl;$('shopGo').disabled=!!gl;$('shopGo').title=gl?`${W[k].name} unlocks at ${gl}`:'';tb.title=gl?`${W[k].name} unlocks at ${gl}`:`Try the ${W[k].name} (${b.n}) at the shooting range, then come back here`;}shopStats();}
+  $('shopAll').checked=PROG.all;{const tb=$('shopTest'),gl=gunLock(k);tb.disabled=!!gl;$('shopGo').disabled=!!gl;$('shopGo').title=gl?`${W[k].name} unlocks at ${gl}`:'';tb.title=gl?`${W[k].name} unlocks at ${gl}`:`Try the ${W[k].name} (${b.n}) at the shooting range, then come back here`;}shopStats();
+  if(fbox&&fsel>=0&&!fbox.contains(document.activeElement)){const c=[...fbox.querySelectorAll('button,select')];const t=c[Math.min(fsel,c.length-1)];if(t)try{t.focus({preventScroll:true});}catch(e){}}}
 /* names that don't fit their button shrink a step at a time instead of clipping (Joe's Fold scales text up): gun tabs stay one line,
    part names wrap between words and shrink only when one word is wider than the chip. */
 function fitText(els){for(const e of els){e.style.fontSize='';if(!e.clientWidth)continue;let f=parseFloat(getComputedStyle(e).fontSize),n=0;
@@ -8300,7 +8456,12 @@ function shopStats(){const k=SHOP.k,cur=modW(k,effParts(k)),nx=modW(k,shopParts(
     const row=mk('div','stat '+d);row.append(mk('span','',lab));const br=mk('div','sbar'),f=mk('i'),g=mk('em');
     const fa=clamp(bar(cur),0.03,1),fb=clamp(bar(nx),0.03,1);f.style.width=(Math.min(fa,fb)*100)+'%';g.style.left=(Math.min(fa,fb)*100)+'%';g.style.width=(Math.abs(fb-fa)*100)+'%';br.append(f,g);
     row.append(br,mk('b','',txt(nx)));el.append(row);}
-  const hv=SHOP.hov&&SHOP.hov.sl!=='glow'?partBy(SHOP.hov.sl,SHOP.hov.id):null;const gl=gunLock(k);$('shopHint').textContent=hv?`${hv.n}: ${hv.d}.`+(nx.supp&&!cur.supp?' Enemies hear you less and see no flash.':''):(gl?`${W[k].name} unlocks at ${gl}. You can set up its builds now. `:'')+`${W[k].name} · ${buildOf(k).n}. Hover a part to compare, click to fit it. Drag the gun to turn it.`;}
+  const hv=SHOP.hov&&SHOP.hov.sl!=='glow'?partBy(SHOP.hov.sl,SHOP.hov.id):null;const gl=gunLock(k);$('shopHint').textContent=hv?`${hv.n}: ${hv.d}.`+(nx.supp&&!cur.supp?' Enemies hear you less and see no flash.':''):(gl?`${W[k].name} unlocks at ${gl}. You can set up its builds now. `:'')+`${W[k].name} · ${buildOf(k).n}. `+(PAD.on?`${padL('lb')} ${padL('rb')} change gun · highlight a part to compare, ${padL('a')} to fit it`+(SHOP.pick?` · ${padL('start')} start run`:'')+'.':'Hover a part to compare, click to fit it. Drag the gun to turn it.');}
+/* step to the previous/next gun (controller bumpers); the weapon picker skips guns you can't take yet */
+function shopCycle(d){const bs=[...$('shopGuns').children],n=PVPK.length;if(bs.length!==n)return;let i=PVPK.indexOf(SHOP.k);
+  for(let j=0;j<n;j++){i=(i+d+n)%n;const g=PVPK[i];if(!SHOP.pick||!gunLock(g)||g===SHOP.carry)break;}
+  const wasTab=$('shopGuns').contains(document.activeElement);bs[i].click();blip(980,0.022,0.012,false,'ui');
+  if(wasTab){const on=$('shopGuns').querySelector('.btn.on');if(on)padFocus(on);}}
 $('shopbtn').addEventListener('click',()=>shopOpen());
 /* Test in range: drop into the shooting range with the Workshop's gun and build; Leave (now "Back to Workshop") comes straight back here */
 function shopTest(){const k=SHOP.k;if(gunLock(k))return;$('shop').hidden=true;cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();
@@ -8337,13 +8498,16 @@ const MODECAP={zone:'Attack and defend sites A and B',
   dm1:()=>`First to ${CFG.dmKills1} kills · ${CFG.dmTime/60} min`,
   dm2:()=>`First team to ${CFG.dmKills2} kills · ${CFG.dmTime/60} min`,
   dm4:()=>`First team to ${CFG.dmKills4} kills · ${CFG.dmTime/60} min`,
+  zre:()=>{const E=ZCAMP.e||{};return `Stage after stage, map after map, until you fall${E.best?' · best: stage '+E.best:''}`;},
   zr:()=>{const n=zcSel(),W0=ZWEEKS[n],sh=$('zrlen').value==='0';if(n===2)return `Week 2: ${W0.n} · ${sh?'Fallout → Chronofield/Low Orbit → Event Horizon':'Fallout → Chronofield → Low Orbit → Event Horizon'} and ${W0.boss} · about ${sh?10:25} min`;return `Week ${n}: ${W0.n} · ${sh?'three':'four'} segments and ${W0.boss} · about ${sh?10:25} min`;}};
 const capOf=v=>{const c=MODECAP[v]||MODECAP.zone;return typeof c==='function'?c():c;};
 const MCARDS=[...document.querySelectorAll('#mcards .mcd')];
 /* mode screen: the cards and the Team / Bots buttons drive the hidden selects, so readMenu and saved settings work as before */
 function modeCap(){const v=$('modesel').value;$('modecap').textContent=capOf(v);
   for(const c of MCARDS){c.querySelector('.mccap').textContent=capOf(c.dataset.m);const on=c.dataset.m===v;c.setAttribute('aria-checked',on);c.tabIndex=on?0:-1;}
-  $('teamseg').hidden=v==='zr';$('zrseg').hidden=v!=='zr';$('zrdseg').hidden=v!=='zr';$('diffseg').hidden=v==='zr';$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
+  const zv=v==='zr'||v==='zre';$('teamseg').hidden=zv;$('zrseg').hidden=v!=='zr';$('zrdseg').hidden=!zv;$('diffseg').hidden=zv;
+  /* the campaign tours its week's four stadiums, so it goes straight to the weapon pick; Endless and the PvP modes choose maps */
+  {const g=$('mpgo'),t=v==='zr'?'Choose weapon \u203a':'Choose map \u203a';if(g.textContent!==t)g.textContent=t;}$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
   /* the picked mode's options open in the side panel to the right of the cards */
   const cd=MCARDS.find(c=>c.dataset.m===v);if(cd){$('msideT').textContent=cd.querySelector('b').textContent;$('msideTag').textContent=cd.querySelector('.mctag').textContent;$('mside').style.setProperty('--mc',cd.style.getPropertyValue('--mc'));if(cd.nextElementSibling!==$('mside'))cd.after($('mside'))/* options open right under the picked card */;}}
 function zcCarryUI(v){const n=zcSel(),on=v==='zr'&&n>=2,C=zcCarryFor(n),el=$('zrcyseg');el.hidden=!on;if(!on)return;
@@ -8368,6 +8532,18 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.15.2',d:'2026-12-11',t:'Controller weapon picking',n:[
+    'Choose your weapon works on a controller: the D-pad moves between guns, parts and buttons, A picks, B goes back, LB and RB flip through your guns, and Menu starts the run. Before, the D-pad and A were still driving the mode screen behind it.',
+    'The Workshop gets the same controls, and keeps your place when you change gun or fit a part.',
+    'Respawn screen: the D-pad now moves around the next-life weapon wheel (Left and Right walk round the ring) and up to the zones.']},
+  {v:'0.15.1',d:'2026-12-11',t:'Skip intros',n:[
+    'New setting (Settings > Sound): Skip intros. The campaign intro, the Week 2 cold open and the tunnel announcer stop playing on their own, and a solo Zombie Rumble run goes straight to the 3-2-1 countdown.',
+    'Watch the intro on the week picker still plays it whenever you want. Online, the host\'s setting decides how long everyone waits in the tunnel.']},
+  {v:'0.15.0',d:'2026-12-11',t:'Endless mode',n:[
+    'New mode: Endless. Zombie Rumble stage after stage, on a new stadium each time, until you and your partner fall. A headliner closes every third stage, and the Revenants get tougher the deeper you go.',
+    'Endless has the map screen: play the stadiums at random (the default), pick the starting map, or build your own playlist that loops.',
+    'Your best Endless stage shows on the mode card.',
+    'Zombie Rumble weeks skip the map screen: the week already tours its four stadiums, so Choose weapon takes you straight in.']},
   {v:'0.14.2',d:'2026-12-11',t:'Kill houses: pick your gun, random house every run',n:[
     'Every kill house run starts with three random guns as cards. Pick one (tap, click, 1-3 or controller); it is your only gun for that run, with your Workshop build.',
     'The kill house itself is now random for every playthrough, including Try again, and never the same one twice in a row.']},
@@ -8563,7 +8739,7 @@ function mapThumb(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=M
 const MAPEL=$('maps');
 /* map screen: Play / Play online -> mode panel -> "Choose map" opens this screen. The arena behind it switches to the map and the
    camera shows the whole floor from an isometric angle (isoView). Left/right or the tiles pick, Enter starts, Esc goes back. */
-const MS={open:false,go:'play'};
+const MS={open:false,go:'play',via:''};
 function mapPick(id,quiet){if(!MAPS[id])id='yard';MATCH.map=id;try{localStorage.setItem('za-map',id);}catch(e){}
   MAPEL.querySelectorAll('.mapt').forEach(b=>{const on=b.dataset.m===id;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;});
   const M=MAPS[id],T=M.theme;$('msname').textContent=M.name;msDesc(id);$('mapscr').style.setProperty('--mc',hexCss(T.a));
@@ -8579,31 +8755,55 @@ const MAPDESC={yard:['Three lanes of crates.','A crane moves a container between
   chrono:['Open midfield with drifting bubbles.','Slowed-time bubbles roam the floor. Anything inside moves at 40% speed.'],
   orbit:['A station deck under an orbital sky.','Low gravity, with jump pads across the deck.'],
   horizon:['A caged black hole in the middle.','The black hole pulls everything in. Cross the red ring and it tears you apart.']};
+const MSCOMPACT=matchMedia('(pointer:coarse) and (max-height:520px)');
 function msDesc(id){const el=$('mscap'),D=MAPDESC[id]||[MAPS[id].cap,''],st=ZST[id];el.textContent='';
-  if($('modesel').value!=='zr'||!st){el.textContent=D[0]+' '+D[1];el.classList.remove('stg');return;}
+  if(MSCOMPACT.matches){el.textContent=D[1]||D[0];el.classList.remove('stg');return;}/* short touch screens: just the map's own mechanic */
+  if(!/^zre?$/.test($('modesel').value)||!st){el.textContent=D[0]+' '+D[1];el.classList.remove('stg');return;}
   el.classList.add('stg');const up=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
-  const f=st[0].w1?0:st[1].w1?1:-1,o=st[1-f],rows=f<0?[['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,'Both at once, through the boss fight.']]
-    :[['Wave 1',st[f].n,up(st[f].d)],['Wave 2, 3',st[f].n+' + '+o.n,up(o.d)],['Finale',st[f].n+' + '+o.n,'Both, through the boss fight.']];
+  const fin=msEndless()?'Both at once, through the surge or headliner.':'Both at once, through the boss fight.';
+  const f=st[0].w1?0:st[1].w1?1:-1,o=st[1-f],rows=f<0?[['Wave 1',D[1].replace(/\.$/,''),''],['Wave 2',st[0].n,up(st[0].d)],['Wave 3',st[1].n,up(st[1].d)],['Finale',st[0].n+' + '+st[1].n,fin]]
+    :[['Wave 1',st[f].n,up(st[f].d)],['Wave 2, 3',st[f].n+' + '+o.n,up(o.d)],['Finale',st[f].n+' + '+o.n,fin]];
   for(const [w,n,d] of rows){
     const r=document.createElement('span');r.className='msst';const l=document.createElement('i');l.textContent=w;const b=document.createElement('em');b.textContent=n+(d?'. ':'.');r.append(l,b);if(d){const x=document.createElement('small');x.textContent=d;r.append(x);}el.append(r);}}
+/* Endless map order (Joe 2026-12-11): Random (default) draws every stage's stadium at random; Starting map plays the picked map
+   first, then random; Playlist plays the maps you tapped, in that order, and loops. Saved in za-endplan / za-endlist. */
+const EP={list:[]};
+try{const l=JSON.parse(localStorage.getItem('za-endlist')||'[]');if(Array.isArray(l))EP.list=l.filter(m=>MAPS[m]).slice(0,16);}catch(e){}
+{let v=null;try{v=localStorage.getItem('za-endplan');}catch(e){}$('endplan').value=/^[012]$/.test(v||'')?v:'0';
+  $('endplan').addEventListener('change',()=>{try{localStorage.setItem('za-endplan',$('endplan').value);}catch(e){}msPlanUI();});}
+$('msplanchip').addEventListener('click',()=>{const e=$('endplan');e.value=String((+e.value+1)%3);e.dispatchEvent(new Event('change'));segSync();blip(980,0.022,0.012,false,'ui');});
+function msEndless(){return $('modesel').value==='zre';}
+function epToggle(id){const i=EP.list.indexOf(id);if(i>=0)EP.list.splice(i,1);else if(EP.list.length<16)EP.list.push(id);try{localStorage.setItem('za-endlist',JSON.stringify(EP.list));}catch(e){}msPlanUI();}
+function msPlanUI(){const on=msEndless(),m=+$('endplan').value,pl=on&&m===2;$('msplanw').hidden=!on;$('mapscr').classList.toggle('endl',on);
+  MAPEL.querySelectorAll('.mapt').forEach(b=>{const i=pl?EP.list.indexOf(b.dataset.m):-1,n=b.querySelector('.mspn'),t=i>=0?String(i+1):'';if(n.textContent!==t)n.textContent=t;b.classList.toggle('inpl',i>=0);});
+  if(!on){$('msgo').disabled=MS.go==='online'&&$('joinbtn').disabled;return;}
+  const nm=id=>MAPS[id].name,L=EP.list;
+  {const c=$('msplanchip'),t=m===0?'Maps: Random':m===1?`Starts on ${nm(MATCH.map)}`:L.length?`Playlist · ${L.length} map${L.length>1?'s':''}`:'Playlist · tap maps';if(c.textContent!==t)c.textContent=t;}
+  $('msplanc').textContent=m===0?'Every stage is a random stadium. Tap a map to preview it':m===1?`Stage 1 on ${nm(MATCH.map)}, then random stadiums`:L.length?`${L.map(nm).join(' \u2192 ')}, then it repeats. Tap a map again to take it out`:'Tap maps to add them to your playlist, in order';
+  $('msgo').disabled=(MS.go==='online'&&$('joinbtn').disabled)||(m===2&&!L.length);}
 function mapStep(d){const n=MAP_IDS[(MAP_IDS.indexOf(MATCH.map)+d+MAP_IDS.length)%MAP_IDS.length];mapPick(n);}
 for(const id of MAP_IDS){const b=document.createElement('button');b.type='button';b.className='mapt';b.dataset.m=id;b.setAttribute('role','radio');
   const cv=document.createElement('canvas');cv.width=220;cv.height=88;b.append(cv);const sp=document.createElement('span');sp.textContent=MAPS[id].name;b.append(sp);MAPEL.append(b);mapThumb(cv,id);
-  b.addEventListener('click',()=>mapPick(id));}
+  const pn=document.createElement('i');pn.className='mspn';pn.setAttribute('aria-hidden','true');b.append(pn);
+  b.addEventListener('click',()=>{mapPick(id);if(msEndless()&&+$('endplan').value===2)epToggle(id);else msPlanUI();});}
 $('msprev').addEventListener('click',()=>mapStep(-1));$('msnext').addEventListener('click',()=>mapStep(1));
-function msTodLabel(){$('mstod').textContent=(TOD.force||OPT.tod)==='day'?'Day':'Night';}
+function msTodLabel(){const d=(TOD.force||OPT.tod)==='day';$('mstod').textContent=MSCOMPACT.matches?(d?'\u2600':'\u263E'):d?'Day':'Night';$('mstod').title=d?'Day':'Night';}
+MSCOMPACT.addEventListener('change',()=>{if(!MS.open)return;msDesc(MATCH.map);msTodLabel();msPlanUI();});
 $('mstod').addEventListener('click',()=>{TOD.force=(TOD.force||OPT.tod)==='day'?'night':'day';applyGfx();isoScene(true);msTodLabel();blip(980,0.022,0.012,false,'ui');});
 function msOpen(go){updOpen(false,true);dioHide();MS.go=go;MS.open=true;$('mapscr').hidden=false;$('menu').classList.add('mapon');
   const mv=$('modesel'),zw=mv.value==='zr'?zcSel():0,w2t=zw===2;$('msmode').textContent=(go==='online'?'Online · ':'')+(w2t?'Week 2 tour: Fallout → Chronofield → Low Orbit → Event Horizon':zw===1?'Week 1 tour: Yard → Foundry → Atrium → Warren':mv.options[mv.selectedIndex].text.split(':')[0]);
+  if(msEndless())$('msmode').textContent=(go==='online'?'Online · ':'')+(MSCOMPACT.matches?'Endless':'Endless · pick how the stadiums come up');
   $('msgo').textContent=go==='online'?'Join match':'Start match';msSync();
   TOD.force=OPT.tod==='day'?'day':'night';applyGfx();isoScene(true);msTodLabel();ISO.t=0;isoReset();mapPick(w2t?'fallout':zw===1?'yard':MATCH.map,true);blip(660,0.05,0.03,false,'ui');
   const on=MAPEL.querySelector('[aria-checked=true]');if(on)on.focus({preventScroll:true});}
 function msClose(){if(!MS.open)return;MS.open=false;$('mapscr').hidden=true;$('menu').classList.remove('mapon');isoScene(false);TOD.cur='';applyGfx();}
-function msSync(){const on=MS.go==='online';$('msgo').disabled=on&&$('joinbtn').disabled;$('msnote').textContent=on?$('netstatus').textContent:(matchMedia('(pointer:coarse)').matches?'Pinch to zoom, drag to look around':'Scroll or +/- to zoom, drag to look around');}
+function msSync(){const on=MS.go==='online';$('msgo').disabled=on&&$('joinbtn').disabled;msPlanUI();$('msnote').textContent=on?$('netstatus').textContent:(matchMedia('(pointer:coarse)').matches?'Pinch to zoom, drag to look around':'Scroll or +/- to zoom, drag to look around');}
 new MutationObserver(()=>{if(MS.open)msSync();}).observe($('netstatus'),{childList:true,characterData:true,subtree:true});
-document.querySelectorAll('.msgo').forEach(b=>b.addEventListener('click',()=>msOpen(b.dataset.go)));
+document.querySelectorAll('.msgo').forEach(b=>b.addEventListener('click',()=>{if($('modesel').value==='zr'){mpWeapon(b.dataset.go);return;}msOpen(b.dataset.go);}));
+/* Zombie Rumble campaign (Joe 2026-12-11): the week already tours four stadiums, so the mode screen opens the weapon pick directly */
+function mpWeapon(go){if(go==='online'&&$('joinbtn').disabled)return;MS.go=go;MS.via='mode';shopOpen(me.wPref,go==='online'?'online':'solo');}
 $('msback').addEventListener('click',()=>{msClose();if(!$('mpanel').hidden)dioShow($('modesel').value);const b=document.querySelector(`.msgo[data-go="${MS.go}"]`);if(b)b.focus({preventScroll:true});});
-$('msgo').addEventListener('click',()=>{if($('modesel').value==='zr'){if(MS.go==='online'&&$('joinbtn').disabled)return;shopOpen(me.wPref,MS.go==='online'?'online':'solo');return;}if(MS.go==='online'){if(!$('joinbtn').disabled){$('msgo').disabled=true;$('joinbtn').click();}}else $('practice').click();});
+$('msgo').addEventListener('click',()=>{if(/^zre?$/.test($('modesel').value)){if(msEndless()&&+$('endplan').value===2&&!EP.list.length)return;MS.via='';if(MS.go==='online'&&$('joinbtn').disabled)return;shopOpen(me.wPref,MS.go==='online'?'online':'solo');return;}if(MS.go==='online'){if(!$('joinbtn').disabled){$('msgo').disabled=true;$('joinbtn').click();}}else $('practice').click();});
 window.addEventListener('keydown',e=>{if(!MS.open||$('menu').hidden||!$('settings').hidden)return;
   if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$('msback').click();}
   else if(/^(ArrowLeft|KeyA)$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();mapStep(-1);MAPEL.querySelector('[aria-checked=true]').focus({preventScroll:true});}
@@ -8622,7 +8822,9 @@ $('mszin').addEventListener('click',()=>isoZoom(1.5));$('mszout').addEventListen
     if(pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0)isoZoom(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d;}
     else isoPan(dx,dy);});
   const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)M.classList.remove('drag');};M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);}
-function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr')MATCH.zrStart=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
+function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr'&&mv!=='zre')MATCH.zrStart=null;MATCH.zrEndless=mv==='zre';MATCH.zrPlan=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zre'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=1;MATCH.zrLen='full';MATCH.zrCarry=false;MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);
+    MATCH.zrPlan={m:clamp(+$('endplan').value|0,0,2),start:MAPS[MATCH.map]?MATCH.map:'yard',list:EP.list.slice()};}
+  else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
   if(SB.on&&SB.test&&W[SB.test]){me.wPref=SB.test;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;}/* Workshop range test: that gun, without changing the saved menu pick */
   else if(W[$('wsel').value]){me.wPref=$('wsel').value;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;try{localStorage.setItem('za-w',me.wPref);}catch(e){}}me.name=($('nick').value||'Player').replace(/[^\w .'-]/g,'').slice(0,16)||'Player';me.teamPref=+$('teampref').value;diffMul=MATCH.mode==='zr'?ZBOTMUL[MATCH.zrDif|0]||1:+$('diff').value;try{localStorage.setItem('za-name',me.name);}catch(e){}}
 function enterGame(){updOpen(false,true);dioHide();camNear(0.03);if(MS.open){MS.open=false;isoScene(false);TOD.cur='';}$('mapscr').hidden=true;$('menu').classList.remove('mapon');$('menu').hidden=true;for(const id of ['topbar','mini','vitals','ammo','cross','netpill'])$(id).hidden=false;requestLock();blip(660,0.05,0.03,false,'ui');}
@@ -8682,7 +8884,7 @@ MI.forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')
   if(b.dataset.p)b.addEventListener('click',()=>{miSet(b);mPanel($('mpanel').hidden||!b.classList.contains('act')?b.dataset.p:null);});});
 $('mback').addEventListener('click',()=>{const a=MI.find(b=>b.classList.contains('act'));mPanel(null);if(a)miSet(a,true);});
 miSet(MI[0]);
-document.addEventListener('keydown',e=>{if($('menu').hidden||!$('settings').hidden)return;
+document.addEventListener('keydown',e=>{if($('menu').hidden||!$('settings').hidden||!$('shop').hidden)return;/* the weapon picker opens over the mode screen: its keys are its own */
   const typing=e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
   if(e.code==='Escape'||(e.code==='Backspace'&&!typing)){if(!$('mpanel').hidden){e.preventDefault();$('mback').click();}else if(typing)e.target.blur();return;}
   if(typing){if(e.code==='Enter'&&e.target.id==='code'&&!$('mpanel').hidden){e.preventDefault();$('mpgo').click();}return;}
@@ -8723,6 +8925,7 @@ const SET=[
   ['g','aniso','High-end: 16x texture filtering','chk'],
   ['g','fps','Show frame rate','chk'],
   ['g','dmgDir','Damage direction indicator','sel',[['arc','Arcs around the crosshair'],['edge','Glow at the screen edge'],['both','Both'],['off','Off']]],
+  ['s','skipIntro','Skip intros: no campaign intro or tunnel announcer, go straight to the 3-2-1 countdown','chk'],
   ['s','sndAdv','Advanced: fine-tune the announcer voice and set the volume of each sound','chk'],
   ['s','vMaster','Master volume','rng',0,1,0.05,pct],
   ['s','vWeapons','Weapons','rng',0,1,0.05,pct],
@@ -8850,7 +9053,7 @@ function endBtns(){return [...$('endbtns').children].filter(b=>!b.disabled&&!b.h
 function endFocus(i,pad){const bs=[...$('endbtns').children].filter(b=>!b.hidden);END.padI=(i+bs.length)%bs.length;for(const b of bs)b.classList.toggle('pad',!!pad&&b===bs[END.padI]);try{bs[END.padI].focus({preventScroll:true});}catch(e){}}
 function endTick(P){const over=!!S&&S.phase==='over'&&inPlay();if(!over){endHide();$('endcr').hidden=true;return;}endShow();
   {const zr=S.mode==='zr'&&!SB.on&&S.zr,ec=$('endcr');ec.hidden=!zr;if(zr){const n=(ZW.cr|0)+(ZW.crK===S.mid?ZW.runCr|0:0),txt=`+${n} Credits this run · ${(ZCAMP.cr|0).toLocaleString('en-US')} in your Locker`;if(ec.textContent!==txt)ec.textContent=txt;
-    if(ZW.runSaved!==S.mid){ZW.runSaved=S.mid;const R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:(ZCAMP.runs=[]);const dt=new Date();R.push({w:S.zr.week|0||1,cr:n,won:!!S.zr.won,d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});while(R.length>5)R.shift();zcSave();}}}
+    if(ZW.runSaved!==S.mid){ZW.runSaved=S.mid;const R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:(ZCAMP.runs=[]);const dt=new Date();R.push({w:S.zr.week|0||1,e:S.zr.endless?S.zr.seg|0:0,cr:n,won:!!S.zr.won,d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});while(R.length>5)R.shift();zcSave();}}}
   const s=mySlot(),hum=S.players.filter(p=>!p.bot),rd=hum.filter(p=>S.again&&S.again.includes(p.s)).length,mine=s>=0&&!!S.again&&S.again.includes(s);
   const ag=$('eagain'),solo=net.mode==='solo',cont=zrCanContinue(),nw=cont?(S.zr.week||1)+1:0,rp=$('ereplay'),rpOn=cont&&(solo||net.host);
   if(rp.hidden===rpOn){rp.hidden=!rpOn;}if(rpOn){const t2=`Replay Week ${nw-1}`;if(rp.textContent!==t2)rp.textContent=t2;}
@@ -9264,6 +9467,7 @@ function padVis(el){if(el.disabled||el.closest('[hidden]'))return false;const r=
 function padFocusables(scope){return [...scope.querySelectorAll(PADSEL)].filter(padVis);}
 function padFocus(el){if(!el)return;try{el.focus({preventScroll:true});}catch(e){}try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}}
 function padDefault(scope){const c=padFocusables(scope);if(!c.length)return null;
+  if(scope===$('shop')){const g=$('shopGuns').querySelector('.btn.on');if(g&&padVis(g))return g;}/* the weapon picker starts on the gun you have */
   return c.find(e=>e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.classList.contains('sel'))||c.find(e=>e.classList.contains('primary'))||c[0];}
 function padSpatial(scope,dx,dy,skip){const ae=document.activeElement,cands=padFocusables(scope).filter(c=>!skip||!skip(c));
   if(!ae||!scope.contains(ae)||ae===scope||!padVis(ae)){padFocus(padDefault(scope));return;}
@@ -9293,6 +9497,12 @@ function padDir(scope,d){const [code,dx,dy]=ARROW[d],ae=document.activeElement,i
   if(scope===$('mapscr')&&dy){if(!inS){padFocus($('msgo'));return;}padSpatial(scope,dx,dy);return;}
   if(inS&&dx&&ae.tagName==='INPUT'&&ae.type==='range'){if(dx>0)ae.stepUp();else ae.stepDown();ae.dispatchEvent(new Event('input',{bubbles:true}));ae.dispatchEvent(new Event('change',{bubbles:true}));return;}
   if(inS&&dx&&ae.tagName==='SELECT'){const n=clamp(ae.selectedIndex+dx,0,ae.options.length-1);if(n!==ae.selectedIndex){ae.selectedIndex=n;ae.dispatchEvent(new Event('change',{bubbles:true}));blip(760,0.022,0.012,false,'ui');}return;}
+  /* respawn screen (zones + next-life weapon wheel): the game's own movement keys would eat the arrows, so move focus directly */
+  if(scope===$('dead')){if(dx&&inS&&ae.classList.contains('wseg')){/* on the wheel, Left/Right walk round the ring */
+      const sv=ae.ownerSVGElement.getBoundingClientRect(),cx=sv.left+sv.width/2,cy=sv.top+sv.height/2,ang=e=>{const q=e.getBoundingClientRect();return Math.atan2(q.top+q.height/2-cy,q.left+q.width/2-cx);};
+      const ring=[...ae.ownerSVGElement.querySelectorAll('.wseg')].filter(padVis).sort((p,q)=>ang(p)-ang(q)),i=ring.indexOf(ae);
+      if(ring.length>1){padFocus(ring[(i+dx+ring.length)%ring.length]);blip(980,0.022,0.012,false,'ui');}return;}
+    padSpatial(scope,dx,dy);return;}
   const typing=inS&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=='checkbox';
   if(!typing&&padKey(code))return;
   padSpatial(scope,dx,dy);}
@@ -9322,10 +9532,16 @@ function padTick(dt){
     if(scope==='intro'){if(hit(PB.a)||hit(PB.b)||hit(PB.start))padKey('Enter','Enter');return;}
     const dirs={L:b[PB.left]||(ls[2]>0.5&&ls[0]<-Math.abs(ls[1])),R:b[PB.right]||(ls[2]>0.5&&ls[0]>Math.abs(ls[1])),U:b[PB.up]||(ls[2]>0.5&&ls[1]<-Math.abs(ls[0])),D:b[PB.down]||(ls[2]>0.5&&ls[1]>Math.abs(ls[0]))};
     const n=performance.now();
+    /* a screen opened on top (the weapon picker over the mode screen, say) leaves focus on the control behind it, which would
+       take the D-pad and A; the first press brings focus onto the top screen instead */
+    if(typeof scope!=='string'&&(Object.values(dirs).some(Boolean)||hit(PB.a))){const fa=document.activeElement;
+      if(fa&&fa!==document.body&&!scope.contains(fa)){const d0=padDefault(scope);if(d0){padFocus(d0);for(const d in dirs)PAD.rep[d]=dirs[d]?n+380:0;return;}}}
     for(const d in dirs){const r=PAD.rep[d];if(!dirs[d]){PAD.rep[d]=0;continue;}if(!r){PAD.rep[d]=n+380;padDir(scope,d);}else if(n>=r){PAD.rep[d]=n+110;padDir(scope,d);}}
     if(hit(PB.a))padA(scope);
     if(hit(PB.b))padB(scope);
-    if(hit(PB.lb))padKey('KeyQ','q');if(hit(PB.rb))padKey('KeyE','e');
+    if(scope===$('shop')){if(hit(PB.lb))shopCycle(-1);if(hit(PB.rb))shopCycle(1);
+      if(hit(PB.start)&&SHOP.pick&&!$('shopGo').disabled){$('shopGo').click();return;}}/* weapon picker: bumpers flip guns, Start starts the run */
+    else{if(hit(PB.lb))padKey('KeyQ','q');if(hit(PB.rb))padKey('KeyE','e');}
     if(hit(PB.start)){if(scope===$('pause'))closePause();else if(scope===$('settings')||scope===$('sbpanel')||scope===$('shop')||scope===$('zrlocker')||scope===$('updscr'))padB(scope);}
     if(hit(PB.back)&&scope===$('sbpanel')){toggleSB(false);autoLock();}
     // the right stick scrolls long panels (settings, workshop, sandbox)
@@ -9385,6 +9601,7 @@ function padHints(){const on=PAD.on;
   const sh=document.querySelector('#settings .stabhint');if(sh){if(PADH.sh==null)PADH.sh=sh.innerHTML;sh.innerHTML=on?`${pk('lb')} ${pk('rb')} switch tabs`:PADH.sh;}
   const pkx=$('padkeys');if(pkx)pkx.innerHTML=[['ls','move · click to sprint'],['rs','look'],['rt','fire'],['lt','aim'],['a','jump'],['b','crouch, slide'],['rb','dash'],['x','reload · hold to use'],['lb','revive, arm, defuse'],['y','hold for guns (start of round)'],['dpad','◂ ▸ lean'],['start','this menu']]
     .map(([k,t])=>`<span>${pk(k)} ${t}</span>`).join('');
+  if(!$('shop').hidden)shopStats();
   lastPickerKey='';}
 padStat();
 
@@ -10143,7 +10360,7 @@ const INTRO_W2_SHOTS=[
   {v:'w2_3',d:4.5,u:[0.55,0.74],l3:['Survival record','0 teams retained'],line:'Every squad drafted before you broke before the tour ended. No team before you has seen week three.'},
   {v:'h2',d:4.8,u:[0.36,0.44],dark:1,acid:1,out:1,line:'And waiting at the end of the tour... The Matriarch.'}];
 const INTRO={on:false,wk:1,inMatch:false,shots:INTRO_SHOTS,ph:'',t:0,i:-1,reelI:-1,shotT:0,dur:0,then:null,el:null,arm:0,crawlD:28,finalD:3.2,staticD:0.9,voice:[],drone:null,stc:null};
-function introDue(wk,online){if(!online&&$('modesel').value!=='zr')return 0;const w=wk||zcSel();if(w!==1&&w!==2)return 0;if(w===1&&online)return 0;
+function introDue(wk,online){if(OPT.skipIntro)return 0;/* Settings > Sound: Skip intros ("Watch the intro" still plays it) */if(!online&&$('modesel').value!=='zr')return 0;const w=wk||zcSel();if(w!==1&&w!==2)return 0;if(w===1&&online)return 0;
   try{const cw=ZCAMP.w&&ZCAMP.w[w];if(cw&&cw.c)return 0;}catch(e){}/* never once that week is cleared */
   try{return localStorage.getItem(w===2?'za-intro2':'za-intro')!=='1'?w:0;}catch(e){return w;}}
 function introBuild(){if(INTRO.el)return;const el=$('intro'),mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
@@ -10297,7 +10514,7 @@ function dioPlan(mode){const C=dioCast(mode),P=C.P,sq=mode==='zone'?0.85:0.75,W=
         if(on&&clear(cx,hgt,cz,q[0],q[1],q[2]))sc+=q[3];else if(on)sc+=q[3]*0.2;if(Math.hypot(q[0]-cx,q[2]-cz)<4.5)sc-=1.5;}
       if(!best||sc>best.sc)best={sc,pos,zs,cam:[cx,hgt,cz],look:[cx0,1.05,cz0]};}}
   return{C,P,...best};}
-function dioShow(mode){if(S||SB.on||MS.open)return;
+function dioShow(mode){if(S||SB.on||MS.open)return;if(mode==='zre')mode='zr';
   if(MATCH.map!==MAP.id&&setMap(MATCH.map)){SHOW.map=MAP_IDS.indexOf(MAP.id);SHOW.want=-1;}
   const fresh=!DIO.on;dioClear();DIO.on=true;DIO.mode=mode;
   const Q=dioPlan(mode),P=Q.P,pos=Q.pos,zs=Q.zs;
