@@ -1282,7 +1282,7 @@ const MAPS={
     cover:[[6,5,2,1.2,1],[6.5,-5.5,1.2,2.5,2.5],[14,1,2,2,2.5],[16,15,3,1.2,1],[24,4.5,2,2,2.5],[25,-14.5,2,2,2.5],[28.5,-1,1.2,2.5,1],[16.5,-16,2.5,1.2,1],
       [29.5,7.5,2,2,1],[4,15,1.2,3,1],[11,-14,2,1.2,1],[17,12.5,1.2,2.5,2.5]],
     single:[[0,9,2,1.2,1],[0,-9,2,1.2,1]],
-    rad:[[0,0,5.5],[15,8,3]],decon:[[13,19.3],[13,-19.3]],/* hot zones [x,z,r] and decon showers on the long walls, point-mirrored */
+    rad:[[0,0,5.5],[15,8,3]],decon:[[13,19.3],[13,-19.3]],deconE:[[49.3,0]],/* hot zones [x,z,r] and decon showers on the long walls, point-mirrored; deconE: on the end walls (Joe 2026-12-11, for Supercritical) */
     zs:{core:[[22,-5],[8,-13]],rain:1}},
   /* Week 2 (Containment Week): the Reach's temporal testing ground; bubbles of slowed time sit on the floor (see chronoAt) */
   chrono:{name:'Chronofield',week:2,cap:'Drifting slowed-time bubbles roam the floor. Anything inside moves at 40% speed; bullets pass right through.',sites:[22,9],
@@ -1348,7 +1348,8 @@ function buildBoxes(id){const M=MAPS[id]||MAPS.yard;MAP.id=MAPS[id]?id:'yard';BO
   MF.eh=M.hole?{x:0,z:0,R:M.hole.R,r:M.hole.r}:null;
   if(M.cage){const C=M.cage;for(const sx of [1,-1])for(const sz of [1,-1]){const b=addSolid(sx*C.d,sz*C.d,C.w,C.w,C.h);b.mid=true;b.h0=b.y1;b.cage=true;}}/* drawn by ehVis */
   MF.rad=null;if(M.rad){const zones=[],decon=[];for(const q of M.rad)for(const k of (q[0]||q[1]?[1,-1]:[1]))zones.push({x:k*q[0],z:k*q[1],r:q[2]});
-    for(const q of M.decon||[])for(const k of [1,-1])decon.push({x:k*q[0],z:k*q[1]});MF.rad={zones,decon};}
+    for(const q of M.decon||[])for(const k of [1,-1])decon.push({x:k*q[0],z:k*q[1]});for(const q of M.deconE||[])for(const k of [1,-1])decon.push({x:k*q[0],z:k*q[1],e:1});
+    for(const q of zones)if(!q.x&&!q.z)q.c=1;MF.rad={zones,decon};}
   MF.chrono=null;if(M.chrono){const bubbles=[];for(const q of M.chrono)for(const k of (q[0]||q[1]?[1,-1]:[1]))bubbles.push({x:k*q[0],z:k*q[1],r:q[2]});MF.chrono={bubbles};}
   MF.orbit=null;if(M.orbit){const pads=[];for(const q of M.orbit.pads||[])for(const k of [1,-1])pads.push({x:k*q[0],z:k*q[1]});MF.orbit={pads,lanes:(M.orbit.lanes||[]).map(l=>[l[0],l[1]])};}
   M.cover.forEach(b=>{addBox(b[0],b[1],b[2],b[3],b[4]);addBox(-b[0],-b[1],b[2],b[3],b[4]);});
@@ -1523,12 +1524,12 @@ const ZST={yard:[{k:'drop',n:'Container Drop',d:'the crane drops containers into
   foundry:[{k:'vent',n:'Steam Vents',d:'vents launch whoever stands on them and scald Revenants'},{k:'door',n:'Blast Doors',d:'doors seal the lanes in turn'}],
   atrium:[{k:'portal',n:'Portal Panes',w1:1,d:'the glass opens onto its twin across the floor. Walk or shoot through'},{k:'scan',n:'Security Scan',d:'anyone the scan line catches in the open takes 30% more damage for 6 s. Duck behind cover'}],
   warren:[{k:'shut',n:'Shutter Maze',d:'shutters drop and lift, rerouting the maze'},{k:'hatch',n:'Hatches',d:'Revenants climb out of floor hatches. Hold Use on one to weld it shut'}],
-  fallout:[{k:'core',n:'Core Vent',d:'the reactor vents into a new quarter of the floor. Watch for the flashing ring'},{k:'rain',n:'Fallout Rain',d:'debris falls through the roof onto the marked circles'}],
+  fallout:[{k:'core',n:'Supercritical',d:'the reactor goes critical every 30 s and a radiation wave fills everyone\'s meter. Get under a decon shower'},{k:'rain',n:'Fallout Rain',d:'debris falls through the roof onto the marked circles'}],
   chrono:[{k:'rewind',n:'Rewind',d:'every 25 s broken cover snaps back to how it stood 10 s ago'},{k:'echo',n:'Echoes',d:'ghosts of you from 5 s ago draw Revenants away'}],
   orbit:[{k:'breach',n:'Hull Breach',d:'a side airlock blows and decompression drags everything toward space'},{k:'null',n:'Null Lanes',d:'two zero-gravity strips float players and Revenants across'}],
   horizon:[{k:'pulse',n:'Collapse Pulse',d:'the core inhales hard, then blasts everything back. Dash against the pull or ride the blast'},{k:'orb',n:'Orbiting Debris',d:'cover lifts off the floor and circles the core, so it keeps moving'}]};
 const ZS={DROP_P:16,DROP_HURT:40,MAG_P:10,MAG_LAP:30,MAG_R:4.5,MAG_Y:2.2,MAG_DMG:120,VENT_P:8,VENT_V:12.3,VENT_DMG:60,DOOR_P:20,PTL_P:12,SCAN_P:20,SCAN_V:16,
-  SHUT_P:40,HATCH_P:12,HATCH_R:1.6,HATCH_WELD:2,HATCH_FV:10,MARK_T:6,MARK_DMG:1.3,SCAN_HIDE:4.5,CORE_P:22,CORE_W:3,CORE_R:4,CORE_K:1.6,RAIN_P:16,RAIN_W:3,RAIN_ON:6,RAIN_R:FO_RAIN_R,RAIN_K:2,RAIN_DPS:14,RAIN_ZDPS:30,
+  SHUT_P:40,HATCH_P:12,HATCH_R:1.6,HATCH_WELD:2,HATCH_FV:10,MARK_T:6,MARK_DMG:1.3,SCAN_HIDE:4.5,SC_P:30,SC_AT:12,SC_W:4,SC_T:2,SC_RMAX:56,SC_ZR:8,CORE_P:22,CORE_W:3,CORE_R:4,CORE_K:1.6,RAIN_P:16,RAIN_W:3,RAIN_ON:6,RAIN_R:FO_RAIN_R,RAIN_K:2,RAIN_DPS:14,RAIN_ZDPS:30,
   REW_P:25,REW_W:2.5,REW_BACK:10,ECHO_BACK:5,BREACH_P:24,BREACH_AT:16,BREACH_W:3,BREACH_ON:5,
   PULSE_P:20,PULSE_AT:14,PULSE_IN:3,PULSE_K:2.6,PULSE_R:18,PULSE_V:13,PULSE_ZV:9,ORB_W:Math.PI*2/36,ORB_LIFT:2,link:null};
 function zsWant(Z){if(!Z||!ZST[MAP.id])return'';const ph=Z.ph;if(ph==='surge'||ph==='boss')return'ab';if(ph!=='wave'&&ph!=='break')return'';
@@ -1553,7 +1554,9 @@ function slabAt(u,a,b,inT){if(u>=a&&u<b)return 1;if(u>=a-inT&&u<a)return(u-(a-in
 function doorAt(t){const u=t%ZS.DOOR_P;return[slabAt(u,1.5,9.5,1.5),slabAt(u,11.5,19.5,1.5)];}/* group 0: the centre doors, group 1: the end doors */
 function ptlAt(t){const n=Math.floor(t/ZS.PTL_P),u=t-n*ZS.PTL_P;return{n,u,ph:u<5?0:u<6?1:2};}/* 1: flicker, 2: open */
 function scanAt(t){const n=Math.floor(t/ZS.SCAN_P),u=t-n*ZS.SCAN_P,dir=n%2?-1:1;return{n,u,dir,ph:u<12?0:u<14?1:2,x:dir*(-48+Math.max(0,u-14)*ZS.SCAN_V)};}
-/* Core Vent: every CORE_P s the vent moves to another spot (warns CORE_W s first); i = which MF.zs.core spot */
+/* Supercritical (replaced the Core Vent, Joe 2026-12-11): every SC_P s the reactor warns for SC_W s (ph 1), then a radiation wave rings out
+   from it to the walls over SC_T s (ph 2, r = its radius) and fills the meter of everyone it passes; ph 0 idle, 3 after */
+function scAt(t){const n=Math.floor(t/ZS.SC_P),u=t-n*ZS.SC_P,w0=ZS.SC_AT,w1=w0+ZS.SC_W,w2=w1+ZS.SC_T;return{n,u,ph:u<w0?0:u<w1?1:u<w2?2:3,k:u<w1?(u-w0)/ZS.SC_W:0,r:u<w1?0:Math.min(1,(u-w1)/ZS.SC_T)*ZS.SC_RMAX};}
 function coreAt(t){const N=MF.zs.core.length;if(N<2)return null;const n=Math.floor(t/ZS.CORE_P),u=t-n*ZS.CORE_P;let i=0;for(let k=1;k<=n;k++)i=(i+1+zsHash(k*3+1)%(N-1))%N;return{n,u,i,ph:u<ZS.CORE_W?0:1};}
 /* Fallout Rain: three marked circle pairs (c and -c) warn, then take debris for RAIN_ON s */
 function rainAt(t){const C=MF.zs.rainC,N=C.length;if(N<4)return null;const n=Math.floor(t/ZS.RAIN_P),u=t-n*ZS.RAIN_P,pick=[];for(let j=0;pick.length<3&&j<16;j++){const k=zsHash(n*13+j)%N;if(!pick.includes(k))pick.push(k);}
@@ -1628,10 +1631,10 @@ const ZSH={};/* host edge memory: which cycle each hazard last fired in */
    hit CFG.radBoost harder; full, they burn CFG.radHurt/s (p.rsk, radiation sickness) until the meter drains below 60. A decon shower
    on the long walls drains it fast. Revenants that stand in a hot zone for CFG.radMut s mutate into elites. The Core Vent and Fallout
    Rain stage changes add more hot floor (radAt). ---------- */
-function radAt(x,z){const R=MF.rad;if(!R)return 0;let k=0;for(const q of R.zones)if(hyp(x,z,q.x,q.z)<q.r)k+=1;
-  if(zsOn('core')){const c=coreAt(zsT());if(c&&c.ph===1){const q=MF.zs.core[c.i];if(hyp(x,z,q.x,q.z)<ZS.CORE_R)k+=ZS.CORE_K;}}
+function radAt(x,z){const R=MF.rad;if(!R)return 0;const sc=zsOn('core');let k=0;for(const q of R.zones)if(hyp(x,z,q.x,q.z)<(q.c&&sc?ZS.SC_ZR:q.r))k+=1;
   if(zsOn('rain')){const r=rainAt(zsT());if(r&&r.ph===1&&rainIn(r,x,z))k+=ZS.RAIN_K;}return k;}
-function deconAt(x,z){const R=MF.rad;if(!R)return false;for(const q of R.decon)if(Math.abs(x-q.x)<0.95&&Math.abs(z-q.z)<1.1)return true;return false;}
+const deconIn=(q,x,z)=>q.e?Math.abs(x-q.x)<1.1&&Math.abs(z-q.z)<0.95:Math.abs(x-q.x)<0.95&&Math.abs(z-q.z)<1.1;/* e: an end-wall shower, turned 90 degrees */
+function deconAt(x,z){const R=MF.rad;if(!R)return false;for(const q of R.decon)if(deconIn(q,x,z))return true;return false;}
 const radMul=p=>MF.rad&&p&&(p.rad|0)>=50?CFG.radBoost:1;
 function zMutate(o,remote){if(o.elite||o.st==='dead')return;o.elite=true;o.radT=0;
   const lost=[];for(const r in ZREG)if(o.reg&&o.reg[r]&&o.reg[r].gone)lost.push(r);
@@ -1649,12 +1652,14 @@ function foHost(dt){const R=MF.rad;if(!R||!S||S.phase!=='live')return;
     if(p.rsk&&up)envHurt(p,CFG.radHurt*dt,'died of radiation');
     /* bots step out of a hot zone when the meter runs high, and go for a decon shower when they are sick and one is close */
     if(p.bot&&up&&(p.rsk||(r>70&&k>0))){const m=botMem[p.s];if(m&&!m.esc){let tg=null;
-      if(p.rsk){let bd=12;for(const q of R.decon){const d=hyp(p.x,p.z,q.x,q.z);if(d<bd){bd=d;tg={x:q.x,z:q.z-Math.sign(q.z)*0.5,t:5};}}}
+      if(p.rsk){let bd=12;for(const q of R.decon){const d=hyp(p.x,p.z,q.x,q.z);if(d<bd){bd=d;tg=q.e?{x:q.x-Math.sign(q.x)*0.5,z:q.z,t:5}:{x:q.x,z:q.z-Math.sign(q.z)*0.5,t:5};}}}
       if(!tg){const q=R.zones.find(q=>hyp(p.x,p.z,q.x,q.z)<q.r);if(q){const a=Math.atan2(p.z-q.z,p.x-q.x)||0;tg={x:q.x+Math.cos(a)*(q.r+1.5),z:q.z+Math.sin(a)*(q.r+1.5),t:3};}}
       if(tg&&freeAt(tg.x,tg.z))m.esc={x:tg.x,z:tg.z,t:tg.t};}}}
   if(zsOn('rain')){const r=rainAt(zsT());if(r&&r.ph===1){for(const p of S.players)if(p.st==='alive'&&(p.y||0)<2.4&&rainIn(r,p.x,p.z))envHurt(p,ZS.RAIN_DPS*dt,'was buried by fallout');
       for(const o of ZB.list)if(o.st!=='dead'&&o.st!=='rise'&&rainIn(r,o.x,o.z))zsHurt(o,ZS.RAIN_ZDPS*dt);}}
-  for(const o of ZB.list){if(o.st==='dead'||o.elite||ZTYPES[o.t].boss)continue;const k=radAt(o.x,o.z);o.radT=Math.max(0,(o.radT||0)+(k>0?dt:-dt*0.5));if(o.radT>=CFG.radMut)zMutate(o);}}
+  if(zsOn('core')){const w=scAt(zsT());if(w.ph===2){for(const p of S.players)if(p.st==='alive'&&p.scN!==w.n&&hyp(p.x,p.z,0,0)<w.r){p.scN=w.n;p.rad=100;p.rsk=1;}
+      for(const o of ZB.list)if(o.st!=='dead'&&o.scN!==w.n&&hyp(o.x,o.z,0,0)<w.r){o.scN=w.n;o.scT=S.clock+CFG.radMut+0.5;}}}/* caught Revenants run their mutation clock as if they stood in a hot zone */
+  for(const o of ZB.list){if(o.st==='dead'||o.elite||ZTYPES[o.t].boss)continue;const k=radAt(o.x,o.z)+(o.scT>S.clock?1:0);o.radT=Math.max(0,(o.radT||0)+(k>0?dt:-dt*0.5));if(o.radT>=CFG.radMut)zMutate(o);}}
 /* ---------- Low Orbit (host). 45% gravity, jump pads, long Sprinter leaps, Hull Breach decompression and zero-G Null Lanes. ---------- */
 function orbHost(dt){const O=MF.orbit;if(!O||!S||S.phase!=='live')return;
   const br=zsOn('breach')?breachAt(zsT()):null,pullOn=!!br&&br.ph===2,nlOn=zsOn('null');
@@ -3254,7 +3259,7 @@ function lxEvents(dt){const Q=LX.st;
   LX.darkT=OPT.lights&&S.phase==='buy'&&S.t<=3.25?1:0;/* house lights drop for 3-2-1 so each count flashes out of the dark */
   LX.armedOn=armed&&!!OPT.lights;LX.armedK=armed?clamp(1-S.armed.t/CFG.fuse,0,1):0;}
 /* ---------- hazard alert lighting (Joe 2026-12-11): the arena lights warn of map hazards ----------
-   lxHaz() reads the same pure timelines every client already uses (pourAt, dropAt, scanAt, breachAt, coreAt), so guests light up in step
+   lxHaz() reads the same pure timelines every client already uses (pourAt, dropAt, scanAt, breachAt, scAt), so guests light up in step
    with the host and nothing is sent. Each alert: col, ph 'warn' (k = 0..1 through the warning, the pulse speeds up as k rises) or 'live'
    (k = seconds since it went live), and where it is: x and z (a spot), x only (a band across the arena) or z only (one long wall).
    The roof LEDs carry it when Lights is on; otherwise #hazglow tints the screen edges so the warning is never lost. */
@@ -3270,7 +3275,7 @@ function lxHaz(){const L=LXH.list;L.length=0;if(!S||S.phase!=='live')return L;co
     else if(s.ph===2)L.push({col:LXC.ice,ph:'live',k:s.u-14,x:s.x,hold:0.9,band:1});}
   if(zsOn('breach')){const b=breachAt(zt);if(b.ph===1)L.push({col:LXC.red,ph:'warn',k:(b.u-ZS.BREACH_AT)/ZS.BREACH_W,z:b.side*20});
     else if(b.ph===2&&b.u<ZS.BREACH_AT+ZS.BREACH_W+ZS.BREACH_ON)L.push({col:LXC.red,ph:'live',k:b.u-ZS.BREACH_AT-ZS.BREACH_W,z:b.side*20,hold:0.5});}
-  if(zsOn('core')){const c=coreAt(zt);if(c&&c.ph===0){const q=MF.zs.core[c.i];if(q)L.push({col:LXC.amber,ph:'warn',k:c.u/ZS.CORE_W,x:q.x,z:q.z});}}
+  if(zsOn('core')){const w=scAt(zt);if(w.ph===1)L.push({col:LXC.amber,ph:'warn',k:w.k,x:0,z:0});else if(w.ph===2)L.push({col:LXC.amber,ph:'live',k:w.u-ZS.SC_AT-ZS.SC_W,x:0,z:0,hold:0.6});}
   return L;}
 /* how strongly one alert lights a roof unit at (x,z) */
 function lxHazAmp(h,x,z,t){const dd=(ax,az)=>ax!=null&&az!=null?Math.hypot(x-ax,(z-az)*1.4):ax!=null?Math.abs(x-ax):Math.abs(z-az)*1.6;
@@ -5276,7 +5281,7 @@ function foVis(){const R=MF.rad,V=MFV.fo={zones:[],decon:[],rx:null,told:false};
   const grate=mfCanvas(64,64,(q,w,h)=>{q.fillStyle='#0c1218';q.fillRect(0,0,w,h);q.strokeStyle='#2f4a60';q.lineWidth=4;for(let i=4;i<w;i+=10){q.beginPath();q.moveTo(i,0);q.lineTo(i,h);q.stroke();}});grate.wrapS=grate.wrapT=THREE.RepeatWrapping;grate.repeat.set(2,2);
   const sign=mfCanvas(256,64,(q,w,h)=>{q.fillStyle='#0c2a44';q.fillRect(0,0,w,h);q.strokeStyle='#5fc0ff';q.lineWidth=4;q.strokeRect(3,3,w-6,h-6);q.font='700 40px "Saira Condensed","Arial Narrow",sans-serif';q.fillStyle='#bfe6ff';q.textAlign='center';q.textBaseline='middle';q.fillText('DECON',w/2,h/2+2);});
   const steel=smat(0x59606a,0.4,0.7),blue=new THREE.MeshBasicMaterial({color:lin(0x5fc0ff),toneMapped:false}),glowT=mfGlow();
-  for(const q of R.decon){const g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.z>0?Math.PI:0;MFG.add(g);/* local -z is the wall */
+  for(const q of R.decon){const g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.e?(q.x>0?-Math.PI/2:Math.PI/2):q.z>0?Math.PI:0;MFG.add(g);/* local -z is the wall */
     for(const sx of [-0.98,0.98]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.8,0.12),steel);p.position.set(sx,1.4,-0.15);p.castShadow=true;g.add(p);}
     const top=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.16,0.95),steel);top.position.set(0,2.8,-0.3);g.add(top);
     for(const nx of [-0.6,0,0.6]){const n=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.1,0.14,8),steel);n.position.set(nx,2.66,-0.1);g.add(n);}
@@ -5285,13 +5290,15 @@ function foVis(){const R=MF.rad,V=MFV.fo={zones:[],decon:[],rx:null,told:false};
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,0.45),new THREE.MeshBasicMaterial({map:sign,toneMapped:false}));sg.position.set(0,3.25,-0.42);g.add(sg);
     const mist=[];for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:lin(0xa8dcff),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
       sp.userData={o:i/9,x:((i%3)-1)*0.6+(Math.random()-.5)*0.2,z:-0.1+(Math.random()-.5)*0.3};g.add(sp);mist.push(sp);}
-    V.decon.push({g,mist,fl,x:q.x,z:q.z});}}
+    V.decon.push({g,mist,fl,x:q.x,z:q.z,q});}}
 function foTick(dt){const V=MFV.fo;if(!V)return;const now=performance.now()/1000,off=RG.stowed;
   for(const m of V.zones)m.userData.U.uT.value=now+m.position.x;
   if(V.rx){V.rx.g.visible=!off;const surge=Math.sin(now*0.7)>0.75?0.35*Math.sin(now*23):0,f=1.35+0.3*Math.sin(now*2.3)+surge;V.rx.mat.emissiveIntensity=f;
-    V.rx.glow.material.opacity=0.32+0.1*Math.sin(now*1.7)+surge*0.2;V.rx.foot.material.opacity=0.22+0.08*Math.sin(now*2.1);V.rx.coreM.color.copy(lin(0x5fc0ff)).multiplyScalar(1.2+0.5*Math.sin(now*3.1)+surge);}
+    V.rx.glow.material.opacity=0.32+0.1*Math.sin(now*1.7)+surge*0.2;V.rx.foot.material.opacity=0.22+0.08*Math.sin(now*2.1);V.rx.coreM.color.copy(lin(0x5fc0ff)).multiplyScalar(1.2+0.5*Math.sin(now*3.1)+surge);
+    if(zsOn('core')&&S&&S.phase==='live'){const w=scAt(zsT());if(w.ph===1||w.ph===2){const k=w.ph===2?1:w.k,fl=0.6+0.4*Math.sin(now*(10+20*k));
+      V.rx.coreM.color.setRGB(1,1,1).multiplyScalar(1.5+2.5*k*fl);V.rx.mat.emissiveIntensity=1.5+3*k*fl;V.rx.glow.material.opacity=0.4+0.5*k*fl;V.rx.foot.material.opacity=0.3+0.4*k*fl;}}}
   const P=S&&mySlot()>=0?S.players[mySlot()]:null;
-  for(const d of V.decon){const on=!!P&&P.st==='alive'&&Math.abs(P.x-d.x)<0.95&&Math.abs(P.z-d.z)<1.1;d.fl.material.emissiveIntensity=on?0.9:0.25;
+  for(const d of V.decon){const on=!!P&&P.st==='alive'&&deconIn(d.q,P.x,P.z);d.fl.material.emissiveIntensity=on?0.9:0.25;
     for(const sp of d.mist){const k=(sp.userData.o+now*(on?1.6:0.7))%1;sp.position.set(sp.userData.x,2.55-k*2.4,sp.userData.z+k*0.25);sp.material.opacity=(1-k)*(on?0.45:0.22);sp.scale.setScalar(0.4+k*0.9);}}
   if(P&&!V.told&&(P.rad|0)>2&&S.phase==='live'){V.told=true;mfCap(`Radiation. Over half the meter your shots hit ${Math.round((CFG.radBoost-1)*100)}% harder. A full meter burns you until a blue decon shower on the side walls clears it`,6);}}
 /* the rad meter under your health */
@@ -5627,12 +5634,10 @@ function zsVis(){ZS.link=null;ZSV.drops.length=0;ZSV.mag=null;ZSV.mags=[];ZSV.ve
       const weld=new THREE.Group();for(const a of [0.785,-0.785]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.03,0.06),weldM);s.rotation.y=a;weld.add(s);}weld.position.set(0.62,0.04,0);piv.add(weld);weld.visible=false;
       g.visible=false;ZSV.hatch.push({g,hole,piv,weld,st:0,x:h.x,z:h.z});}}
   // Fallout: the Core Vent's grates, its hot disc and warning ring; Fallout Rain's marked circles and falling debris
-  if(Z.core.length){const grate=mfCanvas(64,64,(q,w,h)=>{q.fillStyle='#140f0a';q.fillRect(0,0,w,h);q.strokeStyle='#5a4426';q.lineWidth=4;for(let i=4;i<w;i+=10){q.beginPath();q.moveTo(i,0);q.lineTo(i,h);q.stroke();q.beginPath();q.moveTo(0,i);q.lineTo(w,i);q.stroke();}});
-    const vents=[];for(const q of Z.core){const g=add(new THREE.Group());g.position.set(q.x,0,q.z);const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshStandardMaterial({map:grate,roughness:0.8,metalness:0.6,emissive:lin(0xff8a20),emissiveIntensity:0.08}));pl.rotation.x=-Math.PI/2;pl.position.y=0.017;pl.receiveShadow=true;g.add(pl);
-      const rim=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.24,0.05,2.24)),new THREE.LineBasicMaterial({color:lin(0xffb020),toneMapped:false}));rim.position.y=0.03;g.add(rim);g.visible=false;vents.push({g,pl});}
-    const disc=add(radDiscM(ZS.CORE_R,0xff7a1a,0));disc.visible=false;
-    const ring=add(new THREE.Mesh(new THREE.RingGeometry(ZS.CORE_R-0.22,ZS.CORE_R,56),new THREE.MeshBasicMaterial({color:lin(0xffb020),transparent:true,opacity:0,depthWrite:false,toneMapped:false})));ring.rotation.x=-Math.PI/2;ring.renderOrder=2;ring.visible=false;
-    ZSV.core={vents,disc,ring};}
+  if(Z.core.length){/* Supercritical: the radiation wave, a bright ring and a faint disc behind it, scaled out from the reactor */
+    const ring=add(new THREE.Mesh(new THREE.RingGeometry(0.93,1,128),new THREE.MeshBasicMaterial({color:lin(0xd8ff60),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})));ring.rotation.x=-Math.PI/2;ring.position.y=0.06;ring.renderOrder=3;ring.visible=false;
+    const wall=add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,3,96,1,true),new THREE.MeshBasicMaterial({map:mfCanvas(8,64,(q,w,h)=>{const g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(200,255,90,0)');g.addColorStop(1,'rgba(200,255,90,.8)');q.fillStyle=g;q.fillRect(0,0,w,h);}),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})));wall.position.y=1.5;wall.visible=false;
+    ZSV.core={ring,wall};}
   if(Z.rainC.length){const marks=[];for(let j=0;j<6;j++){const disc=add(radDiscM(ZS.RAIN_R,0xffe060,0));disc.visible=false;
       const ring=add(new THREE.Mesh(new THREE.RingGeometry(ZS.RAIN_R-0.16,ZS.RAIN_R,44),new THREE.MeshBasicMaterial({color:lin(0xffe060),transparent:true,opacity:0,depthWrite:false,toneMapped:false})));ring.rotation.x=-Math.PI/2;ring.renderOrder=2;ring.visible=false;marks.push({disc,ring});}
     const deb=add(new THREE.InstancedMesh(new THREE.BoxGeometry(0.28,0.22,0.3),new THREE.MeshStandardMaterial({color:0x6b6256,roughness:0.85,metalness:0.2,emissive:lin(0xffb020),emissiveIntensity:0.25}),60));deb.count=0;deb.frustumCulled=false;deb.visible=false;
@@ -5716,11 +5721,12 @@ function zsTick(dt){const Z=MF.zs;if(!Z)return;const ZZ=zsZ(),live=!!S&&S.phase=
     for(let i=0;i<ZSV.hatch.length;i++){const V=ZSV.hatch[i],st=on&&H?H[i]|0:0;V.g.visible=on;if(!on){V.st=0;continue;}
       V.piv.rotation.z+=((st===1?1.95:0)-V.piv.rotation.z)*Math.min(1,dt*6);V.hole.material.opacity=st===1?0.65+0.25*Math.sin(now*6+i):0;V.weld.visible=st===2;
       if(V.st!==st){if(st===1)mfSfx('clank',V.x,V.z,0.55,{rate:0.8});else if(st===2){mfSfx('clank',V.x,V.z,0.45,{rate:1.4});spawnSparks(V.x,0.2,V.z,0xff8a20,12,0,1,0);}V.st=st;}}}
-  // Core Vent
-  if(ZSV.core){const on=zsOn('core'),c=on?coreAt(t):null,V=ZSV.core;for(const v of V.vents){v.g.visible=on;v.pl.material.emissiveIntensity=0.08;}V.disc.visible=V.ring.visible=!!c;
-    if(c){const q=Z.core[c.i],U=V.disc.userData.U;V.disc.position.set(q.x,0.035,q.z);V.ring.position.set(q.x,0.04,q.z);U.uT.value=now;V.vents[c.i].pl.material.emissiveIntensity=c.ph?1:0.5;
-      if(c.ph===0){U.uA.value=0.2*c.u/ZS.CORE_W;V.ring.material.opacity=Math.sin(now*16)>0?0.9:0.12;}else{U.uA.value=Math.min(1.15,0.3+(c.u-ZS.CORE_W)*1.5);V.ring.material.opacity=0.3;}
-      if(edge('core',c.n*2+c.ph)){if(c.ph===0){mfSfx('alarm',q.x,q.z,0.4,{rate:0.9});mfCap('Core Vent shifting: get clear of the flashing ring',3);}else{mfSfx('roll',q.x,q.z,0.4,{rate:0.6});spawnSparks(q.x,0.3,q.z,0xffb020,14,0,1,0);}}}}
+  // Supercritical
+  if(ZSV.core){const on=zsOn('core'),w=on?scAt(t):null,V=ZSV.core,vis=!!w&&w.ph===2;V.ring.visible=V.wall.visible=vis;
+    if(vis){const r=Math.max(0.5,w.r),a=1-0.6*w.r/ZS.SC_RMAX;V.ring.scale.set(r,r,1);V.ring.material.opacity=0.9*a;V.wall.scale.set(r,1,r);V.wall.material.opacity=0.55*a;}
+    const fz=MFV.fo&&MFV.fo.zones;if(fz&&MF.rad)MF.rad.zones.forEach((q,i)=>{if(q.c&&fz[i])fz[i].scale.setScalar(on?ZS.SC_ZR/q.r:1);});
+    if(on&&edge('sc',w.n*4+w.ph)){if(w.ph===1){mfSfx('alarm',0,0,0.6,{rate:0.8});zrCap('Reactor supercritical','Get under a decon shower');}
+      else if(w.ph===2){mfSfx('roll',0,0,0.7,{rate:0.5});spawnSparks(0,6.4,0,0xd8ff60,24,0,2,0);}}}
   // Fallout Rain
   if(ZSV.rain){const on=zsOn('rain'),r=on?rainAt(t):null,V=ZSV.rain,M4=ZSV.m4||(ZSV.m4=new THREE.Matrix4()),E=ZSV.eu||(ZSV.eu=new THREE.Euler());let n=0;
     for(let j=0;j<6;j++){const M=V.marks[j],c=r&&r.ph<2?Z.rainC[r.pick[j>>1]]:null;M.disc.visible=M.ring.visible=!!c;if(!c)continue;const sg=j&1?-1:1,x=sg*c[0],z=sg*c[1],U=M.disc.userData.U;
@@ -10564,6 +10570,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>
