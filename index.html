@@ -392,6 +392,20 @@ body.touch .stabhint{display:none}
 #lockhint{left:50%;top:58%;transform:translateX(-50%);font-size:19px;border:1px solid var(--accent);background:var(--panel);padding:6px 14px;border-radius:5px}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto}
 #endscr{background:rgba(6,5,14,.62);z-index:11;overflow-y:auto;align-items:flex-start}
+#khend{background:rgba(6,5,14,.7);z-index:11;overflow-y:auto}
+#khend .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:center}
+#khmedal{font:700 15px var(--mono);letter-spacing:.18em;padding:5px 14px;border-radius:999px;border:2px solid currentColor}
+#khtitle{font-family:var(--display);font-size:clamp(30px,6vw,46px);letter-spacing:.05em;text-transform:uppercase;line-height:1}
+#khend.ok #khtitle{color:#ffd34d}#khend.fail #khtitle{color:#ff6a5a}
+#khmedal.gold{color:#ffd34d}#khmedal.silver{color:#dfe6ee}#khmedal.bronze{color:#e09a5c}#khmedal.down{color:#ff6a5a}
+#khtime{font-size:30px;color:var(--fg)}#khtime small{font-size:16px;color:var(--muted);margin-left:8px}
+#khsub{margin:0;font-size:18px;color:var(--fg)}
+#khstats{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:14px}#khstats b{color:var(--fg);font:600 16px var(--mono);margin-right:4px}
+#khbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:6px}
+#khbtns .btn{flex:1 1 180px;min-height:52px;font-size:19px}#khbtns .btn:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+#khbtns .btn:focus-visible,#khbtns .btn.pad{outline:3px solid var(--accent);outline-offset:3px}
+body.ended #khhud{display:none!important}
+#khnote{margin:0;color:var(--muted);font-size:14px;min-height:1.1em}
 #endcol{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%)}
 #endcol>.hud{position:static;transform:none;left:auto;top:auto;width:100%;box-sizing:border-box}
 #endbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
@@ -875,6 +889,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 </div>
 <div class="hud" id="lockhint" hidden>Click to aim · <span id="lockmode"></span></div>
 
+<div class="overlay" id="khend" hidden role="dialog" aria-label="Kill house result"><div class="khpanel"><div id="khmedal"></div><b id="khtitle"></b><div id="khtime" class="num"></div><p id="khsub"></p><div id="khstats"></div><div id="khbtns"><button class="btn primary" type="button" id="khagain">Try again</button><button class="btn" type="button" id="khlock">Return to Locker</button></div><p id="khnote"></p></div></div>
 <div class="overlay" id="endscr" hidden role="dialog" aria-label="Match over"><div id="endcol"><div id="endbtns"><button class="btn primary" type="button" id="eagain">Play again</button><button class="btn" type="button" id="ereplay" hidden>Replay week</button><button class="btn" type="button" id="emenu">Main menu</button></div><p id="endnote"></p><p id="endcr" hidden></p></div></div>
 <div class="overlay" id="down" hidden>
   <h2>Downed</h2>
@@ -6156,14 +6171,14 @@ function khRoom(r,v){v=v|0;KH.room=r;KH.wave=v;const L=khL(),fx=L.x[r],fz=L.dz[r
     let ux=fx-x,uz=fz-z;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;it.yaw=Math.atan2(ux,uz);it.ax=-uz;it.az=ux;it.g.rotation.y=it.yaw;it.g.position.y=-1.6;
     if(it.ns)it.g.traverse(o=>{if(o.isMesh&&Array.isArray(o.material))o.material=[o.material[0],khMats().ns,khMats().ns];});}}
 function khWaves(r){let n=0;for(const q of khL().r[r])n=Math.max(n,(q.v|0)+1);return n;}
-function khStop(){if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;for(const it of [...RG.list])if(it.kh!=null)rgRemove(it);
+function khStop(){khEndHide();if(!KH.on&&!KH.grp)return;KH.on=false;KH.go=false;KH.room=-1;for(const it of [...RG.list])if(it.kh!=null)rgRemove(it);
   for(const z of KH.zs){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}KH.zs.length=0;khFree();rebuildGrid();renderer.shadowMap.needsUpdate=true;$('khhud').hidden=true;}
 /* lay=a layout id to run (the Sandbox picker's when left out; 'random' picks one) */
 function khStart(lay){if(!rgOn())return;khStop();lay=typeof lay==='string'?lay:KH.sel;if(lay==='random')lay=KH_LAYOUTS[Math.floor(Math.random()*KH_LAYOUTS.length)].id;
   KH.L=KH_LAYOUTS.find(l=>l.id===lay)||KH_LAYOUTS[0];
   const go=()=>{if(!rgOn())return;khStop();rgClear();zClear();if(S)S.armed=null;khBuild();
     KH.on=true;KH.go=false;KH.t=0;KH.ns=0;KH.done=null;KH.fail='';KH.room=-1;KH.wave=0;const P=sbMe();if(P){if(P.st!=='alive'){P.st='alive';P.hp=100;}rgHome(P);me.x=P.x;me.z=P.z;me.y=0;me.vx=me.vy=me.vz=0;me.yaw=-Math.PI/2;me.pitch=0;}
-    toggleSB(false);khHud(true);};
+    RG.shots=RG.hits=0;RG.read='';KH.endShown=false;khEndHide();toggleSB(false);khHud(true);};
   if(MAP.id!=='yard'&&net.mode==='solo'){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';readMenu();restartMatch();toggleSB(true);setTimeout(go,0);}else go();}
 /* a hit on a kill house prop (called from rgDeliver once a board is hit or a dummy drops) */
 function khHit(it){if(it.downT>=1e8)return;it.downT=1e9;it.dead=true;
@@ -6185,7 +6200,7 @@ function khTick(dt){if(!KH.on)return;
       if(KH.wave+1<khWaves(r)){khRoom(r,KH.wave+1);cf('Next wave');}
       else if(r<n-1){const d=KH.doors[r+1];d.open=true;d.y1=0;rebuildGrid();renderer.shadowMap.needsUpdate=true;khRoom(r+1,0);cf('Room clear');}
       else khFinish();}}
-  if(KH.done)KH.doneT+=dt;khHud();}
+  if(KH.done){KH.doneT+=dt;if(!KH.endShown&&KH.doneT>(KH.done.fail?1.6:1.1)){KH.endShown=true;khEndShow();}}khHud();}
 /* a Locker trial's gold time gets 3 s tighter for each upgrade level past the first (never under 70% of the layout's) */
 function khGold(){const g=khL().g;return KH.trial?Math.max(Math.round(g*0.7),g-3*(KH.trial.lv-1)):g;}
 function khMedal(t){return t<=khGold()?'gold':t<=Math.max(khL().s,khGold())?'silver':'bronze';}
@@ -6218,6 +6233,45 @@ function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok
   if(T.ok){ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[T.k]=Math.max(ZCAMP.lk[T.k]|0,T.lv);feed(`${ZLOCK[T.k].n} level ${T.lv} earned`);}else feed(`${ZLOCK[T.k].n} level ${T.lv} lost`);zcSave();}
 /* leaving the match: put the menu's map back, end any Locker trial (a run left unfinished is lost), back to the Locker */
 function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
+/* the end screen: success (gold in a Locker trial) or failure, with Try again (pays the entry again; greyed out when you
+   can't afford it) and Return to Locker. Sandbox runs get Run again and Back to the range. Mouse, touch, keys and pad. */
+const KHE={i:0};
+function khEndShow(){const el=$('khend'),D=KH.done,T=KH.trial,L=khL();if(!el||!D)return;
+  const fail=!!D.fail||(T?!T.ok:D.md==='bronze'),md=D.fail?'down':D.md,G=khGold(),acc=RG.shots?Math.round(100*Math.min(RG.hits,RG.shots)/RG.shots):0;
+  el.className='overlay '+(fail?'fail':'ok');
+  $('khmedal').className=md;$('khmedal').textContent=D.fail?'WENT DOWN':md.toUpperCase();
+  $('khtitle').textContent=T?(T.ok?'Upgrade earned':'Run failed'):(D.fail?'Run over':md==='gold'?'Gold run':'Run complete');
+  const tm=D.fail?KH.t:D.tot;$('khtime').innerHTML=`${tm.toFixed(2)} s<small>${D.fail?'before you went down':md==='gold'?`gold under ${G} s`:`${(tm-G).toFixed(2)} s off gold (${G} s)`}</small>`;
+  let sub='';if(T){const U=ZLOCK[T.k],mx=T.ok&&T.lv>=U.cost.length;
+    sub=T.ok?`${U.n} level ${T.lv} is yours${mx?' · now maxed':''}`:`${U.n} level ${T.lv} lost · `+(T.ref?`${T.ref} of ${T.cost} Credits back`:`${T.cost} Credits lost`);}
+  else sub=`${L.n}`+(D.pb&&!D.fail?' · new best':'');
+  $('khsub').textContent=sub;
+  const st=[[KH.ns,`don't-shoot hit${KH.ns===1?'':'s'}${KH.ns?` (+${KH.ns*KH.pen} s)`:''}`],[acc+'%','accuracy'],[L.n,'']];st[2][1]='';
+  if(T)st.push([(ZCAMP.cr|0).toLocaleString('en-US'),'Credits in your Locker']);
+  $('khstats').replaceChildren(...st.map(([a,b])=>{const d=document.createElement('span'),x=document.createElement('b');x.textContent=a;d.append(x,document.createTextNode(b));return d;}));
+  const ag=$('khagain'),lk=$('khlock');let note='';
+  if(T){ag.hidden=!fail;const cost=T.cost,have=ZCAMP.cr|0;ag.textContent=`Try again · ${cost} Credits`;ag.disabled=have<cost;lk.textContent='Return to Locker';
+    if(fail&&have<cost)note=`You need ${cost} Credits to try again; you have ${have.toLocaleString('en-US')}. Win more in Zombie Rumble.`;}
+  else{ag.hidden=false;ag.disabled=false;ag.textContent='Run again';lk.textContent='Back to the range';}
+  $('khnote').textContent=note;lk.classList.toggle('primary',!fail||ag.disabled||!T);ag.classList.toggle('primary',fail&&!ag.disabled||!T);
+  el.hidden=false;document.body.classList.add('ended');closeWheel(false);WH.auto=false;touchRelease();kbReleaseAll();
+  if(!$('pause').hidden){$('pause').hidden=true;toggleSettings(false);}if(locked)document.exitPointerLock();
+  khEndFocus(0,!!PAD.on);}
+function khEndHide(){const el=$('khend');if(!el||el.hidden)return;el.hidden=true;if($('endscr').hidden)document.body.classList.remove('ended');for(const b of $('khbtns').children)b.classList.remove('pad');}
+function khEndFocus(i,pad){const bs=[...$('khbtns').children].filter(b=>!b.hidden&&!b.disabled);if(!bs.length)return;KHE.i=(i+bs.length)%bs.length;
+  for(const b of $('khbtns').children)b.classList.toggle('pad',!!pad&&b===bs[KHE.i]);try{bs[KHE.i].focus({preventScroll:true});}catch(e){}}
+/* Try again: pay the same entry again and rerun the same kill house at once */
+function khAgain(){const T=KH.trial;blip(660,0.05,0.03,false,'ui');
+  if(!T){khEndHide();khStart(khL().id);autoLock(true);return;}
+  if((ZCAMP.cr|0)<T.cost)return;ZCAMP.cr=(ZCAMP.cr|0)-T.cost;ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,md:'left',at:Date.now()};zcSave();
+  T.done=false;T.ok=false;T.ref=0;const P=sbMe();if(P){P.hp=100;P.st='alive';}khEndHide();khStart(khL().id);autoLock(true);}
+function khToLocker(){blip(520,0.05,0.03,false,'ui');if(KH.trial){leaveMatch();return;}khEndHide();khStop();rgDefault();}
+$('khagain').addEventListener('click',()=>{if(!$('khagain').disabled)khAgain();});$('khlock').addEventListener('click',khToLocker);
+document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.code;
+  if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i-1,true);}
+  else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i+(e.shiftKey&&c==='Tab'?-1:1),true);}
+  else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const b=[...$('khbtns').children].filter(b=>!b.hidden&&!b.disabled)[KHE.i];if(b)b.click();}
+  else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
 function khUI(el,mk){el.append(mk('h3','','Kill house'));
   const L=KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0],sv=khSave();
   const ll=mk('label','');ll.append(document.createTextNode('Layout'));const ls=document.createElement('select');
@@ -8132,6 +8186,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.13.1',d:'2026-12-11',t:'Kill house results screen',n:[
+    'Every kill house run now ends on a results screen: your medal, time, how far off gold you were, don\'t-shoot hits and accuracy, and what you earned or lost.',
+    'Failed a Locker run? Try again pays the entry once more and restarts the same kill house at once. It is greyed out when you can\'t afford it.',
+    'Return to Locker takes you straight back to your upgrades. Works with mouse, touch, keyboard and controller.']},
   {v:'0.13.0',d:'2026-12-10',t:'Kill houses: earn your Locker upgrades',n:[
     'Locker upgrades are now earned in kill houses: timed runs through walled rooms of pop-up targets, dummies and Revenants.',
     'Pay the upgrade\'s Credits to start the run. Gold earns the upgrade, silver gives half the Credits back, and bronze, going down or leaving loses them.',
@@ -8550,7 +8608,7 @@ function toggleSettings(force){const el=$('settings');const open=force!==undefin
 let pauseAt=0;
 function inPlay(){return !!S&&$('menu').hidden;}
 function autoLock(gesture){if(inPlay()&&!locked&&$('pause').hidden&&!otherOverlay())grabMouse(gesture);}
-function otherOverlay(){return !$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
+function otherOverlay(){return !$('khend').hidden||!$('endscr').hidden||!$('settings').hidden||!$('sbpanel').hidden||!$('dead').hidden||!$('zrint').hidden;}
 function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$('pause').hidden=false;mmPauseRow();pauseAt=performance.now();
   for(const k in keys)keys[k]=false;mouseDown=false;adsDown=false;if(locked)document.exitPointerLock();
   restartArm=0;restartUI();
@@ -8993,7 +9051,7 @@ function padScope(){
   if(INTRO.on)return 'intro';
   for(const id of ['cloudAsk','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
   if(!$('menu').hidden){if(MS.open)return $('mapscr');return !$('mpanel').hidden?$('mpanel'):$('menu');}
-  for(const id of ['endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
+  for(const id of ['khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
   if(WH.open)return 'wheel';
   for(const id of ['zrint','dead'])if(!$(id).hidden)return $(id);
   return null;}
