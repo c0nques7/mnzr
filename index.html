@@ -512,6 +512,7 @@ body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ende
 .mpbar #netstatus{text-align:right;text-shadow:0 1px 3px #000}
 #mpgo{width:100%;margin-top:0;white-space:nowrap}
 @media (max-height:620px){#zrweeks{grid-template-columns:1fr 1fr}.zwk{min-height:36px}.mside .mseg{flex-wrap:nowrap}.mside .mseg>span{width:5.4em;margin:0}.mccap{display:none}.mcd b{font-size:clamp(17px,4vh,24px)}.mctag{font-size:10.5px;letter-spacing:.14em}.mcards{justify-content:flex-start}.mcd[aria-checked=true]{transform:translateX(5px)}#mpgo{font-size:19px;padding:7px}.mseg button{min-height:32px;padding:4px 6px;font-size:13px}.mcpip i{width:6px;height:12px}}
+@media (max-height:540px){.zwk span{display:none}.zwk{min-height:30px;justify-content:center}.zwk.zwintro{min-height:28px}}
 @media (max-height:440px){.zwk span{display:none}.zwk{min-height:30px;justify-content:center}.zwk.zwintro{min-height:28px}.mside{gap:6px;padding:8px 10px}.mshd2 .mctag{display:none}.mcol{gap:5px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.mctag{display:none}.mcd{padding:5px 12px 5px 14px}.mcd b{font-size:18px}.mcpip{top:50%;transform:translateY(-50%)}.mcards{gap:4px}.mphd .btn{padding:4px 10px;min-height:0}.mphd .msti b{font-size:18px}.mphd .msti span{display:none}.mpopts,#msetup,.mpp{gap:5px}.mseg button{min-height:28px}#mpgo{font-size:17px;padding:5px}}
 /* portrait phones: scene on top, the cards in a band along the bottom */
 @media (max-aspect-ratio:9/10){.mpanel{flex-direction:column;justify-content:flex-end;align-items:stretch;background:linear-gradient(0deg,rgba(10,7,20,.92) 0%,rgba(10,7,20,.75) 45%,rgba(10,7,20,0) 62%)}
@@ -993,6 +994,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
           <select id="zrlen" hidden><option value="1">Full</option><option value="0">Short</option></select>
           <div id="zrweeks" role="radiogroup" aria-label="Week" hidden></div>
           <div class="mseg" id="zrseg" data-for="zrlen" role="radiogroup" aria-label="Broadcast length" hidden><span>Length</span><button type="button" role="radio" data-v="1">Full · 25 min</button><button type="button" role="radio" data-v="0">Short · 10 min</button></div>
+          <select id="zrdif" hidden><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option><option value="3">Brutal</option></select>
+          <div class="mseg" id="zrdseg" data-for="zrdif" role="radiogroup" aria-label="Revenant difficulty" hidden><span>Threat</span><button type="button" role="radio" data-v="0">Easy</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="2">Hard</button><button type="button" role="radio" data-v="3">Brutal</button></div>
           <select id="zrcarry" hidden><option value="1">Carry over</option><option value="0">Fresh start</option></select>
           <div class="mseg" id="zrcyseg" data-for="zrcarry" role="radiogroup" aria-label="Build" hidden><span>Build</span><button type="button" role="radio" data-v="1" id="zrcy1">Carry over</button><button type="button" role="radio" data-v="0">Fresh start</button></div>
           <div class="mseg" id="teamseg" data-for="teampref" role="radiogroup" aria-label="Team"><span>Team</span><button type="button" role="radio" data-v="-1">Auto</button><button type="button" role="radio" data-v="0" class="t0">Blue</button><button type="button" role="radio" data-v="1" class="t1">Orange</button></div>
@@ -6343,10 +6346,19 @@ const ZTYPES={
   jugg:{name:'The Juggernaut',hp:'zJgHp',spd:'zJgSpd',dmg:'zJgDmg',wind:0.7,cd:1.6,lean:0.05,tint:0x59606a,eye:0xff3030,size:1.9,boss:1},
   /* the Week 2 headliner: a swollen Spitter queen (zMatriTick); splits into two daughters at 66% and again at half a daughter's health (z.gen 0-2, z.gs scales her) */
   matri:{name:'The Matriarch',hp:'zMaHp',spd:'zMaSpd',dmg:'zMaDmg',wind:0.6,cd:1.4,lean:-0.18,tint:0x8aa284,eye:0x9dff3c,size:1.7,boss:1,spit:1}};
+/* Zombie Rumble difficulty: scales the Revenants (health, speed, damage), how many a wave sends, how often elites rise, the headliner's
+   health, and the Credits/XP a run pays. Bot partners keep their own Bots skill. The host's pick rides in S.zr.dif (old hosts: Normal);
+   in the Sandbox range the Range tab's Difficulty (ZB.dif) applies to anything spawned there. */
+const ZDIFF=[{n:'Easy',hp:0.75,spd:0.9,dmg:0.6,cnt:0.8,boss:0.7,el:0,elM:0.5,rw:0.75},
+  {n:'Normal',hp:1,spd:1,dmg:1,cnt:1,boss:1,el:0,elM:1,rw:1},
+  {n:'Hard',hp:1.3,spd:1.08,dmg:1.35,cnt:1.2,boss:1.35,el:0.05,elM:1.3,rw:1.4},
+  {n:'Brutal',hp:1.65,spd:1.15,dmg:1.75,cnt:1.4,boss:1.75,el:0.1,elM:1.6,rw:1.8}];
+function zDifI(){const i=S&&S.zr?S.zr.dif:SB.on?ZB.dif:1;return i>=0&&i<=3?i|0:1;}
+function zDif(){return ZDIFF[zDifI()];}
 function zSize(z){return ZTYPES[z.t].size*(z.elite?1.12:1)*(z.gs||1);}
 function zEye(z){return z.elite?(ZMOD[z.mod]||{eye:0xffd040}).eye:ZTYPES[z.t].eye;}
 function zA(z){const T=ZTYPES[z.t];return T.boss?T.name:'a '+T.name;}
-function zStat(z,k){const v=CFG[ZTYPES[z.t][k]];return k==='spd'&&zrAct('fast')?v*1.2:v;}
+function zStat(z,k){const v=CFG[ZTYPES[z.t][k]]*(k==='spd'?zDif().spd:1);return k==='spd'&&zrAct('fast')?v*1.2:v;}
 const ZV=0.07;/* the old body voxel size; loose debris that isn't from a body part still uses it */
 const ZREG={head:{name:'head',f:0.75,kill:1},torso:{name:'body',f:1,kill:1},armL:{name:'left arm',f:0.45},armR:{name:'right arm',f:0.45},legL:{name:'left leg',f:0.6},legR:{name:'right leg',f:0.6}};
 /* how each type looks: skin, clothes (one of each list per Revenant), how far the sleeves and trousers reach */
@@ -6597,7 +6609,7 @@ function zWaypoint(z){let c=cellOf(z.x,z.z);if(blocked[c[0]*GD+c[1]])c=nearestFr
   return{x:wx,z:wz};}
 function zSpawn(t,x,z,yaw,elite,mod,fid){if(mod)elite=true;if(ZB.list.length>=ZB.cap){const old=ZB.list.find(q=>q.st==='dead');if(!old)return null;zRemove(old);}
   if(!freeAt(x,z)){const c=nearestFree(...cellOf(x,z));x=c[0]-50+0.5;z=c[1]-20+0.5;}
-  const T=ZTYPES[t],hp=Math.round(CFG[T.hp]*(elite?2.2:1)*(S&&S.mode==='zr'&&zrAny('rg')?1.25:1)),id=fid!=null?fid:++ZB.id,sd=zHash(id,13,29)*100;
+  const T=ZTYPES[t],hp=Math.round(CFG[T.hp]*(T.boss?zDif().boss:zDif().hp)*(elite?2.2:1)*(S&&S.mode==='zr'&&zrAny('rg')?1.25:1)),id=fid!=null?fid:++ZB.id,sd=zHash(id,13,29)*100;
   const zo={id,t,x,z,y:0,vx:0,vz:0,kvx:0,kvz:0,yaw:yaw==null?Math.random()*Math.PI*2:yaw,hp,max:hp,st:'rise',riseT:0.7,wind:0,cd:0,slow:0,flinch:0,
     wp:null,wpT:Math.random()*0.15,ph:zHash(id,5,19)*6,seed:sd,prog:{x,z,t:0},esc:null,deadT:0,headOff:false,flash:0,groanT:1+Math.random()*4,spd:0,atkK:0,fall:1,elite:!!elite,mod:mod||null,shield:mod==='sh'?CFG.zShieldHp:0};
   zBody(zo);if(T.legless)for(const r of ['legL','legR']){zo.reg[r].gone=true;zo.reg[r].hp=0;for(const q of ZR.regParts[r]){zo.cnt[q]=0;zo.vox[q].fill(0);zo.vd[q]=1;}}
@@ -6609,6 +6621,7 @@ function zOverClear(dt){const L=ZB.list;for(const z of L)if(z.st!=='dead'){z.st=
 function zRemove(z){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}
 function zClear(){ZB.list.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S)S.zac=undefined;}
 function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive')return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
+  {const m=zDif().dmg;if(m!==1)dmg=Math.max(1,Math.round(dmg*m));}
   if(S.mode==='zr'){dmg*=1-zrV(p,'ts');if(zrHas(p,'ex'))dmg*=1.25;if(p.rcN)dmg*=1+0.1*p.rcN;dmg*=1-0.04*zlv(p,'t');if(zrAct('glass'))dmg*=1.25;if(zrSet(p,'med'))dmg*=0.9;if(burst)dmg*=1-zrV(p,'bp');if(burst&&zrSet(p,'ark'))dmg*=0.75;dmg=Math.round(dmg);}
   p.hp-=dmg;p.ak=null;p.ap=0;
   if(S.mode==='zr'&&p.hp>0&&p.hp<30&&!p.edUsed&&zrV(p,'ed')){p.edUsed=1;p.hp=Math.min(zrMaxHp(p),p.hp+zrV(p,'ed'));feed(`An ORBIT drone patches ${p.name} up`);}
@@ -7167,6 +7180,9 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
   {const al=mk('label','');al.append(document.createTextNode('Spawn as'));const as=document.createElement('select');
     [['','Normal'],['el','Elite (gold)'],['sh','Shielded elite (blue)'],['sp','Splitter elite (violet)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;as.append(o);});
     as.value=ZB.as||'';as.addEventListener('change',()=>{ZB.as=as.value;});al.append(as);el.append(al);}
+  {const dl=mk('label','');dl.title='Zombie Rumble difficulty for Revenants spawned here: health, speed and damage (and the headliners\' health)';dl.append(document.createTextNode('Difficulty'));const ds=document.createElement('select');
+    ZDIFF.forEach((D,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${D.n} · ${Math.round(D.hp*100)}% health, ${Math.round(D.dmg*100)}% damage`;ds.append(o);});
+    ds.value=String(zDifI());ds.addEventListener('change',()=>{ZB.dif=+ds.value;});dl.append(ds);el.append(dl);}
   devKnob(el,'Horde size',1,ZB.cap,1,()=>ZB.horde,v=>{ZB.horde=v;},10);
   for(const [k,t,lo,hi,st] of [['zShHp','Shambler health',1,500,1],['zShSpd','Shambler speed (m/s)',0.3,6,0.1],['zShDmg','Shambler hit damage',0,100,1],
     ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
@@ -7224,9 +7240,9 @@ function zrCanContinue(){const Z=S&&S.mode==='zr'&&S.zr;if(!Z||!Z.won||S.range||
 function zcAdvance(){const n=((S&&S.zr&&S.zr.week)||1)+1;if(!ZWEEKS[n])return;MATCH.zrWeek=n;MATCH.zrCarry=true;MATCH.zrStart=null;ZCAMP.sel=n;zcSave();
   $('zrcarry').value='1';try{localStorage.setItem('za-zrcarry','1');}catch(e){}segSync();zcUI();modeCap();}
 /* a run ended: every client that played it records it */
-function zcRecord(Z,secs){const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
+function zcRecord(Z,secs){const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
   // Credits: 12 per wave or surge cleared, 1 per 4 Revenants you dropped, and a bonus for the week (Full 250, Short 120)
-  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1));ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
   zcSave();zcUI();lockUI();return Z.won&&!was;}
 /* the Locker: Credits buy permanent upgrades for Zombie Rumble only (never PvP). Levels live in ZCAMP.lk; the host reads each
    human's levels from their presence ('lk', one digit per upgrade in ZLOCKK order), so a guest's upgrades work online too. */
@@ -7276,7 +7292,7 @@ function lockOpen(on){const el=$('zrlocker');el.hidden=!on;if(on){lockUI();const
 function zcUI(){const el=$('zrweeks');if(!el)return;const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};const sel=zcSel();
   el.replaceChildren(...[1,2,3,4].map(n=>{const W0=ZWEEKS[n],w=ZCAMP.w[n]||{},open=zcOpen(n),play=zcPlayable(n),b=mk('button','zwk'+(n===sel?' on':''));b.type='button';
     b.setAttribute('role','radio');b.setAttribute('aria-checked',n===sel);b.disabled=!play;
-    const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
+    const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.hd!=null&&w.hd!==1&&ZDIFF[w.hd]?' on '+ZDIFF[w.hd].n:''}${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
     b.title=`Week ${n}: ${W0.n} · ${st}`;b.append(mk('b','',`${n} · ${W0.n}`),mk('span','',st));
     b.addEventListener('click',()=>{if(!play)return;ZCAMP.sel=n;zcSave();zcUI();modeCap();blip(980,0.022,0.012,false,'ui');});return b;}),
     (()=>{const b=mk('button','zwk zwintro');b.type='button';const w2=sel===2;b.append(mk('b','',w2?'Watch Week 2 intro':'Watch the intro'),mk('span','',w2?'Containment Week · cold open':'Draft Night · the broadcast opens'));b.addEventListener('click',()=>introStart(null,w2?2:1));return b;})());}
@@ -7500,9 +7516,9 @@ function zrStart(){S.center={own:-1,cap:-1,p:0};S.armed=null;S.tickets=[0,0];S.s
   const home=maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
   const awaySeg=short?2:3,away=maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
   S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:short?3:4,awaySeg,home,away,maps,
-    w:0,nw:0,ph:'pre',t:0,q:[],sp:0,left:0,kills:0,cleared:0,won:false,why:'',boss:null,offers:{},picked:{},ready:{},mine:{A:0,B:0},drops:[],di:0,crT:0,carry:wk>=2&&MATCH.zrCarry?1:0,cyd:{}};
+    w:0,nw:0,ph:'pre',t:0,q:[],sp:0,left:0,kills:0,cleared:0,won:false,why:'',boss:null,offers:{},picked:{},ready:{},mine:{A:0,B:0},drops:[],di:0,crT:0,carry:wk>=2&&MATCH.zrCarry?1:0,cyd:{},dif:MATCH.zrDif>=0&&MATCH.zrDif<=3?MATCH.zrDif|0:1};
   zClear();ZB.kills=0;ZB.hunt=true;ZB.endless=false;for(const p of S.players){p.team=0;p.k=0;p.d=0;p.fv=0;p.cards=[];p.dropW=null;p.sw=null;}
-  zrSeg(1);}
+  zrSeg(1);if(S.zr.dif!==1)feed(`Difficulty: ${ZDIFF[S.zr.dif].n}`);}
 /* a segment starts: its map (switching for the away broadcast or tour stop), everyone up, healed and home */
 function zrSeg(n){const Z=S.zr;Z.act=n>1&&Z.dirOn&&Z.dir?Z.dir:null;Z.dir=null;Z.dirOn=0;Z.seg=n;Z.w=0;Z.nw=Z.len==='short'?2:3;Z.ph='pre';Z.t=S.phase==='buy'?0:5;Z.q=[];Z.boss=null;Z.offers={};Z.picked={};Z.ready={};Z.mine={A:0,B:0};Z.drops=[];
   const id=(Z.maps&&Z.maps[n-1])||(n===Z.awaySeg?Z.away:Z.home);if(id!==MAP.id){zClear();setMap(id);S.mft=0;}S.map=MAP.id;
@@ -7519,7 +7535,7 @@ function zrQueue(c){const q=[];for(const t in c)for(let i=0;i<c[t];i++)q.push(t)
   for(let i=q.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const k=q[i];q[i]=q[j];q[j]=k;}
   {const hd=q.slice(0,6),bl=hd.filter(t=>t==='bloat');if(bl.length){q.splice(0,6,...hd.filter(t=>t!=='bloat'));q.push(...bl);}}/* Bloaters never lead */
   return q;}
-function zrWave(n){const Z=S.zr;Z.w=n;Z.ph='wave';Z.sp=1;const c=zrWaveDef(Z.seg,n,Z.len==='short',Z.week);if(Z.act==='swarm')for(const k in c)c[k]=Math.round(c[k]*1.3);Z.q=zrQueue(c);Z.total=Z.q.length;
+function zrWave(n){const Z=S.zr;Z.w=n;Z.ph='wave';Z.sp=1;const c=zrWaveDef(Z.seg,n,Z.len==='short',Z.week);{const m=(Z.act==='swarm'?1.3:1)*zDif().cnt;if(m!==1)for(const k in c)c[k]=Math.round(c[k]*m);}Z.q=zrQueue(c);Z.total=Z.q.length;
 }
 /* where the next one rises: an open spot 14+ m from everyone still in the fight (about 24 m is best), out of their sight if it can */
 function zrSpot(far){const P=S.players.filter(p=>p.st!=='dead');let best=null,bs=-1e9;
@@ -7530,6 +7546,7 @@ function zrSpot(far){const P=S.players.filter(p=>p.st!=='dead');let best=null,bs
   return best;}
 function zrRise(t,elite,far){const Z=S.zr,boss=ZTYPES[t]&&ZTYPES[t].boss;if(!elite&&!boss&&Z.act==='elite'&&Math.random()<0.25)elite=true;
   // Week 2: from segment 2 about one in twelve rises elite on its own, and most Week 2 elites carry a modifier (Shielded or Splitter)
+  if(!elite&&!boss&&zDif().el&&Math.random()<zDif().el)elite=true;
   let mod=null;if((Z.week|0)>=2&&!boss){if(!elite&&Z.seg>=2&&Math.random()<0.08)elite=true;if(elite&&Math.random()<0.75)mod=Math.random()<0.5?'sh':'sp';}const c=(!far&&zsHatchSpot())||zrSpot(far);if(!c)return null;const P=S.players.filter(p=>p.st==='alive');let n=P[0]||S.players[0];for(const p of P)if(hyp(p.x,p.z,c.x,c.z)<hyp(n.x,n.z,c.x,c.z))n=p;
   return zSpawn(t,c.x,c.z,Math.atan2(-(n.x-c.x),-(n.z-c.z)),elite,mod);}
 /* everyone back up and healed (between waves and segments); anyone out of the fight comes back beside a partner */
@@ -7550,17 +7567,17 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
   if(zrAny('mn'))for(const k of ['A','B']){Z.mine[k]=Math.max(0,(Z.mine[k]||0)-dt);if(Z.mine[k]>0)continue;const s=SITES[k];
     if(ZB.list.some(o=>o.st==='walk'&&!ZTYPES[o.t].boss&&hyp(o.x,o.z,s.x,s.z)<2.2)){Z.mine[k]=12;const own=S.players.find(p=>zrHas(p,'mn'));zAoe(s.x,s.z,4,90,own);boom(s.x,s.z);feed(`Site ${k} blew under the horde`);}}
   let alive=0;for(const z of ZB.list)if(z.st!=='dead')alive++;
-  const cap=Math.min(ZB.cap-6,short?18:10+Z.seg*2+Z.w*3);
+  const cap=Math.min(ZB.cap-6,Math.round((short?18:10+Z.seg*2+Z.w*3)*Math.min(1.25,zDif().cnt)));
   if(Z.ph==='pre'){Z.t-=dt;if(Z.t<=0)zrWave(1);}
   else if(Z.ph==='wave'){Z.sp-=dt;
     if(Z.q.length&&Z.sp<=0&&alive<cap){if(zrRise(Z.q[0])){Z.q.shift();alive++;Z.sp=(0.3+Math.random()*0.6)*(Z.seg===1&&Z.w===1?1.5:1);}else Z.sp=0.25;}
     if(!Z.q.length&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.wave*(zrV(p,'sp')||1));}
       if(Z.w<Z.nw){Z.ph='break';Z.t=Z.act==='rush'?3:CFG.zrBreak;zrRegroup();}
       else if(Z.seg<Z.segs){Z.ph='surge';Z.t=(short?25:40)*(Z.act==='long'?1.6:1);Z.sp=0.5;zrRegroup();}
-      else{Z.ph='boss';Z.sp=4;zrRegroup();const m=(Z.week|0)===2,b=zrRise(m?'matri':'jugg',false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1));zBossHp(b);Z.bossMax=b.max;}}}}
+      else{Z.ph='boss';Z.sp=4;zrRegroup();const m=(Z.week|0)===2,b=zrRise(m?'matri':'jugg',false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1)*zDif().boss);zBossHp(b);Z.bossMax=b.max;}}}}
   else if(Z.ph==='break'){Z.t-=dt;if(Z.t<=0)zrWave(Z.w+1);}
   else if(Z.ph==='surge'){Z.t=Math.max(0,Z.t-dt);Z.sp-=dt;
-    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35))alive++;Z.sp=short?0.55:0.4;}
+    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35*zDif().elM))alive++;Z.sp=(short?0.55:0.4)/zDif().cnt;}
     if(Z.t<=0&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.surge*(zrV(p,'sp')||1));}zrInter();}}
   else if(Z.ph==='boss'){const fam=ZB.list.filter(o=>ZTYPES[o.t].boss&&o.st!=='dead'),b=fam[0]||ZB.list.find(o=>ZTYPES[o.t].boss);
     if(fam.length){Z.boss={hp:zBossLeft(fam),max:Math.round(Z.bossMax||b.reg.torso.max),n:fam.length};Z.sp-=dt;
@@ -7761,7 +7778,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   /* the co-op board: wave (and segment) | Revenants left, or the countdown between waves | your Favor; a bar fills as the wave dies */
   const t=Math.ceil(Z.t),live=S.phase==='live',buy=S.phase==='buy',cd=buy?Math.ceil(S.t):t;
   const W=Z.ph==='surge'?'Surge':Z.ph==='boss'?'Boss':`${Math.max(1,Z.w)}/${Z.nw}`;
-  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+`seg ${Z.seg||1}/${Z.segs}`+(Z.seg===Z.awaySeg?' away':'');
+  $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+`seg ${Z.seg||1}/${Z.segs}`+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
   const count=buy||live&&(Z.ph==='pre'||Z.ph==='break'||Z.ph==='inter'||(Z.ph==='surge'&&Z.t>0));
   $('zsL').textContent=count?cd:L;$('zsL').style.color=count?'var(--accent)':'';
   $('zsLl').textContent=buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
@@ -7981,7 +7998,8 @@ function unlocksBetween(L0,L1,wl0,wl1){const out=[];
   return out;}
 function xpAward(rec,fin){rec.done=rec.key;const xs=rec.xs;if(!xs)return null;const lines=[];
   for(const f in XPL)if(xs[f])lines.push([XPL[f],xs[f],xs[f]*XPV[f]]);
-  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);}
+  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
+    if(fin.zr&&fin.dif!=null&&ZDIFF[fin.dif]&&ZDIFF[fin.dif].rw!==1){const D=ZDIFF[fin.dif],sub=lines.reduce((a,l)=>a+l[2],0),pc=Math.round((D.rw-1)*100);lines.push([`${D.n} difficulty ${pc>0?'+':'−'}${Math.abs(pc)}%`,'',Math.round(sub*(D.rw-1))]);}}
   const total=lines.reduce((a,l)=>a+l[2],0);if(!total)return null;
   const b=lvlOf(PROG.xp),wl0={},wl1={},wg={};for(const k of WKEYS)wl0[k]=wlvlOf(PROG.wxp[k]);
   PROG.xp+=total;for(const k of WKEYS){const g=(xs.w&&xs.w[k])|0;if(g>0){PROG.wxp[k]+=g;wg[k]=g;}wl1[k]=wlvlOf(PROG.wxp[k]);}PROG.n++;
@@ -8000,14 +8018,14 @@ function xpTick(){
   XPR.prev=XPR.xs=JSON.parse(JSON.stringify(cur));XPR.team=P.team;if(S.phase==='live')XPR.live=key;
   if(S.phase==='over'&&XPR.done!==key&&XPR.live===key){
     const dm=S.mode==='dm',w=dm?(S.last?S.last.team:-1):S.score[0]>S.score[1]?0:1;
-    const res=xpAward(XPR,S.mode==='zr'?{won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
+    const res=xpAward(XPR,S.mode==='zr'?{won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1,dif:S.zr?S.zr.dif:1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
   if(S.phase!=='over')$('xpsum').hidden=true;
 }
 function xpFlush(){if(S&&!SB.on&&XPR.xs&&XPR.done!==XPR.key)xpAward(XPR,null);XPR.key='';XPR.xs=XPR.prev=null;$('xpsum').hidden=true;$('xptoast').replaceChildren();}
 function xpToast(t){const el=$('xptoast');const sp=document.createElement('span');sp.textContent=t;el.append(sp);while(el.children.length>4)el.firstChild.remove();setTimeout(()=>sp.remove(),1700);}
 function xpShow(r){const el=$('xpsum');el.replaceChildren();const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const hd=mk('div','xph');hd.append(mk('b','','+'+fmtN(r.total)+' XP'),mk('span','',r.a.L>r.b.L?`Level ${r.b.L} → ${r.a.L}`:'Level '+r.a.L));el.append(hd);
-  const ul=mk('div','xpl');for(const [n,c,v] of r.lines){const row=mk('div');row.append(mk('span','',n+(c!==''?' ×'+c:'')),mk('b','','+'+fmtN(v)));ul.append(row);}el.append(ul);
+  const ul=mk('div','xpl');for(const [n,c,v] of r.lines){const row=mk('div');row.append(mk('span','',n+(c!==''?' ×'+c:'')),mk('b','',(v<0?'−':'+')+fmtN(Math.abs(v))));ul.append(row);}el.append(ul);
   const bar=mk('div','xpbar'),fill=mk('i');bar.append(fill);el.append(bar);
   const f0=r.a.L>r.b.L?0:r.b.need?r.b.into/r.b.need:1,f1=r.a.need?r.a.into/r.a.need:1;fill.style.width=(f0*100)+'%';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=(f1*100)+'%';}));
@@ -8169,7 +8187,7 @@ const MCARDS=[...document.querySelectorAll('#mcards .mcd')];
 /* mode screen: the cards and the Team / Bots buttons drive the hidden selects, so readMenu and saved settings work as before */
 function modeCap(){const v=$('modesel').value;$('modecap').textContent=capOf(v);
   for(const c of MCARDS){c.querySelector('.mccap').textContent=capOf(c.dataset.m);const on=c.dataset.m===v;c.setAttribute('aria-checked',on);c.tabIndex=on?0:-1;}
-  $('teamseg').hidden=v==='zr';$('zrseg').hidden=v!=='zr';$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
+  $('teamseg').hidden=v==='zr';$('zrseg').hidden=v!=='zr';$('zrdseg').hidden=v!=='zr';$('zrweeks').hidden=v!=='zr';zcCarryUI(v);
   /* the picked mode's options open in the side panel to the right of the cards */
   const cd=MCARDS.find(c=>c.dataset.m===v);if(cd){$('msideT').textContent=cd.querySelector('b').textContent;$('msideTag').textContent=cd.querySelector('.mctag').textContent;$('mside').style.setProperty('--mc',cd.style.getPropertyValue('--mc'));if(cd.nextElementSibling!==$('mside'))cd.after($('mside'))/* options open right under the picked card */;}}
 function zcCarryUI(v){const n=zcSel(),on=v==='zr'&&n>=2,C=zcCarryFor(n),el=$('zrcyseg');el.hidden=!on;if(!on)return;
@@ -8185,12 +8203,22 @@ try{const mv=localStorage.getItem('za-mode');if(mv&&MODECAP[mv])$('modesel').val
 {let c=null;try{c=localStorage.getItem('za-zrcarry');}catch(e){}$('zrcarry').value=c==='0'?'0':'1';$('zrcarry').addEventListener('change',()=>{try{localStorage.setItem('za-zrcarry',$('zrcarry').value);}catch(e){}});}
 {let v=null;try{v=localStorage.getItem('za-zrlen');}catch(e){}$('zrlen').value=v==='0'||v==='1'?v:matchMedia('(pointer:coarse)').matches?'0':'1';
   $('zrlen').addEventListener('change',()=>{modeCap();try{localStorage.setItem('za-zrlen',$('zrlen').value);}catch(e){}});}
+/* Zombie Rumble difficulty (Revenants, not bots): Normal by default, remembered once picked */
+{let v=null;try{v=localStorage.getItem('za-zrdif');}catch(e){}$('zrdif').value=/^[0-3]$/.test(v||'')?v:'1';
+  $('zrdif').addEventListener('change',()=>{try{localStorage.setItem('za-zrdif',$('zrdif').value);}catch(e){}});}
 zcUI();modeCap();segSync();
 /* ---------- Updates island (main menu) ----------
    Published GitHub releases in c0nques7/mnzr feed this panel: tag = version, name = headline, body bullets = changes.
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.14.0',d:'2026-12-11',t:'Zombie Rumble difficulty',n:[
+    'Zombie Rumble has its own Difficulty: Easy, Normal, Hard or Brutal, picked beside Length. It changes the Revenants, not your bot partner (that is still the Bots setting).',
+    'Easy: Revenants have 75% health, hit for 60%, move a little slower, waves are 20% smaller and the headliner has 70% health. Pays 25% less Credits and XP.',
+    'Hard: 130% health, 135% damage, a bit faster, 20% bigger waves, more elites and a 135% headliner. Pays 40% more Credits and XP.',
+    'Brutal: 165% health, 175% damage, faster still, 40% bigger waves, elites everywhere and a 175% headliner. Pays 80% more Credits and XP.',
+    'Online, the host\'s difficulty is the one that counts. The week cards remember the hardest difficulty you cleared each week on.',
+    'Sandbox: the Range tab has a Difficulty picker for the Revenants you spawn there.']},
   {v:'0.13.2',d:'2026-12-11',t:'Rare guns at the intermission',n:[
     'The Zombie Rumble intermission weapon offer is now always a special gun: Rare, Epic or Legendary, with its boosts shown on the card. Rare costs 50 Favor, Epic 80, Legendary 120.',
     'Reroll now redraws the weapon offer along with the cards.',
@@ -8429,7 +8457,7 @@ $('mszin').addEventListener('click',()=>isoZoom(1.5));$('mszout').addEventListen
     if(pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0)isoZoom(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d;}
     else isoPan(dx,dy);});
   const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)M.classList.remove('drag');};M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);}
-function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr')MATCH.zrStart=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
+function readMenu(){const mv=SB.on?SB.mode:$('modesel').value;MATCH.range=SB.on&&mv==='range';if(mv!=='zr')MATCH.zrStart=null;if(MATCH.range){MATCH.mode='dm';MATCH.size=4;}else if(mv==='zr'){MATCH.mode='zr';MATCH.size=1;MATCH.zrWeek=zcSel();MATCH.zrLen=$('zrlen').value==='0'?'short':'full';MATCH.zrCarry=$('zrcarry').value!=='0';MATCH.zrDif=clamp(+$('zrdif').value|0,0,3);}else if(!/^dm[124]$/.test(mv)){MATCH.mode='zone';MATCH.size=2;}else{MATCH.mode='dm';MATCH.size=+mv.slice(2);}
   if(SB.on&&SB.test&&W[SB.test]){me.wPref=SB.test;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;}/* Workshop range test: that gun, without changing the saved menu pick */
   else if(W[$('wsel').value]){me.wPref=$('wsel').value;me.w=myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;try{localStorage.setItem('za-w',me.wPref);}catch(e){}}me.name=($('nick').value||'Player').replace(/[^\w .'-]/g,'').slice(0,16)||'Player';me.teamPref=+$('teampref').value;diffMul=+$('diff').value;try{localStorage.setItem('za-name',me.name);}catch(e){}}
 function enterGame(){updOpen(false,true);dioHide();camNear(0.03);if(MS.open){MS.open=false;isoScene(false);TOD.cur='';}$('mapscr').hidden=true;$('menu').classList.remove('mapon');$('menu').hidden=true;for(const id of ['topbar','mini','vitals','ammo','cross','netpill'])$(id).hidden=false;requestLock();blip(660,0.05,0.03,false,'ui');}
@@ -10233,7 +10261,7 @@ warmUI(0,'Compiling shaders…');
   const TOKEN='za-cloud-token',CLOUD_AT='za-cloud-at';
   /* Deliberately excludes za-relay (a shared link could repoint it at a third-party relay), dev/sandbox
      switches and the release cache. Values are strings because that is what localStorage stores. */
-  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-settab','za-intro','za-intro2','za-updseen'];
+  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-updseen'];
   let me=null,baseline='',busy=false,conflict=null;
   /* `at` of the cloud save this browser last synced with; uploads send it as `base` so the relay refuses (409) if another
      device saved since, instead of one device silently overwriting newer progress from another */
