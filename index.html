@@ -248,7 +248,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrcards{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:10px}
 /* small screens: zrFit() steps through f1..f3 until the intermission fits with no scroll (cards, Locker's 4th card and the gun drop) */
 #zrint{max-height:calc(100dvh - 16px)}
-#zrint.f1{padding:10px 12px;gap:6px;width:min(860px,calc(100vw - 12px))}#zrint.f1 .zih b{font-size:22px}#zrint.f1 .zih span{font-size:18px}#zrint.f1 p{font-size:13px}
+#zrint.f1{padding:10px 12px;gap:6px;width:min(860px,calc(100vw - 12px))}#zrint.f1 .zih b{font-size:22px}#zrint.f1 .zih span{font-size:18px}#zrint.f1 #zrfv{font-size:22px;padding:4px 10px}#zrint.f1 p{font-size:13px}
 #zrint.f1 #zrcards{gap:6px}#zrint.f1 .zcard{min-height:0;padding:7px 9px;gap:3px}#zrint.f1 .zcard b{font-size:18px}#zrint.f1 .zcard .zd{font-size:13px;line-height:1.25}
 #zrint.f1 .zcard .zst{font-size:11.5px;padding-top:3px;line-height:1.25}#zrint.f1 .zcard .zc{font-size:12px}#zrint.f1 .zcard .zr{font-size:10.5px}#zrint.f1 .zg{width:22px;height:22px;border-radius:5px}
 #zrint.f1 .zcard .zsp b{font-size:13px}#zrint.f1 .zcard .zsp span{font-size:10px}
@@ -274,7 +274,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrdir{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px dashed rgba(255,194,61,.55);border-radius:8px;background:rgba(255,194,61,.06)}
 #zrdir div{display:flex;flex-direction:column;gap:2px}#zrdir .zdh{font-size:12px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.08em}#zrdir b{font-family:var(--display);font-size:22px}#zrdir #zrdirD{font-size:15px;color:var(--muted)}
 #zrdir .btn{min-height:44px;padding:8px 18px;font-size:16px}#zrdir .btn.on{border-color:var(--warn);color:var(--warn)}
-#zrint .zib{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
+#zrint .zib{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#zrfv{display:inline-flex;align-items:baseline;gap:8px;padding:6px 14px;border:1px solid rgba(255,194,61,.55);border-radius:10px;background:rgba(255,194,61,.12);color:#ffc23d;font-size:28px;font-weight:800;line-height:1;text-shadow:0 0 12px rgba(255,194,61,.45)}#zrfv small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
 #zrheld{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:min(520px,calc(100vw - 32px));margin:3px auto 0}
 .zrcd.set{font-weight:700;background:rgba(0,0,0,.6);border-color:var(--hc);color:var(--hc)}
 .zrcd .zg{width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px;box-shadow:none}
@@ -853,7 +853,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
 <div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
-<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
+<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
 <div class="hud" id="xpsum" hidden aria-live="polite"></div>
@@ -7825,7 +7825,8 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
   const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
   const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
-  $('zrintS').textContent=pk?`Favor ${fv}. Buy another card, reroll, or ready up for segment ${Z.seg+1}${nxt}`:`Segment ${Z.seg} survived. The patrons are bidding: take one card, free · Favor ${fv}`;
+  $('zrintS').textContent=pk?`Buy another card, reroll, or ready up for segment ${Z.seg+1}${nxt}`:`Segment ${Z.seg} survived. The patrons are bidding: take one card, free`;
+  {const f=$('zrfv');f.replaceChildren(String(fv));const l=document.createElement('small');l.textContent='Favor';f.append(l);}
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const who=gift&&pk?mate:P,held=h=>([...new Set(who.cards||[])].filter(q=>ZCARDS[q]&&ZCARDS[q].h===h).length);
   $('zrcards').replaceChildren(...of.map((id,i)=>{const c=ZCARDS[id],cost=ZCOST[c.r],lv=zrLv(who,id),mx=lv>=zCap(id),missReq=!!(c.req&&!zrLv(who,c.req)),no=rd||mx||missReq||(pk?fv<cost:c.r===4),b=mk('button','zcard r'+c.r);b.type='button';
@@ -8193,7 +8194,8 @@ const UPDATES=[
   {v:'0.13.2',d:'2026-12-11',t:'Rare guns at the intermission',n:[
     'The Zombie Rumble intermission weapon offer is now always a special gun: Rare, Epic or Legendary, with its boosts shown on the card. Rare costs 50 Favor, Epic 80, Legendary 120.',
     'Reroll now redraws the weapon offer along with the cards.',
-    'The intermission timer is 10 seconds longer (40 s).']},
+    'The intermission timer is 10 seconds longer (40 s).',
+    'Your Favor now shows in bold gold right beside the Reroll button.']},
   {v:'0.13.1',d:'2026-12-11',t:'Kill house results screen',n:[
     'Every kill house run now ends on a results screen: your medal, time, how far off gold you were, don\'t-shoot hits and accuracy, and what you earned or lost.',
     'Failed a Locker run? Try again pays the entry once more and restarts the same kill house at once. It is greyed out when you can\'t afford it.',
