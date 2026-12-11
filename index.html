@@ -1250,7 +1250,7 @@ const MAPS={
     cover:[[25.5,-10.5,2,2,2.5],[25.5,10.5,2,2,2.5],[22,-4.6,4,1.2,2.5],[22,4.6,4,1.2,2.5],[18.5,-8,1.5,2.5,1],[18.5,8,1.5,2.5,1],
       [10,14,2,3,2.5],[12,-1.5,1.2,4,2.5],[16,6.5,2.5,1.5,1],[30,13,2,2,2.5],[30,-13,2,2,2.5],[30,4.5,2,2,1],[30,-4.5,2,2,1],[6,-9.5,3,1.2,2.5],[28,-2,2,2,1]],
     single:[[-4.5,4.6,4,1.2,1],[4.5,-4.6,4,1.2,1]],
-    crane:{x:0,z:[-8.5,0,8.5],w:2.4,d:4.5,h:2.6},zs:{drop:1}},/* a crane carries one container between three lane slots (see craneAt) */
+    crane:{x:0,z:[-8.5,0,8.5],w:2.4,d:4.5,h:2.6,side:22},zs:{drop:1}},/* a crane carries one container between three lane slots (see craneAt) */
   foundry:{name:'Foundry',cap:'Steel walls split the middle into lanes.',sites:[24,11],
     theme:{title:'Molten Foundry',tag:'Furnace orange and coolant teal',low:0xff7a1a,high:0x19e3c4,wall:0xff4d0f,a:0xff7a1a,b:0x19e3c4,floor:0xffd6bd,bg:0x241008,hor:0x5c1c0a,mid:0x2a120c,hemi:0xe0a07f},
     solids:[[8,-6,12,1.2,3.2],[8,6,12,1.2,3.2]],
@@ -1316,12 +1316,13 @@ const MAP={id:''};
    - crane (Yard): one container (dyn box, never cover) sits in one of three lane slots, then is lifted, carried and lowered into another
    - pour (Foundry): the center channel |x|<x, |z|<z warns, then floods; standing on the floor in it burns (host), bots path around it
    - panes (Atrium): tall glass (wall boxes with .pane) that stops bullets but not sight; S.pane hp, S.paneR rebuild timers */
-const MF={crane:null,pour:null,panes:[],block:false,zs:null,rad:null,eh:null,chrono:null,orbit:null};
+const MF={crane:null,cranes:[],pour:null,panes:[],block:false,zs:null,rad:null,eh:null,chrono:null,orbit:null};
 const FO_RAIN_R=2.4;/* Fallout Rain circle radius (ZS.RAIN_R; zsBuild needs it before ZS exists) */
 const PANE_H=2.6,PANE_HP=150,PANE_REGEN=9,POUR_DPS=45;
 const CRANE_P=30,CRANE_HOLD=23,CRANE_LIFT=2,CRANE_MOVE=2.5,CRANE_UP=7;/* the drop takes the rest of the period (2.5 s) */
-function craneSlot(n){let s=1;for(let i=0;i<n;i++)s=(s+1+((Math.imul(i^0x5bd1,0x27d4eb2d)>>>15)&1))%3;return s;}
-function craneAt(t){const n=Math.floor(t/CRANE_P),u=t-n*CRANE_P,a=craneSlot(n),b=craneSlot(n+1),L=CRANE_HOLD+CRANE_LIFT,M=L+CRANE_MOVE;
+function craneSlot(n,sd){let s=1;for(let i=0;i<n;i++)s=(s+1+((Math.imul((i+(sd|0)*7919)^0x5bd1,0x27d4eb2d)>>>15)&1))%3;return s;}
+/* sd: each crane's own slot sequence (0 = the middle crane, as before) */
+function craneAt(t,sd){const n=Math.floor(t/CRANE_P),u=t-n*CRANE_P,a=craneSlot(n,sd),b=craneSlot(n+1,sd),L=CRANE_HOLD+CRANE_LIFT,M=L+CRANE_MOVE;
   if(u<CRANE_HOLD)return{ph:0,a,b,k:0,u,n};if(u<L)return{ph:1,a,b,k:(u-CRANE_HOLD)/CRANE_LIFT,u,n};if(u<M)return{ph:2,a,b,k:(u-L)/CRANE_MOVE,u,n};return{ph:3,a,b,k:(u-M)/(CRANE_P-M),u,n};}
 const POUR_P=40,POUR_WARN=29,POUR_ON=32;
 function pourAt(t){const u=t%POUR_P;return u<POUR_WARN?0:u<POUR_ON?1:2;}/* 0 off, 1 warning (3 s), 2 molten (8 s) */
@@ -1350,8 +1351,11 @@ function buildBoxes(id){const M=MAPS[id]||MAPS.yard;MAP.id=MAPS[id]?id:'yard';BO
   MF.orbit=null;if(M.orbit){const pads=[];for(const q of M.orbit.pads||[])for(const k of [1,-1])pads.push({x:k*q[0],z:k*q[1]});MF.orbit={pads,lanes:(M.orbit.lanes||[]).map(l=>[l[0],l[1]])};}
   M.cover.forEach(b=>{addBox(b[0],b[1],b[2],b[3],b[4]);addBox(-b[0],-b[1],b[2],b[3],b[4]);});
   (M.single||[]).forEach(b=>addBox(b[0],b[1],b[2],b[3],b[4]));
-  MF.crane=null;MF.panes.length=0;MF.pour=M.pour||null;MF.block=false;
-  if(M.crane){const C=M.crane;MF.crane={x:C.x,z:C.z,w:C.w,d:C.d,h:C.h,box:C.z.map((z,i)=>{addBox(C.x,z,C.w,C.d,i===1?C.h:0);const b=BOXES[BOXES.length-1];b.dyn=true;b.h0=C.h;return b;})};}
+  MF.crane=null;MF.cranes=[];MF.panes.length=0;MF.pour=M.pour||null;MF.block=false;
+  MF.cranes=[];if(M.crane){const C=M.crane,mk=(x,zs,off,sd,zr)=>{const c={x,z:zs,w:C.w,d:C.d,h:C.h,off,sd,zr,box:zs.map((z,i)=>{addBox(x,z,C.w,C.d,!zr&&i===1?C.h:0);const b=BOXES[BOXES.length-1];b.dyn=true;b.h0=C.h;if(zr)b.cr2=true;return b;})};MF.cranes.push(c);return c;};
+    MF.crane=mk(C.x,C.z,0,0,false);
+    /* Joe 2026-12-11: two more cranes over the midfield, Zombie Rumble and Endless only (S.mode 'zr'); staggered 10 s and 20 s behind the middle one */
+    if(C.side){mk(C.side,C.z.slice(),10,1,true);mk(-C.side,C.z.map(z=>-z),20,2,true);}}
   (M.panes||[]).forEach(q=>{for(const k of [1,-1]){addBox(k*q[0],k*q[1],q[2],q[3],PANE_H,1);const b=BOXES[BOXES.length-1];b.pane=MF.panes.length;b.h0=PANE_H;MF.panes.push(b);}});
   zsBuild(M);
   addBox(-51,0,2,44,WALL_H,1);addBox(51,0,2,44,WALL_H,1);addBox(0,-21,104,2,WALL_H,1);addBox(0,21,104,2,WALL_H,1);
@@ -1521,7 +1525,7 @@ const ZST={yard:[{k:'drop',n:'Container Drop',d:'the crane drops containers into
   chrono:[{k:'rewind',n:'Rewind',d:'every 25 s broken cover snaps back to how it stood 10 s ago'},{k:'echo',n:'Echoes',d:'ghosts of you from 5 s ago draw Revenants away'}],
   orbit:[{k:'breach',n:'Hull Breach',d:'a side airlock blows and decompression drags everything toward space'},{k:'null',n:'Null Lanes',d:'two zero-gravity strips float players and Revenants across'}],
   horizon:[{k:'pulse',n:'Collapse Pulse',d:'the core inhales hard, then blasts everything back. Dash against the pull or ride the blast'},{k:'orb',n:'Orbiting Debris',d:'cover lifts off the floor and circles the core, so it keeps moving'}]};
-const ZS={DROP_P:24,DROP_HURT:40,MAG_P:15,MAG_LAP:30,MAG_R:4.5,MAG_Y:2.2,MAG_DMG:120,VENT_P:8,VENT_V:12.3,VENT_DMG:60,DOOR_P:20,PTL_P:12,SCAN_P:20,SCAN_V:16,
+const ZS={DROP_P:16,DROP_HURT:40,MAG_P:10,MAG_LAP:30,MAG_R:4.5,MAG_Y:2.2,MAG_DMG:120,VENT_P:8,VENT_V:12.3,VENT_DMG:60,DOOR_P:20,PTL_P:12,SCAN_P:20,SCAN_V:16,
   SHUT_P:40,HATCH_P:12,HATCH_R:1.6,HATCH_WELD:2,HATCH_FV:10,MARK_T:5,CORE_P:22,CORE_W:3,CORE_R:4,CORE_K:1.6,RAIN_P:16,RAIN_W:3,RAIN_ON:6,RAIN_R:FO_RAIN_R,RAIN_K:2,RAIN_DPS:14,RAIN_ZDPS:30,
   REW_P:25,REW_W:2.5,REW_BACK:10,ECHO_BACK:5,BREACH_P:24,BREACH_AT:16,BREACH_W:3,BREACH_ON:5,
   PULSE_P:20,PULSE_AT:14,PULSE_IN:3,PULSE_K:2.6,PULSE_R:18,PULSE_V:13,PULSE_ZV:9,ORB_W:Math.PI*2/36,ORB_LIFT:2,link:null};
@@ -1532,9 +1536,13 @@ function zsOn(k){const Z=zsZ();if(!Z)return false;const L=ZST[MAP.id],st=Z.stg||
 function zsName(k){for(const id in ZST)for(const e of ZST[id])if(e.k===k)return e;return null;}
 const zsHash=n=>Math.imul((n+7)^0x5bd1e995,0x27d4eb2d)>>>15;
 /* the timelines; u = seconds into the cycle */
-function dropAt(t){const C=MF.zs.dropC,N=C.length;if(N<3)return null;const n=Math.floor(t/ZS.DROP_P),u=t-n*ZS.DROP_P,pick=k=>(k*2+(zsHash(k)&1))%N;
-  return{n,u,i:pick(n),pi:n>0?pick(n-1):-1,ph:u<2?0:u<2.4?1:2};}/* 0: shadows warn (the last pair lifts away), 1: falling, 2: down and solid */
-function magAt(t){const a=t/ZS.MAG_LAP*Math.PI*2,n=Math.floor(t/ZS.MAG_P),u=t-n*ZS.MAG_P;return{x:21*Math.sin(a),z:9*Math.sin(2*a),n,u,ph:u<11.5?0:u<13?1:2};}/* 1: charging, 2: pulling */
+/* Joe 2026-12-11: two pairs drop each time (four containers), every 16 s. dropPair(n): the two landing spots of drop n, apart from each other and from each other's mirror */
+function dropPair(n){const C=MF.zs.dropC,N=C.length,pick=k=>(k*2+(zsHash(k)&1))%N,a=pick(2*n);let b=pick(2*n+1);
+  for(let j=0;j<N;j++){const ca=C[a],cb=C[b];if(b!==a&&hyp(ca[0],ca[1],cb[0],cb[1])>=6&&hyp(ca[0],ca[1],-cb[0],-cb[1])>=6)break;b=(b+1)%N;}return[a,b];}
+function dropAt(t){const C=MF.zs.dropC,N=C.length;if(N<3)return null;const n=Math.floor(t/ZS.DROP_P),u=t-n*ZS.DROP_P,is=dropPair(n),pis=n>0?dropPair(n-1):null;
+  return{n,u,i:is[0],is,pis,pi:pis?pis[0]:-1,ph:u<2?0:u<2.4?1:2};}/* 0: shadows warn (the last pair lifts away), 1: falling, 2: down and solid */
+/* Joe 2026-12-11: two magnets (j 0 and 1), the second at the mirror spot (-x,-z) and firing half a period later, each every MAG_P s */
+function magAt(t,j){const a=t/ZS.MAG_LAP*Math.PI*2,tt=t+(j?ZS.MAG_P/2:0),n=Math.floor(tt/ZS.MAG_P),u=tt-n*ZS.MAG_P,sg=j?-1:1;return{x:sg*21*Math.sin(a),z:sg*9*Math.sin(2*a),n,u,j:j|0,ph:u<ZS.MAG_P-3.5?0:u<ZS.MAG_P-2?1:2};}/* 1: charging, 2: pulling */
 function ventAt(t){const n=Math.floor(t/ZS.VENT_P),u=t-n*ZS.VENT_P;return{n,u,ph:u<6.5?0:u<7.5?1:2};}/* 1: hiss, 2: blast */
 /* a slab that is shut for [a,b) of a period: it moves in over `inT` s before a and out over 0.8 s after b. c = how shut (1 = solid) */
 function slabAt(u,a,b,inT){if(u>=a&&u<b)return 1;if(u>=a-inT&&u<a)return(u-(a-inT))/inT;if(u>=b&&u<b+0.8)return 1-(u-b)/0.8;return 0;}
@@ -1577,10 +1585,10 @@ function zsBuild(M){const Z=MF.zs={drop:[],dropC:[],doors:[],shut:[],vents:[],ha
     const R=FO_RAIN_R,hit=(x,z)=>BOXES.some(o=>!o.dyn&&o.y1>0.2&&!o.outer&&o.x1>x-R&&o.x0<x+R&&o.z1>z-R&&o.z0<z+R);
     for(let x=4;x<=30;x+=2)for(let z=-16;z<=16;z+=2){if(hyp(x,z,0,0)<7||hit(x,z))continue;if(Z.rainC.some(q=>hyp(q[0],q[1],x,z)<5||hyp(-q[0],-q[1],x,z)<5))continue;Z.rainC.push([x,z]);}}
   const dyn=(x,z,w,d,h,g,kind)=>{addBox(x,z,w,d,0,1);const b=BOXES[BOXES.length-1];b.dyn=true;b.h0=h;b.zg=g;b.zk=kind;b.wall=true;return b;};
-  if(D.drop&&M.crane){const C=M.crane;for(let i=0;i<2;i++){const b=dyn(0,0,C.w,C.d,C.h,i,'drop');b.wall=false;Z.drop.push(b);}
+  if(D.drop&&M.crane){const C=M.crane;for(let i=0;i<4;i++){const b=dyn(0,0,C.w,C.d,C.h,i,'drop');b.wall=false;Z.drop.push(b);}
     /* landing spots: open floor with 1.6 m clear round a container, out of the crane's lane and the bases; one pair (x,z)/(-x,-z) per drop */
     const hit=(x0,x1,z0,z1)=>BOXES.some(o=>!o.dyn&&o.y1>0.2&&!o.outer&&o.x1>x0&&o.x0<x1&&o.z1>z0&&o.z0<z1);
-    for(let x=6;x<=27;x++)for(let z=-15;z<=15;z++){const hw=C.w/2+1.6,hd=C.d/2+1.6;if(hit(x-hw,x+hw,z-hd,z+hd))continue;if(Z.dropC.some(q=>hyp(q[0],q[1],x,z)<6))continue;Z.dropC.push([x,z]);}}
+    for(let x=6;x<=27;x++)for(let z=-15;z<=15;z++){const hw=C.w/2+1.6,hd=C.d/2+1.6;if(hit(x-hw,x+hw,z-hd,z+hd))continue;if(C.side&&Math.abs(x-C.side)<C.w+1.6)continue;/* the side cranes' lanes */if(Z.dropC.some(q=>hyp(q[0],q[1],x,z)<6))continue;Z.dropC.push([x,z]);}}
   for(const q of D.doors||[])for(const k of [1,-1])Z.doors.push(dyn(k*q[0],k*q[1],q[2],q[3],q[4]||SOLID_H,q[5]|0,'door'));
   for(const q of D.shut||[])for(const k of [1,-1])Z.shut.push(dyn(k*q[0],k*q[1],q[2],q[3],q[4]||SOLID_H,q[5]|0,'shut'));
   for(const q of D.vents||[])for(const k of [1,-1])Z.vents.push({x:k*q[0],z:k*q[1]});
@@ -1714,13 +1722,13 @@ function zsHost(dt){const Z=zsZ();if(!Z)return;const want=S.range?(ZST[MAP.id]?R
   else Z.stt=(Z.stt||0)+dt;
   if(Z.mk)for(const k in Z.mk){Z.mk[k]=Math.max(0,Z.mk[k]-dt);if(Z.mk[k]<=0)delete Z.mk[k];}
   if(!want){Z.ech=null;return;}const t=Z.stt,P=S.players,live=ZB.list.filter(o=>o.st!=='dead');
-  if(zsOn('drop')){const d=dropAt(t);if(d&&d.ph===2&&ZSH.drop!==d.n){ZSH.drop=d.n;const c=MF.zs.dropC[d.i],C=MF.crane||{w:2.4,d:4.5};
-      for(const k of [1,-1]){const x=k*c[0],z=k*c[1],in_=(px,pz,r)=>Math.abs(px-x)<C.w/2+r&&Math.abs(pz-z)<C.d/2+r;
+  if(zsOn('drop')){const d=dropAt(t);if(d&&d.ph===2&&ZSH.drop!==d.n){ZSH.drop=d.n;const C=MF.crane||{w:2.4,d:4.5};
+      for(const di of d.is)for(const k of [1,-1]){const c=MF.zs.dropC[di];const x=k*c[0],z=k*c[1],in_=(px,pz,r)=>Math.abs(px-x)<C.w/2+r&&Math.abs(pz-z)<C.d/2+r;
         for(const o of live)if(in_(o.x,o.z,0.3)){if(ZTYPES[o.t].boss)zsHurt(o,300);else zKill(o,false,null);}
         for(const p of P)if(p.st==='alive'&&(p.y||0)<2.4&&in_(p.x,p.z,0.35))envHurt(p,ZS.DROP_HURT,'was flattened by a container');}}}
-  if(zsOn('magnet')){const m=magAt(t);
-    if(m.ph===2){for(const o of live){if(ZTYPES[o.t].boss||hyp(o.x,o.z,m.x,m.z)>=ZS.MAG_R)continue;o.vx*=0.3;o.vz*=0.3;o.slow=Math.max(o.slow,0.3);o.mag=m.n;}}
-    else if(ZSH.mag!==m.n&&m.u<1){ZSH.mag=m.n;for(const o of live)if(o.mag===m.n-1){o.mag=null;zsHurt(o,ZS.MAG_DMG);}}}
+  if(zsOn('magnet'))for(const j of [0,1]){const m=magAt(t,j),H=ZSH.magN||(ZSH.magN=[]);/* o.mag = n*2+j: which magnet holds it and on which pull */
+    if(m.ph===2){for(const o of live){if(ZTYPES[o.t].boss||hyp(o.x,o.z,m.x,m.z)>=ZS.MAG_R)continue;o.vx*=0.3;o.vz*=0.3;o.slow=Math.max(o.slow,0.3);o.mag=m.n*2+j;}}
+    else if(H[j]!==m.n&&m.u<1){H[j]=m.n;for(const o of live)if(o.mag===(m.n-1)*2+j){o.mag=null;zsHurt(o,ZS.MAG_DMG);}}}
   if(zsOn('vent')){const v=ventAt(t);if(v.ph===2&&ZSH.vent!==v.n){ZSH.vent=v.n;for(const q of MF.zs.vents)for(const o of live)if(hyp(o.x,o.z,q.x,q.z)<1.2)zsHurt(o,ZS.VENT_DMG);}}
   if(zsOn('portal')){/* bots and Revenants that walk into an open pane come out of its twin (players move themselves: zsLocal) */
     for(let i=0;i<MF.panes.length;i++){if(!zsPtlOpen(i))continue;const b=MF.panes[i];
@@ -1756,9 +1764,9 @@ function zsHost(dt){const Z=zsZ();if(!Z)return;const want=S.range?(ZST[MAP.id]?R
    and they walk out from under a container while its shadow warns */
 function zsBots(t){for(const p of S.players){if(!p.bot||p.st!=='alive')continue;const m=botMem[p.s];if(!m)continue;const y=p.y||0;
     if(zsOn('vent')){const v=ventAt(t);if(v.ph===2&&m.ventN!==v.n&&y<0.35)for(const q of MF.zs.vents)if(Math.abs(p.x-q.x)<0.9&&Math.abs(p.z-q.z)<0.9){m.ventN=v.n;m.vy=ZS.VENT_V;m.kvx=m.kvz=0;m.wr=null;p.y=y+0.02;break;}}
-    if(zsOn('magnet')){const g=magAt(t);if(g.ph===2&&hyp(p.x,p.z,g.x,g.z)<ZS.MAG_R){const gy=groundAt(p.x,p.z,y);m.vy=clamp((gy+ZS.MAG_Y-y)*4,-3,6);if(!m.vy)m.vy=0.01;m.kvx=m.kvz=0;}}
-    if(zsOn('drop')&&!m.esc){const d=dropAt(t);if(d&&d.ph<2){const c=MF.zs.dropC[d.i],C=MF.crane||{w:2.4,d:4.5};
-        for(const k of [1,-1]){const x=k*c[0],z=k*c[1];if(Math.abs(p.x-x)>C.w/2+0.8||Math.abs(p.z-z)>C.d/2+0.8)continue;
+    if(zsOn('magnet'))for(const j of [0,1]){const g=magAt(t,j);if(g.ph===2&&hyp(p.x,p.z,g.x,g.z)<ZS.MAG_R){const gy=groundAt(p.x,p.z,y);m.vy=clamp((gy+ZS.MAG_Y-y)*4,-3,6);if(!m.vy)m.vy=0.01;m.kvx=m.kvz=0;}}
+    if(zsOn('drop')&&!m.esc){const d=dropAt(t);if(d&&d.ph<2){const C=MF.crane||{w:2.4,d:4.5};
+        for(const di of d.is)for(const k of [1,-1]){const c=MF.zs.dropC[di],x=k*c[0],z=k*c[1];if(Math.abs(p.x-x)>C.w/2+0.8||Math.abs(p.z-z)>C.d/2+0.8)continue;
           const o=[{x:x+(C.w/2+1.6)*(p.x>=x?1:-1),z:p.z},{x:p.x,z:z+(C.d/2+1.6)*(p.z>=z?1:-1)},{x:x-(C.w/2+1.6)*(p.x>=x?1:-1),z:p.z}].find(q=>freeAt(q.x,q.z));
           if(o)m.esc={x:o.x,z:o.z,t:2};}}}}}
 function startRound(){
@@ -3251,7 +3259,7 @@ function lxHaz(){const L=LXH.list;L.length=0;if(!S||S.phase!=='live')return L;co
     if(ph===1)L.push({col:LXC.orange,ph:'warn',k:(u-POUR_WARN)/(POUR_ON-POUR_WARN),x:sx,z:0});
     else if(ph===2)L.push({col:LXC.orange,ph:'live',k:u-POUR_ON,x:sx,z:0,hold:0.35});}
   if(!zsZ()||!MF.zs)return L;const zt=zsT();
-  if(zsOn('drop')){const d=dropAt(zt);if(d){const c=MF.zs.dropC[d.i];if(c){if(d.ph===0)L.push({col:LXC.red,ph:'warn',k:d.u/2,x:c[0],z:c[1],x2:-c[0],z2:-c[1]});
+  if(zsOn('drop')){const d=dropAt(zt);if(d)for(const di of d.is){const c=MF.zs.dropC[di];if(c){if(d.ph===0)L.push({col:LXC.red,ph:'warn',k:d.u/2,x:c[0],z:c[1],x2:-c[0],z2:-c[1]});
     else if(d.u<3.2)L.push({col:LXC.red,ph:'live',k:d.u-2,x:c[0],z:c[1],x2:-c[0],z2:-c[1]});}}}
   if(zsOn('scan')){const s=scanAt(zt);if(s.ph===1)L.push({col:LXC.ice,ph:'warn',k:(s.u-12)/2,x:-48*s.dir});
     else if(s.ph===2)L.push({col:LXC.ice,ph:'live',k:s.u-14,x:s.x,hold:0.9,band:1});}
@@ -5136,14 +5144,14 @@ function setMap(id){if(!MAPS[id])id='yard';if(id===MAP.id)return false;
    The timelines (craneAt, pourAt) and collision live in the arena block; this draws them, keeps collision in step with the
    shared clock S.mft, and plays their sounds. In the menu the crane and pour run on wall-clock time so the flyover shows them. */
 const MFG=new THREE.Group();scene.add(MFG);
-const MFV={crane:null,pour:null,panes:[],acid:[],flares:[],slot:-2,cph:-1,cn:-1,pph:-1,block:false,cap:'',capT:0,pane:[]};
+const MFV={crane:null,cranes:[],pour:null,panes:[],acid:[],flares:[],slot:-2,cph:-1,cn:-1,pph:-1,block:false,cap:'',capT:0,pane:[]};
 const mfEase=k=>k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 function mfClear(){for(const o of [...MFG.children]){MFG.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms)texFree(m);});}
-  MFV.crane=MFV.pour=null;MFV.fo=null;MFV.eh=null;MFV.ch=null;MFV.orb=null;MFV.panes.length=0;MFV.acid.length=0;MFV.slot=-2;MFV.cph=-1;MFV.cn=-1;MFV.pph=-1;MFV.pane.length=0;MFV.capT=0;}
+  MFV.crane=MFV.pour=null;MFV.cranes=[];MFV.fo=null;MFV.eh=null;MFV.ch=null;MFV.orb=null;MFV.panes.length=0;MFV.acid.length=0;MFV.slot=-2;MFV.cph=-1;MFV.cn=-1;MFV.pph=-1;MFV.pane.length=0;MFV.capT=0;}
 function mfCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 function mfGlow(){return mfCanvas(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.35,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});}
 function mfBuild(){mfClear();
-  if(MF.crane)mfCraneVis();
+  for(const C of MF.cranes)MFV.cranes.push(mfCraneVis(C));MFV.crane=MFV.cranes[0]||null;
   if(MF.pour)mfPourVis();
   if(MF.panes.length)mfPaneVis();
   if(MAP.id==='warren')mfAcidVis();
@@ -5154,7 +5162,7 @@ function mfBuild(){mfClear();
   zsVis();
   {const tex=mfGlow();for(let i=0;i<4;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffc070,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));s.visible=false;s.scale.setScalar(5);MFG.add(s);MFV.flares[i]={s,t:0};}MFV.flares.length=4;}}
 /* Yard: a bridge crane over the middle with a trolley, cables and one shipping container */
-function mfCraneVis(){const C=MF.crane,g=new THREE.Group();MFG.add(g);
+function mfCraneVis(C){const g=new THREE.Group();MFG.add(g);
   const steel=smat(0x474d55,0.5,0.65),dark=smat(0x1b1f24,0.7,0.4);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,41.6),steel);beam.position.set(C.x,11.35,0);beam.castShadow=true;g.add(beam);
   for(const z of [-20.4,20.4]){const e=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.8,1.4),dark);e.position.set(C.x,11.35,z);g.add(e);}
@@ -5175,7 +5183,7 @@ function mfCraneVis(){const C=MF.crane,g=new THREE.Group();MFG.add(g);
   const hz=mfCanvas(128,32,(q,w,h)=>{q.fillStyle='#f2b400';q.fillRect(0,0,w,h);q.fillStyle='#111';for(let x=-h;x<w;x+=24){q.beginPath();q.moveTo(x,h);q.lineTo(x+12,h);q.lineTo(x+12+h,0);q.lineTo(x+h,0);q.fill();}});hz.wrapS=THREE.RepeatWrapping;hz.repeat.set(3,1);
   const marker=new THREE.Mesh(new THREE.PlaneGeometry(C.w+0.5,C.d+0.5),new THREE.MeshBasicMaterial({map:hz,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));marker.rotation.x=-Math.PI/2;marker.position.set(C.x,0.025,0);marker.renderOrder=1;g.add(marker);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(C.w,C.d),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(C.x,0.03,0);shadow.renderOrder=2;g.add(shadow);
-  MFV.crane={g,trolley,lamp,cables,cont,body,marker,shadow};}
+  return{g,trolley,lamp,cables,cont,body,marker,shadow,slot:-2,cn:-1};}
 /* Foundry: a grated channel with glowing banks, two crucibles at the ends and the molten metal itself */
 const MOLTEN_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 const MOLTEN_FS=`varying vec2 vUv;uniform float uT,uA,uF,uS;
@@ -5502,21 +5510,21 @@ function mfPushOut(b){const r=0.42;
     if(m===l)p.x=b.x0-r;else if(m===rr)p.x=b.x1+r;else if(m===f)p.z=b.z0-r;else p.z=b.z1+r;}}
 function mfNav(){rebuildGrid();for(const k in botMem)botMem[k].path=null;}
 function mfSfx(k,x,z,vol,o){if(!actx||!MFA.buf[k])return;const s=spat(x,z),v=vol*s.vol;if(v<0.004)return;playBuf(MFA.buf[k],Object.assign({bus:'fx',tk:'mf',pan:s.pan,vol:v,lp:Math.max(1200,18000*Math.exp(-s.d/35)),at:s.d/343,wet:0.12+0.3*clamp(s.d/40,0,1)},o||{}));}
-function mfTick(dt){mlTick(dt);const live=!!S,off=!!(S&&S.range)||RG.stowed,t=mfT(),now=performance.now()/1000;let nav=false;
+function mfTick(dt){mlTick(dt);const live=!!S,off0=!!(S&&S.range)||RG.stowed,off=off0,t=mfT(),now=performance.now()/1000;let nav=false;
   // Yard crane
-  if(MF.crane&&MFV.crane){const C=MF.crane,V=MFV.crane,st=craneAt(live&&S.phase!=='live'&&S.phase!=='post'&&S.phase!=='over'?0:t);V.g.visible=!off;
+  for(let ci=0;ci<MF.cranes.length;ci++){const C=MF.cranes[ci],V=MFV.cranes[ci];if(!V)continue;const off=off0||(C.zr&&!(S&&S.mode==='zr')),st=craneAt(live&&S.phase!=='live'&&S.phase!=='post'&&S.phase!=='over'?0:t+C.off,C.sd);V.g.visible=!off;
     let cz=C.z[st.a],cy=0;if(st.ph===1)cy=mfEase(st.k)*CRANE_UP;else if(st.ph===2){cy=CRANE_UP;cz=C.z[st.a]+(C.z[st.b]-C.z[st.a])*mfEase(st.k);}else if(st.ph===3){cz=C.z[st.b];cy=CRANE_UP*(1-mfEase(st.k));}
     V.cont.position.set(C.x,cy,cz);V.trolley.position.z=cz;const top=cy+C.h,L=Math.max(0.05,9.85-top);for(const m of V.cables){m.scale.y=L;m.position.set(C.x+m.userData.o[0],top+L/2,cz+m.userData.o[1]*(C.d/4.5));}
     const air=st.ph>0;V.marker.position.z=C.z[st.b];V.marker.material.opacity=air?0.35+0.3*Math.sin(now*9):0;V.marker.material.map.offset.x=now*0.6;
     V.shadow.position.z=cz;V.shadow.material.opacity=air?clamp(0.5-cy/18,0.08,0.5):0;V.shadow.scale.setScalar(1+cy/16);V.lamp.visible=!air||Math.sin(now*14)>0;
     if(V.body.castShadow===air){V.body.castShadow=!air;renderer.shadowMap.needsUpdate=true;}
     if(live){const solid=off||air?-1:st.a;
-      if(solid!==MFV.slot){C.box.forEach((b,i)=>{b.y1=i===solid?b.h0:0;});if(solid>=0)mfPushOut(C.box[solid]);MFV.slot=solid;nav=true;renderer.shadowMap.needsUpdate=true;}
-      if(S.phase==='live'&&!off){const key=st.n*4+st.ph;if(MFV.cn>=0&&key!==MFV.cn){
-          if(st.ph===1){mfSfx('horn',C.x,cz,0.5);mfCap('Crane moving the container: watch the marked slot',4);}
+      if(solid!==V.slot){C.box.forEach((b,i)=>{b.y1=i===solid?b.h0:0;});if(solid>=0)mfPushOut(C.box[solid]);V.slot=solid;nav=true;renderer.shadowMap.needsUpdate=true;}
+      if(S.phase==='live'&&!off){const key=st.n*4+st.ph;if(V.cn>=0&&key!==V.cn){
+          if(st.ph===1){mfSfx('horn',C.x,cz,0.5);if(!ci)mfCap('Crane moving the container: watch the marked slot',4);}
           else if(st.ph===2)mfSfx('roll',C.x,cz,0.35,{rate:0.8});
           else if(st.ph===0){mfSfx('clank',C.x,cz,0.7);spawnSparks(C.x,0.2,cz,0xffc070,10,0,1,0);}}
-        MFV.cn=key;}else MFV.cn=-1;}}
+        V.cn=key;}else V.cn=-1;}}
   // Foundry pour
   if(MF.pour&&MFV.pour){const V=MFV.pour,P=MF.pour,running=!live||(S.phase==='live'&&!off),ph=running?pourAt(t):0,u=t%POUR_P;V.g.visible=!off;
     V.U.uT.value=now;const warnK=ph===1?0.5+0.5*Math.sin(now*20):0;V.bankM.opacity=ph===0?0.32:ph===1?0.35+0.65*warnK:1;V.floor.material.emissiveIntensity=ph===2?0.5:0.04+0.25*warnK;
@@ -5550,7 +5558,7 @@ void main(){vec2 p=vUv*2.-1.;float r=length(p*vec2(1.,0.8)),a=atan(p.y,p.x);floa
   vec3 c=mix(uC,uD,s)*(.5+1.1*s2*(1.-r*.7));float e=smoothstep(1.,.82,max(abs(p.x),abs(p.y)));float al=uA*e*(.6+.4*s);if(al<.01)discard;gl_FragColor=vec4(c*1.5,al);
   #include <colorspace_fragment>
 }`;
-function zsVis(){ZS.link=null;ZSV.drops.length=0;ZSV.mag=null;ZSV.vents.length=0;ZSV.slabs.length=0;ZSV.ptl.length=0;ZSV.scan=null;ZSV.hatch.length=0;ZSV.marks.length=0;ZSV.k={};ZSV.core=null;ZSV.rain=null;ZSV.orb=null;ZSV.echo=[];
+function zsVis(){ZS.link=null;ZSV.drops.length=0;ZSV.mag=null;ZSV.mags=[];ZSV.vents.length=0;ZSV.slabs.length=0;ZSV.ptl.length=0;ZSV.scan=null;ZSV.hatch.length=0;ZSV.marks.length=0;ZSV.k={};ZSV.core=null;ZSV.rain=null;ZSV.orb=null;ZSV.echo=[];
   const Z=MF.zs;if(!Z)return;const glow=mfGlow(),add=o=>{MFG.add(o);return o;},L=ZST[MAP.id];if(!L)return;
   const hazard=mfCanvas(128,32,(q,w,h)=>{q.fillStyle='#f2b400';q.fillRect(0,0,w,h);q.fillStyle='#111';for(let x=-h;x<w;x+=24){q.beginPath();q.moveTo(x,h);q.lineTo(x+12,h);q.lineTo(x+12+h,0);q.lineTo(x+h,0);q.fill();}});hazard.wrapS=THREE.RepeatWrapping;
   // Yard: the two drop containers and their red landing shadows
@@ -5559,19 +5567,19 @@ function zsVis(){ZS.link=null;ZSV.drops.length=0;ZSV.mag=null;ZSV.vents.length=0
       q.fillStyle='rgba(10,20,24,.5)';for(let i=0;i<60;i++)q.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*7);
       q.font='700 38px "Saira Condensed","Arial Narrow",sans-serif';q.fillStyle='rgba(235,242,242,.85)';q.fillText('ARENA WORKS',14,66);q.font='600 19px sans-serif';q.fillText('STAGE SET 04',16,94);});
     const cm=new THREE.MeshStandardMaterial({map:tex,roughness:0.6,metalness:0.35});
-    for(let j=0;j<2;j++){const g=add(new THREE.Group());const body=new THREE.Mesh(new THREE.BoxGeometry(C.w,C.h,C.d),cm);body.position.y=C.h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+    for(let j=0;j<Z.drop.length;j++){const g=add(new THREE.Group());const body=new THREE.Mesh(new THREE.BoxGeometry(C.w,C.h,C.d),cm);body.position.y=C.h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
       const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(C.w+0.02,C.h+0.02,C.d+0.02)),new THREE.LineBasicMaterial({color:lin(THEME.b),toneMapped:false}));edge.position.y=C.h/2;g.add(edge);g.visible=false;
       const sh=add(new THREE.Mesh(new THREE.PlaneGeometry(C.w+0.5,C.d+0.5),new THREE.MeshBasicMaterial({color:lin(0xff2a2a),transparent:true,opacity:0,depthWrite:false,toneMapped:false})));sh.rotation.x=-Math.PI/2;sh.renderOrder=2;sh.visible=false;
       ZSV.drops.push({g,sh});}}
   // Yard: the electromagnet on its own gantry cables, its pull beam and the ring it marks on the floor
-  if(L.some(e=>e.k==='magnet')){const g=add(new THREE.Group()),steel=smat(0x3d434a,0.45,0.7);
+  if(L.some(e=>e.k==='magnet'))for(let j=0;j<2;j++){const g=add(new THREE.Group()),steel=smat(0x3d434a,0.45,0.7);
     const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,0.55,28),steel);disc.castShadow=true;g.add(disc);
     const coilM=new THREE.MeshBasicMaterial({color:lin(THEME.a),toneMapped:false}),coil=new THREE.Mesh(new THREE.TorusGeometry(1.25,0.11,8,32),coilM);coil.rotation.x=Math.PI/2;coil.position.y=-0.3;g.add(coil);
     for(const cx of [-0.6,0.6]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.06,8.4,0.06),new THREE.MeshBasicMaterial({color:0x15181c}));m.position.set(cx,4.5,0);g.add(m);}
     const beamM=new THREE.MeshBasicMaterial({color:lin(THEME.a),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.3,ZS.MAG_R,3.4,28,1,true),beamM);beam.position.y=-1.98;g.add(beam);
     const ring=add(new THREE.Mesh(new THREE.RingGeometry(ZS.MAG_R-0.22,ZS.MAG_R,48),new THREE.MeshBasicMaterial({color:lin(THEME.a),transparent:true,opacity:0,depthWrite:false,toneMapped:false})));ring.rotation.x=-Math.PI/2;ring.renderOrder=2;
-    g.visible=ring.visible=false;ZSV.mag={g,coilM,beamM,ring};}
+    g.visible=ring.visible=false;(ZSV.mags||(ZSV.mags=[])).push({g,coilM,beamM,ring});ZSV.mag=ZSV.mags[0];}
   // Foundry: steam vent grates
   if(Z.vents.length){const grate=mfCanvas(64,64,(q,w,h)=>{q.fillStyle='#120f0c';q.fillRect(0,0,w,h);q.strokeStyle='#4a4036';q.lineWidth=4;for(let i=4;i<w;i+=10){q.beginPath();q.moveTo(i,0);q.lineTo(i,h);q.stroke();}});
     for(const v of Z.vents){const g=add(new THREE.Group());g.position.set(v.x,0,v.z);
@@ -5648,20 +5656,21 @@ function zsTick(dt){const Z=MF.zs;if(!Z)return;const ZZ=zsZ(),live=!!S&&S.phase=
       if(add.length){mfCap('Stage change: '+add.map(e=>`${e.n}, ${e.d}`).join(' · '),6);mfSfx('horn',0,0,0.45);}}ZSV.stg=stg;}
   // Container Drop
   if(Z.drop.length&&ZSV.drops.length){const on=zsOn('drop'),d=on?dropAt(t):null;
-    for(let j=0;j<2;j++){const b=Z.drop[j],V=ZSV.drops[j],k=j?-1:1;let solid=false;
-      if(d){const c=Z.dropC[d.i],p=d.pi>=0?Z.dropC[d.pi]:null,x=k*c[0],z=k*c[1];V.sh.visible=d.ph<2;V.sh.position.set(x,0.035,z);V.sh.material.opacity=d.ph===1?0.65:0.22+0.2*Math.sin(now*12);
+    for(let j=0;j<Z.drop.length;j++){const b=Z.drop[j],V=ZSV.drops[j],k=j&1?-1:1,q=j>>1;let solid=false;if(!V)continue;
+      if(d){const c=Z.dropC[d.is[q]],p=d.pis?Z.dropC[d.pis[q]]:null,x=k*c[0],z=k*c[1];V.sh.visible=d.ph<2;V.sh.position.set(x,0.035,z);V.sh.material.opacity=d.ph===1?0.65:0.22+0.2*Math.sin(now*12);
         if(d.ph===0){if(p&&d.u<1.2){V.g.visible=true;V.g.position.set(k*p[0],mfEase(d.u/1.2)*13,k*p[1]);}else V.g.visible=false;}
         else if(d.ph===1){V.g.visible=true;V.g.position.set(x,12*(1-(d.u-2)/0.4),z);}
         else{V.g.visible=true;V.g.position.set(x,0,z);solid=true;if((b.x0+b.x1)/2!==x||(b.z0+b.z1)/2!==z){if(b.y1>0){b.y1=0;}zsPlace(b,x,z);}}
-        if(j===0&&edge('drop',d.n*4+d.ph)){if(d.ph===0)mfSfx('roll',0,0,0.3,{rate:0.8});else if(d.ph===2){for(const s of [1,-1]){mfSfx('clank',s*c[0],s*c[1],0.8,{rate:0.85});spawnSparks(s*c[0],0.2,s*c[1],0xffc070,12,0,1,0);}renderer.shadowMap.needsUpdate=true;}}}
+        if(j===0&&edge('drop',d.n*4+d.ph)){if(d.ph===0)mfSfx('roll',0,0,0.3,{rate:0.8});else if(d.ph===2){for(const di of d.is){const e=Z.dropC[di];for(const s of [1,-1]){mfSfx('clank',s*e[0],s*e[1],0.8,{rate:0.85});spawnSparks(s*e[0],0.2,s*e[1],0xffc070,12,0,1,0);}}renderer.shadowMap.needsUpdate=true;}}}
       else{V.g.visible=false;V.sh.visible=false;}
       const y=solid?b.h0:0;if(b.y1!==y){b.y1=y;nav=true;if(solid)mfPushOut(b);}}}
   // Magnet Sweep
-  if(ZSV.mag){const V=ZSV.mag,on=zsOn('magnet');V.g.visible=V.ring.visible=on;
-    if(on){const m=magAt(t),pull=m.ph===2,ch=m.ph===1?(m.u-11.5)/1.5:0;V.g.position.set(m.x,3.7,m.z);V.ring.position.set(m.x,0.04,m.z);
+  if(ZSV.mags&&ZSV.mags.length){const on=zsOn('magnet'),pulls=[];
+    for(let j=0;j<ZSV.mags.length;j++){const V=ZSV.mags[j];V.g.visible=V.ring.visible=on;if(!on)continue;
+      const m=magAt(t,j),pull=m.ph===2,ch=m.ph===1?(m.u-(ZS.MAG_P-3.5))/1.5:0;V.g.position.set(m.x,3.7,m.z);V.ring.position.set(m.x,0.04,m.z);if(pull)pulls.push(m);
       V.coilM.color.copy(lin(THEME.a)).multiplyScalar(pull?2.4:1+ch*1.4*(0.5+0.5*Math.sin(now*22)));V.beamM.opacity=pull?0.16+0.06*Math.sin(now*30):ch*0.05;V.ring.material.opacity=pull?0.85:m.ph===1?0.3+0.3*Math.sin(now*14):0.1;
-      if(edge('mag',m.n*4+m.ph)){if(m.ph===1)mfSfx('alarm',m.x,m.z,0.3,{rate:1.3});else if(m.ph===2)mfSfx('clank',m.x,m.z,0.45,{rate:0.6});else{mfSfx('clank',m.x,m.z,0.8,{rate:0.75});spawnSparks(m.x,0.2,m.z,THEME.a,14,0,1,0);}}
-      for(const o of ZB.list){if(o.st==='dead')continue;const want=pull&&!ZTYPES[o.t].boss&&hyp(o.x,o.z,m.x,m.z)<ZS.MAG_R?ZS.MAG_Y:0,y=o.y||0;o.y=y+(want-y)*Math.min(1,dt*(want>y?3:10));}}
+      if(edge('mag'+j,m.n*4+m.ph)){if(m.ph===1)mfSfx('alarm',m.x,m.z,0.3,{rate:1.3});else if(m.ph===2)mfSfx('clank',m.x,m.z,0.45,{rate:0.6});else{mfSfx('clank',m.x,m.z,0.8,{rate:0.75});spawnSparks(m.x,0.2,m.z,THEME.a,14,0,1,0);}}}
+    if(on)for(const o of ZB.list){if(o.st==='dead')continue;const want=!ZTYPES[o.t].boss&&pulls.some(m=>hyp(o.x,o.z,m.x,m.z)<ZS.MAG_R)?ZS.MAG_Y:0,y=o.y||0;o.y=y+(want-y)*Math.min(1,dt*(want>y?3:10));}
     else for(const o of ZB.list)if(o.y)o.y=Math.max(0,o.y-dt*10);}
   // Steam Vents
   if(ZSV.vents.length){const on=zsOn('vent'),v=on?ventAt(t):null;
@@ -5732,7 +5741,7 @@ function zsTick(dt){const Z=MF.zs;if(!Z)return;const ZZ=zsZ(),live=!!S&&S.phase=
 /* the local player: vents launch you, the magnet lifts you, an open pane takes you to its twin */
 function zsLocal(dt,P){me.ptT=Math.max(0,(me.ptT||0)-dt);if(!S||!P||P.st!=='alive'||S.phase!=='live'||!zsZ()||!zsZ().stg)return;const t=zsT();
   if(zsOn('vent')){const v=ventAt(t);if(v.ph===2&&me.ventN!==v.n&&me.y<0.35)for(const q of MF.zs.vents)if(Math.abs(me.x-q.x)<0.9&&Math.abs(me.z-q.z)<0.9){me.ventN=v.n;me.vy=ZS.VENT_V;me.ground=false;me.airT=1;me.slideT=0;me.mantle=null;break;}}
-  if(zsOn('magnet')){const m=magAt(t);if(m.ph===2&&hyp(me.x,me.z,m.x,m.z)<ZS.MAG_R){const g=groundAt(me.x,me.z,me.y);me.vy=clamp((g+ZS.MAG_Y-me.y)*4,-3,6);me.ground=false;me.airT=1;me.mantle=null;}}
+  if(zsOn('magnet'))for(const j of [0,1]){const m=magAt(t,j);if(m.ph===2&&hyp(me.x,me.z,m.x,m.z)<ZS.MAG_R){const g=groundAt(me.x,me.z,me.y);me.vy=clamp((g+ZS.MAG_Y-me.y)*4,-3,6);me.ground=false;me.airT=1;me.mantle=null;}}
   if(zsOn('portal')&&me.ptT<=0&&me.y<2.2)for(let i=0;i<MF.panes.length;i++){if(!zsPtlOpen(i)||!zsPaneIn(MF.panes[i],me.x,me.z,0.3))continue;
     const fx=me.x,fz=me.z,e=zsPtlExit(i,zsPtlSide(i,me.vx||0,me.vz||0,me.x,me.z),me.x,me.z);me.x=e.x;me.z=e.z;me.ptT=0.6;me.mantle=null;P.x=me.x;P.z=me.z;
     spawnSparks(fx,1.2,fz,THEME.low,10,0,0,0);spawnSparks(e.x,1.2,e.z,THEME.low,10,0,0,0);dashSound();break;}}
@@ -8479,11 +8488,11 @@ $('lockbtn').addEventListener('click',()=>lockOpen(true));$('zrlockx').addEventL
 window.addEventListener('keydown',e=>{if($('zrlocker').hidden)return;if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopImmediatePropagation();lockOpen(false);$('lockbtn').focus();}},true);
 lockUI();$('modesel').addEventListener('change',()=>{modeCap();try{localStorage.setItem('za-mode',$('modesel').value);}catch(e){}});
 /* map picker: a tile per map with a top-down thumbnail. In the menu the arena behind it switches too, so the flyover shows the map. */
-function mapPreview(id){const kb=BOXES.slice(),kc=COVER.slice(),km=MAP.id,ka={...SITES.A},kbb={...SITES.B},kt={...THEME},kf={crane:MF.crane,pour:MF.pour,panes:MF.panes.slice(),block:MF.block,zs:MF.zs,rad:MF.rad,eh:MF.eh,chrono:MF.chrono,orbit:MF.orbit};buildBoxes(id);Object.assign(THEME,kt);for(const k in THEME)if(!(k in kt))delete THEME[k];
-  const out={boxes:BOXES.map(b=>({...b})),sites:[{...SITES.A},{...SITES.B}],rad:MF.rad,chrono:MF.chrono,orbit:MF.orbit};BOXES.length=0;BOXES.push(...kb);COVER.length=0;COVER.push(...kc);MAP.id=km;Object.assign(SITES.A,ka);Object.assign(SITES.B,kbb);MF.crane=kf.crane;MF.pour=kf.pour;MF.panes.length=0;MF.panes.push(...kf.panes);MF.block=kf.block;MF.zs=kf.zs;MF.rad=kf.rad;MF.eh=kf.eh;MF.chrono=kf.chrono;MF.orbit=kf.orbit;return out;}
+function mapPreview(id){const kb=BOXES.slice(),kc=COVER.slice(),km=MAP.id,ka={...SITES.A},kbb={...SITES.B},kt={...THEME},kf={crane:MF.crane,cranes:MF.cranes,pour:MF.pour,panes:MF.panes.slice(),block:MF.block,zs:MF.zs,rad:MF.rad,eh:MF.eh,chrono:MF.chrono,orbit:MF.orbit};buildBoxes(id);Object.assign(THEME,kt);for(const k in THEME)if(!(k in kt))delete THEME[k];
+  const out={boxes:BOXES.map(b=>({...b})),sites:[{...SITES.A},{...SITES.B}],rad:MF.rad,chrono:MF.chrono,orbit:MF.orbit};BOXES.length=0;BOXES.push(...kb);COVER.length=0;COVER.push(...kc);MAP.id=km;Object.assign(SITES.A,ka);Object.assign(SITES.B,kbb);MF.crane=kf.crane;MF.cranes=kf.cranes;MF.pour=kf.pour;MF.panes.length=0;MF.panes.push(...kf.panes);MF.block=kf.block;MF.zs=kf.zs;MF.rad=kf.rad;MF.eh=kf.eh;MF.chrono=kf.chrono;MF.orbit=kf.orbit;return out;}
 function mapThumb(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=Math.min(W/104,H/44),L=mapPreview(id);g.fillStyle='#171b2a';g.fillRect(0,0,W,H);
   g.save();g.translate(W/2,H/2);g.scale(sc,sc);g.fillStyle='rgba(255,255,255,.05)';for(const x of [-30,-10,10,30])g.fillRect(x-0.15,-20,0.3,40);
-  const T=MAPS[id].theme;g.fillStyle=hexCss(T.bg);g.fillRect(-52,-22,104,44);for(const b of L.boxes){if(b.zk)continue;/* stage-change pieces only exist in Zombie Rumble */g.fillStyle=b.outer?'#4a4f63':b.solid?hexCss(T.wall):hexCss(b.y1<1.5?T.low:T.high);g.globalAlpha=b.solid&&!b.mid?0.7:1;g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);}
+  const T=MAPS[id].theme;g.fillStyle=hexCss(T.bg);g.fillRect(-52,-22,104,44);for(const b of L.boxes){if(b.zk||b.cr2)continue;/* stage-change pieces only exist in Zombie Rumble */g.fillStyle=b.outer?'#4a4f63':b.solid?hexCss(T.wall):hexCss(b.y1<1.5?T.low:T.high);g.globalAlpha=b.solid&&!b.mid?0.7:1;g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);}
   if(L.rad){g.fillStyle='rgba(255,176,32,.35)';for(const q of L.rad.zones){g.beginPath();g.arc(q.x,q.z,q.r,0,7);g.fill();}}
   if(L.chrono){g.fillStyle='rgba(62,240,212,.28)';g.strokeStyle='rgba(62,240,212,.75)';g.lineWidth=0.5;for(const q of L.chrono.bubbles){g.beginPath();g.arc(q.x,q.z,q.r,0,7);g.fill();g.stroke();}}
   if(L.orbit){g.fillStyle='rgba(126,232,255,.14)';for(const l of L.orbit.lanes)g.fillRect(l[0]-l[1],-20,l[1]*2,40);g.fillStyle='rgba(126,232,255,.85)';for(const q of L.orbit.pads){g.beginPath();g.arc(q.x,q.z,1.3,0,7);g.fill();}}
