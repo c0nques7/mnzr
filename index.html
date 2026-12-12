@@ -212,6 +212,11 @@ body:not(.zrmode) #zrsb{display:none}
 #ring{left:50%;top:50%;transform:translate(-50%,-50%)}
 #prompt{left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:17px;background:var(--panel);padding:3px 10px;border-radius:4px;white-space:nowrap}
 #prompt kbd,.keys kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line);border-radius:3px;padding:0 5px;background:rgba(255,255,255,.06)}
+/* claw marks when a Revenant's swing lands on you (zClaw): three strokes draw in along the swing, then fade */
+#zclaw{inset:0;opacity:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#zclaw svg{width:min(78vw,120vh);height:auto;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,40,30,.55))}
+#zclaw path{fill:none;stroke:rgba(150,8,12,.88);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#zclaw path.c{stroke:rgba(255,120,90,.5);stroke-width:.6}
 #blastfl{inset:0;background:radial-gradient(ellipse at center,rgba(255,240,215,.95),rgba(255,160,70,.55) 55%,rgba(255,110,40,.25));opacity:0;mix-blend-mode:screen}
 #dmgdir{inset:0;width:100%;height:100%;z-index:6}
 /* while the opening weapon wheel is up, only the wheel shows (it already names the mode, side and countdown) */
@@ -894,7 +899,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="hitmark"></div>
 <canvas class="hud" id="ring" width="120" height="120" style="width:60px;height:60px" hidden></canvas>
 <div class="hud" id="prompt" hidden></div>
-<canvas class="hud" id="dmgdir" aria-hidden="true"></canvas><div class="hud" id="flash"></div><div class="hud" id="blastfl"></div><div class="hud" id="vhsover" aria-hidden="true"></div>
+<canvas class="hud" id="dmgdir" aria-hidden="true"></canvas><div class="hud" id="flash"></div><div class="hud" id="blastfl"></div><div class="hud" id="zclaw" aria-hidden="true"><svg viewBox="0 0 100 60"><path pathLength="1" stroke-width="4.2" d="M20 12 Q50 22 80 38"/><path pathLength="1" stroke-width="5" d="M16 22 Q50 31 84 48"/><path pathLength="1" stroke-width="3.8" d="M22 33 Q50 41 78 56"/><path class="c" pathLength="1" d="M23 12.6 Q50 22.4 77 37.6"/><path class="c" pathLength="1" d="M19 22.6 Q50 31.4 81 47.6"/><path class="c" pathLength="1" d="M25 33.6 Q50 41.4 75 55.6"/></svg></div><div class="hud" id="vhsover" aria-hidden="true"></div>
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
@@ -6973,10 +6978,10 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     // the swing: wind up, then hit whoever is still in reach
     const BL=ZTYPES[z.t].bloat;
     if(BL&&z.wind>0){z.wind-=zdt;z.flash=Math.max(z.flash,0.35+0.35*Math.sin(S.clock*40));if(z.wind<=0){zKill(z,false,null);continue;}}
-    else if(BL&&tg&&!tg.echo&&(td<CFG.zReach+0.9||preach)&&ZB.hunt){z.wind=ZTYPES[z.t].wind;zVoice(z,'zSnarl',1);}
+    else if(BL&&tg&&!tg.echo&&(td<CFG.zReach+0.9||preach)&&ZB.hunt){z.wind=ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;zVoice(z,'zSnarl',1);}
     else if(z.wind>0){z.wind-=zdt;if(z.wind<=0){z.atkK=1;z.cd=ZTYPES[z.t].cd;const zb=z.pb;z.pb=null;if(zb){zSwipeSound(z,zPropD(z,zb)<CFG.zReach*rk+0.7&&zPropHit(z,zb));}else if(tg&&td<CFG.zReach*rk+0.6&&ty<(lb.legs?1.2*rk:0.6)&&losPts(z.x,lb.legs?1.2:0.4,z.z,tg.x,(tg.y||0)+1.2,tg.z)){if(tg.echo){spawnSparks(tg.x,(tg.y||0)+1.1,tg.z,0x3ef0d4,5,0,1,0);if(!z.elite&&!ZTYPES[z.t].boss)zEchoUp(z);}else zHurt(tg,Math.round(zStat(z,'dmg')*[0.35,0.6,1][lb.arms]),z);zSwipeSound(z,true);}else zSwipeSound(z,false);}}
-    else if(reach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.pb=null;zVoice(z,'zSnarl',0.9);}
-    else if(preach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.pb=pb;zVoice(z,'zSnarl',0.9);}
+    else if(reach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;z.pb=null;zVoice(z,'zSnarl',0.9);}
+    else if(preach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;z.pb=pb;zVoice(z,'zSnarl',0.9);}
     z.atkK=Math.max(0,z.atkK-zdt*3);
     // where to walk
     let wx=0,wz=0,want=false;
@@ -7350,6 +7355,65 @@ function zSwipeSound(z,hit){const sp=spat(z.x,z.z),v=clamp(1-sp.d/30,0.1,1);snd(
   if(hit)snd({f:130,f1:60,dur:0.16,vol:0.12*v,bus:'fx',pan:sp.pan,tk:'zomb'});}
 /* ---------- drawing ---------- */
 const ZWHITE=new THREE.Color(1.6,1.6,1.6),ZDIS0=2.4,ZDIS=1.4;/* corpses lie for ZDIS0 s, then dissolve into pixels over ZDIS s */
+/* ---------- melee attack animation ----------
+   A swing is anticipation (the first 72% of the windup), a fast strike that lands its contact pose exactly when the windup runs out,
+   which is the frame zTick deals the damage, then a short hold and recovery while atkK falls (1 to 0 over ~0.33 s). Everything is
+   derived from z.wind, z.atkK and z.atkN (swing count, picks the arm/variant), so guests animate it from zPack bit 4 alone.
+   Styles: Shambler alternates a two-handed maul and a one-arm rake; Sprinter a wide horizontal slash, arms alternating; Crawler rears up
+   and pounces; Bloater swells with its arms flung out before it bursts; Spitter rakes; Juggernaut a double-fist hammer that kicks up
+   dust; Matriarch a two-armed scything sweep. Visual only: the lunge never moves the Revenant, and stops short of your camera. */
+const ZATK={
+  maul:{a:{sx:2.7,sz:0.55,ex:0.9,sp:0.28,hd:0.2,ln:-0.1},h:{sx:1.0,sz:-0.18,ex:0.15,sp:-0.36,hd:-0.25,ln:0.4,hy:-0.06}},
+  rake:{a:{sx:2.6,sz:0.7,ex:1.0,sp:0.12,tw:-0.4,ln:-0.05,ox:1.0,oz:0.1,oe:0.5},h:{sx:1.1,sz:-0.55,ex:0.2,sp:-0.42,tw:0.35,ln:0.35,ox:0.7,oz:0.15,oe:0.4,hy:-0.04}},
+  slash:{a:{sx:1.5,sz:1.2,ex:1.3,sp:-0.15,tw:-0.55,ln:-0.05,hy:-0.1,ox:1.6,oz:0.1,oe:0.9},h:{sx:1.45,sz:-0.75,ex:0.15,sp:-0.38,tw:0.5,ln:0.55,hy:-0.12,ox:0.4,oz:0.1,oe:1.0}},
+  hammer:{a:{sx:3.0,sz:-0.25,ex:0.7,sp:0.35,hd:0.25,ln:-0.15},h:{sx:0.55,sz:-0.2,ex:0.05,sp:-0.75,hd:-0.2,ln:0.35,hy:-0.18}},
+  sweep:{a:{sx:1.5,both:1,sz:1.0,ex:0.35,sp:0.1,tw:-0.6,ln:-0.05},h:{sx:1.4,both:1,sz:-0.85,ex:0.25,sp:-0.35,tw:0.55,ln:0.4,hy:-0.06}},
+  swell:{a:{sx:1.25,sz:1.1,ex:0.4,sp:0.22,hd:0.25,ln:-0.08},h:{sx:2.5,sz:1.3,ex:0.2,sp:0.3,hd:0.5,ln:0}},
+  pounce:{a:{sx:3.35,ex:0.9,ox:2.3,oe:0.2,rx:0.38,ln:-0.12,ry:0.08},h:{sx:2.55,ex:0.1,ox:2.6,oe:0.3,rx:-0.08,ln:0.45,ry:0}}};
+function zAtkStyle(z,crawl){const t=z.t,n=z.atkN|0;if(crawl)return 'pounce';
+  return t==='sham'?(n%2?'maul':'rake'):t==='sprint'?'slash':t==='bloat'?'swell':t==='jugg'?'hammer':t==='matri'?'sweep':'rake';}
+function zAtkArm(z,st){const n=z.atkN|0,alt=st==='slash'?n%2:st==='rake'?(n>>1)%2:0;return z.reg.armR.gone?0:z.reg.armL.gone?1:alt?0:1;}/* 1 = right arm */
+/* your screen when a swing lands: claw strokes along the swing (the Revenant's right arm sweeps left to right across your view) */
+const ZCLAW={rake:[32,0,1],slash:[10,0,1],maul:[72,0,1.05],hammer:[84,0,1.35],sweep:[4,0,1.15],pounce:[-48,22,0.9],swell:null};
+function zClaw(P){if(!(S&&(S.mode==='zr'||rgOn())))return;const cap=$('zclaw');if(!cap)return;let best=null,bd=1e9;
+  for(const z of ZB.list){if(z.st==='dead'||!(z.atkK>0.55)||ZTYPES[z.t].bloat)continue;const d=hyp(z.x,z.z,P.x,P.z),r=(CFG.zReach+0.9)*(ZTYPES[z.t].boss?1.6:1);if(d<r&&d<bd){bd=d;best=z;}}
+  if(!best)return;const lb=zLimbs(best);if(!lb.arms)return;const st=zAtkStyle(best,lb.legs===0),c=ZCLAW[st];if(!c)return;
+  const side=zAtkArm(best,st)?1:-1;/* the claw comes from the Revenant's arm, mirrored to your view */
+  cap.style.transform=`translateY(${c[1]}vh) rotate(${c[0]*side}deg) scale(${c[2]*side},${c[2]})`;ZCL.t=0;ZCL.on=1;zClawTick(0);}
+/* driven by game time from hud(): strokes draw in over ~0.11 s one after another, hold, then fade by 0.62 s */
+const ZCL={t:0,on:0,ps:null};
+function zClawTick(dt){if(!ZCL.on)return;const cap=$('zclaw');if(!ZCL.ps)ZCL.ps=[...cap.querySelectorAll('path')];ZCL.t+=dt;const t=ZCL.t;
+  if(t>=0.62){ZCL.on=0;cap.style.opacity=0;return;}cap.style.opacity=t<0.34?1:1-(t-0.34)/0.28;
+  ZCL.ps.forEach((q,i)=>{const k=RM?clamp((t-(i%3)*0.025)/0.11,0,1):1;q.style.strokeDashoffset=1-k;});}
+const _zSS=x=>x<=0?0:x>=1?1:x*x*(3-2*x),_zL=(a,b,k)=>a+(b-a)*k;
+function zAtkPose(z,R,T,lb,crawl,s){const st=zAtkStyle(z,crawl),D=ZATK[st],u=z.wind>0?clamp(1-z.wind/T.wind,0,1):1;
+  // anticipation, strike and the overall blend from the walk pose (in over the first 12% of the windup, out over the last 55% of atkK)
+  const a=z.wind>0?_zSS(u/0.72):1,k=z.wind>0?_zSS((u-0.72)/0.28):1,W=z.wind>0?_zSS(u/0.12):_zSS(z.atkK/0.55);if(W<=0)return;
+  const A0=D.a,H=D.h,g=(f,d)=>_zL((A0[f]==null?d:A0[f])*a,(H[f]==null?d:H[f]),k);
+  // the swinging arm: the right one, or the left on odd swings (Sprinter) / when the right is gone
+  const sw=zAtkArm(z,st),sgS=sw?1:-1;
+  const two=st==='maul'||st==='hammer'||st==='swell'||st==='sweep';
+  for(let i=0;i<2;i++){const A=R.sh[i],sg=i?1:-1,main=two||i===sw;
+    let sx,sz,ex;
+    if(main){sx=g('sx',A.s.rotation.x);ex=g('ex',A.e.rotation.x);sz=D.a.both?g('sz',0)*sgS:g('sz',0)*sg;}
+    else{sx=g('ox',A.s.rotation.x);ex=g('oe',A.e.rotation.x);sz=g('oz',0)*sg;}
+    if(crawl&&!main)sz=A.s.rotation.z;
+    A.s.rotation.x=_zL(A.s.rotation.x,sx,W);A.s.rotation.z=_zL(A.s.rotation.z,crawl?A.s.rotation.z:sz,W);A.e.rotation.x=_zL(A.e.rotation.x,ex,W);
+    A.h.rotation.x=_zL(A.h.rotation.x,-0.25-0.55*a+0.5*k,W);/* claws curl on the windup, splay on the strike */}
+  // right up against your camera the forward lean and lunge shrink (and it rocks back a little), so its head never passes through your view
+  const cd=Math.hypot(camera.position.x-z.x,camera.position.z-z.z),cf=clamp((cd-0.55*s-0.3)/(0.7*s),0,1),spv=g('sp',0);
+  R.spine.rotation.x+=(spv<0?spv*(0.3+0.7*cf):spv)*W;R.spine.rotation.y+=g('tw',0)*sgS*W;R.head.rotation.x+=g('hd',0)*W;R.hips.position.y+=g('hy',0)*W;
+  if(st==='swell'){const j=u*u*W;R.spine.rotation.z+=Math.sin(zClk()*47+z.seed)*0.07*j;R.head.rotation.z+=Math.sin(zClk()*39)*0.1*j;}
+  if(crawl){R.model.rotation.x+=g('rx',0)*W;R.model.position.y+=g('ry',0)*W;}
+  // lunge toward the target (model faces -z), scaled down by cf near your camera
+  let ln=g('ln',0)*W;if(ln>0)ln*=cf;ln-=(1-cf)*0.22*k*W;
+  R.model.position.z-=ln;
+  // the moment of contact (host: damage frame; guest: the packet that ends the windup), once per swing
+  if(z.wind<=0&&z.atkK>0.5&&z.atkFx!==z.atkN){z.atkFx=z.atkN;zAtkImpact(z,st,s);}}
+/* contact effects, visual only: the Juggernaut's fists kick up dust and shake your view when you are close */
+function zAtkImpact(z,st,s){if(st!=='hammer')return;const fx=-Math.sin(z.yaw),fz=-Math.cos(z.yaw),cx=z.x+fx*1.05*s,cz=z.z+fz*1.05*s;
+  for(let i=0;i<14;i++){const an=Math.random()*6.283,v=1.5+Math.random()*2.5;zPix(cx+Math.cos(an)*0.3,(z.y||0)+0.08,cz+Math.sin(an)*0.3,Math.cos(an)*v,0.6+Math.random()*1.4,Math.sin(an)*v,0.07,0.42,0.4,0.37,false,0.5+Math.random()*0.4);}
+  const d=Math.hypot(camera.position.x-cx,camera.position.z-cz);if(d<7)me.shake=Math.min(1.4,me.shake+0.9*(1-d/7));}
 function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.legs===0,limp=lb.legs===1,ck=zClk();
   z.ph+=dt*(z.spd*(crawl?4.5:z.t==='sprint'&&!limp?1.55:2.6)+0.6);const ph=z.ph,sw=Math.min(1,z.spd/(crawl?0.5:1.2));
   R.root.position.set(z.x,z.y||0,z.z);R.root.rotation.set(0,z.yaw,0);R.root.scale.setScalar(s);
@@ -7361,7 +7425,7 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
   R.hips.position.y=0.95-Math.abs(Math.sin(ph))*0.04*sw-(sprint?0.06:0)-chW*0.14-stun*0.16-flL*0.1;
   // directional flinch, armless bite lunge, Juggernaut stun/charge, Matriarch scream
   const bitePitch=armless?(z.wind>0?wind*0.45:-z.atkK*0.65):0;
-  R.spine.rotation.set(T.lean+fl*(flH?0.18:0.42)-z.atkK*0.25-chg*0.58+chW*0.28-stun*0.55+cry*0.42+bitePitch,
+  R.spine.rotation.set(T.lean+fl*(flH?0.18:0.42)-(lb.arms?0:z.atkK*0.25)-chg*0.58+chW*0.28-stun*0.55+cry*0.42+bitePitch,
     -Math.sin(ph)*0.1*sw+flA*0.45+chg*0.35-chW*0.28,Math.sin(z.seed*1.7)*0.08+stun*Math.sin(ck*6+z.seed)*0.14);
   // per-archetype torso proportions on belly node only so arms and head never shear
   {let fx=1,fy=1,fz=1;
@@ -7394,13 +7458,13 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
     else if(wall>0){const wk=Math.sin(wall*Math.PI);A.s.rotation.set(1.2+wk*1.4,0,sg*0.3);A.e.rotation.set(0.35,0,0);}
     else{if(sprint)A.s.rotation.set(-swing*0.9+0.2,0,sg*0.12);else A.s.rotation.set(1.25+Math.sin(p*0.5+z.seed)*0.12,0,sg*0.08+(i?0.05:-0.05));
       A.e.rotation.set(sprint?1.1:0.25,0,0);}
-    const sw2=z.reg.armR.gone?0:1;/* the right arm swings, or the left if the right is gone */
-    if(!chg&&!stun&&!chW&&lb.arms>0&&i===sw2&&(z.wind>0||z.atkK>0)){A.s.rotation.x=z.wind>0?1.4+wind*1.4:2.8-(1-z.atkK)*2.4;A.s.rotation.z=0.25*sg;}}
+  }
   // one leg: a heavy hop on the good one, the hips dropping toward the stump
   if(limp){const gone=z.reg.legL.gone?-1:1;R.hips.position.y=0.92-Math.abs(Math.sin(ph))*0.14*sw;R.hips.rotation.z=gone*0.16;R.spine.rotation.z-=gone*0.12;}
   // no legs: face down, dragging itself along with its arms
   if(crawl){R.model.rotation.x=-1.32;R.model.position.z+=1.05;R.model.position.y+=-0.05;R.spine.rotation.set(0.15+fl*0.2,Math.sin(ph)*0.15,0);R.head.rotation.set(0.85,Math.sin(z.seed*3+ck)*0.2,0);
-    for(let i=0;i<2;i++){const A=R.sh[i],p=ph+(i?Math.PI:0);A.s.rotation.set(2.75+Math.sin(p)*0.45+(z.wind>0?0.4:0),0,(i?1:-1)*0.25);A.e.rotation.set(0.35-Math.cos(p)*0.3,0,0);}}
+    for(let i=0;i<2;i++){const A=R.sh[i],p=ph+(i?Math.PI:0);A.s.rotation.set(2.75+Math.sin(p)*0.45,0,(i?1:-1)*0.25);A.e.rotation.set(0.35-Math.cos(p)*0.3,0,0);}}
+  if(z.st!=='dead'&&!chg&&!stun&&!chW&&lb.arms>0&&(z.wind>0||z.atkK>0))zAtkPose(z,R,T,lb,crawl,s);
   if(z.st==='dead'){const k=Math.min(1,z.deadT/0.45),e=k*k,bnc=z.deadT>0.42&&z.deadT<0.62?Math.sin((z.deadT-0.42)/0.2*Math.PI)*0.05:0;
     if(crawl){R.model.rotation.x=-1.32-e*0.22;R.head.rotation.x=0.85*(1-e);}
     else{R.model.rotation.set((z.fallBack?1:-1)*(e*Math.PI/2-bnc),0,z.fallDir*e*0.3);R.model.position.y=e*0.12+bnc*0.4;
@@ -8084,7 +8148,7 @@ function zSync(zv,zh){ZB.zacAt=performance.now();if(!Array.isArray(zv))return;co
     if((b&1024)&&!z.elite&&z.st!=='dead')zMutate(z,true);
     z.tx=x;z.tz=zz;z.tyaw=yaw;z.netT=0;z.chg=b&2048?1:0;z.chW=b&4096?1:0;z.sw=b&8192?1:0;z.stun=b&524288?1:0;z.airG=!!(b&4194304);z.burn=!!(b&8388608);if(b&1048576&&!(z.cryA>0))z.cryA=0.7;if(b&2097152&&!(z.wallA>0))z.wallA=0.6;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldBreak(z);}
     if(st===1&&z.st==='rise'){z.st='walk';z.riseT=0;}
-    if(z.st!=='dead'){const w=!!(b&4);if(w&&!(z.wind>0))z.wind=ZTYPES[z.t].wind;if(!w&&z.wind>0){z.wind=0;z.atkK=1;}}
+    if(z.st!=='dead'){const w=!!(b&4);if(w&&!(z.wind>0)){z.wind=ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;}if(!w&&z.wind>0){z.wind=0;z.atkK=1;}}
     if(z.posed)ZLOST.forEach((r,i)=>{if(b&(32<<i)&&!z.reg[r].gone)zSever(z,r,0,0);});
     if(st===2&&z.st!=='dead'){z.fallBack=!!(b&16);zKill(z,!!(b&8),e.length>6?S.players[e[6]]:null,true);}}
   // gone from the host's list without a death we saw: let it dissolve now
@@ -8567,6 +8631,11 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.17.0',d:'2026-12-12',t:'Revenant attacks you can read',n:[
+    'Revenant swings now wind up, strike and recover, and the strike lands on the same moment you take the damage. Before, the arm only came down after the hit.',
+    'Each type swings its own way: Shamblers alternate a two-handed maul and a one-arm rake, Sprinters slash across, Crawlers rear up and pounce, Bloaters fling their arms out as they swell, the Juggernaut hammers down with both fists and kicks up dust, and the Matriarch scythes with both arms.',
+    'Claw marks streak across your screen along the swing when one lands on you.',
+    'Up close the lunge holds back so a Revenant\'s head no longer fills your view. Damage, reach and timing are unchanged.']},
   {v:'0.16.1',d:'2026-12-12',t:'Spectate your teammates',n:[
     'When you bleed out with no way back yet (Zombie Rumble until the wave is cleared, or Zone Arena once your team is out of respawns), you now watch a teammate over the shoulder instead of a dark screen. It shows their health or bleed-out timer.',
     'Switch who you watch with Q and E (or A and D), a click, LB and RB or the D-pad on a controller, or the on-screen arrows. Move the mouse, right stick or drag to look around them.']},
@@ -9828,7 +9897,7 @@ function localTick(dt){
   const fl=me.sinceShot<0.022&&a<0.3&&!myW(me.w).supp;mflash.visible=fl;if(fl){mflash.position.copy(mflashP[ak&&me.alt&&vRifle.tip2?1:0]);mflash.rotation.z=Math.random()*3;const sc=0.6+Math.random()*0.5;mflash.scale.set(sc,sc,sc);}
   muzzle.position.x=ak?(me.alt?-0.1:0.1):0.156;
   muzzle.intensity=me.sinceShot<0.04&&!myW(me.w).supp?MUZZLE_I:0;
-  if(P.hp<me.lastHp&&alive){flashT=0.35;padRumble(180,0.6,0.4);hurtSound();me.shake=1;me.rcP+=0.012;dmgDirAdd(P,me.lastHp-P.hp);}
+  if(P.hp<me.lastHp&&alive){flashT=0.35;padRumble(180,0.6,0.4);hurtSound();me.shake=1;me.rcP+=0.012;dmgDirAdd(P,me.lastHp-P.hp);zClaw(P);}
   else if(P.st==='down'&&me.lastSt==='down'&&P.dhp<me.lastDhp)dmgDirAdd(P,me.lastDhp-P.dhp);
   me.lastSt=P.st;me.lastDhp=P.dhp;
   if(P.st==='down'&&me.lastHp>0){flashT=0.6;downSound();}
@@ -10164,7 +10233,7 @@ function hud(dt){
   xpTick();wbuildsTick();
   document.body.classList.toggle('prematch',WH.open&&WH.mode==='start');
   dmgDirTick(dt);
-  hitT-=dt;flashT-=dt;$('hitmark').style.opacity=hitT>0?1:0;$('flash').style.opacity=flashT>0?Math.min(1,flashT*2.5):0;
+  hitT-=dt;flashT-=dt;zClawTick(dt);$('hitmark').style.opacity=hitT>0?1:0;$('flash').style.opacity=flashT>0?Math.min(1,flashT*2.5):0;
   for(const p of sparks){if(p.t<=0)continue;p.t-=dt;if(p.t<=0){p.m.visible=false;continue;}p.vy-=14*dt;p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(0.02,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;p.m.material.opacity=Math.min(1,p.t*5);}
   feelHud(dt);
   for(const t of tracers){if(t.t<=0)continue;t.t-=dt;t.l.material.opacity=Math.max(0,t.t/0.09);if(t.t<=0)t.l.visible=false;}
