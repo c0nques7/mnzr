@@ -246,7 +246,7 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrlocklist{display:flex;flex-direction:column;gap:6px}.zlshelf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;padding:4px 2px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--display);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}.zlshelf:first-child{margin-top:0}.zlshelf span{font-family:var(--ui);font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted)}.zlshelf.locked{color:var(--muted)}.zlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.03)}.zlrow.locked{opacity:.52}
 .zlinfo{display:flex;flex-direction:column;gap:2px;min-width:0}.zlinfo b{font-size:18px}.zlinfo>span{font-size:14px;color:var(--muted)}
 .zlpips{display:flex;gap:4px;margin-top:3px}.zlpips i{width:22px;height:6px;border-radius:2px;background:rgba(255,255,255,.12)}.zlpips i.on{background:var(--accent);box-shadow:0 0 6px rgba(95,242,255,.6)}
-.zlrow .btn{min-height:44px;min-width:150px;flex:none}.zlft{display:flex;justify-content:flex-end}.zlft .btn{min-height:44px}
+.zlrow .btn{min-height:44px;min-width:150px;flex:none}.zlft{display:flex;justify-content:flex-end;gap:8px}.zlft .btn{min-height:44px}
 #zrint{left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;pointer-events:auto;z-index:8;background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px rgba(0,0,0,.6)}
 #zrint .zih{display:flex;justify-content:space-between;align-items:baseline}#zrint .zih b{font-family:var(--display);font-size:30px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}#zrint .zih span{font-size:22px;color:var(--warn)}
 #zrint p{margin:0;color:var(--muted);font-size:15px}
@@ -369,7 +369,15 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #soctoast .stx{pointer-events:auto;background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 0 0 1px rgba(255,43,214,.15),0 0 18px rgba(39,230,255,.18);font-size:14px;line-height:1.35;color:var(--fg)}
 #soctoast .stx .btns{display:flex;gap:6px;margin-top:8px}#soctoast .stx .btn{flex:1;padding:6px 8px;font-size:14px;min-height:36px}
 .mi .mpip{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:10px;padding:0 5px;border-radius:9px;background:#ffd34d;color:#120c1e;font:700 12px/18px var(--mono);vertical-align:middle;text-align:center}
-body.nosoc #friendsbtn,body.nosoc #lobInv,body.nosoc #pinv{display:none}body.soc .mcode{display:none}
+body.nosoc #friendsbtn,body.nosoc #lbbtn,body.nosoc #zrlocktt,body.nosoc #lobInv,body.nosoc #pinv{display:none}
+/* Leaderboards (#lboard) */
+#lboard{z-index:40;background:rgba(5,4,12,.55)}.lbcard .lbsub button{flex:1 1 auto}.lbcard .lbsub:empty{display:none}
+.lblist{max-height:min(380px,46vh);counter-reset:none;padding:0}.lblist li{align-items:center;gap:10px}
+.lblist .rk{flex:none;width:2.4em;text-align:right;font:700 15px var(--mono);color:var(--muted)}.lblist li.top1 .rk{color:#ffd34d}.lblist li.top2 .rk{color:#d8e0f0}.lblist li.top3 .rk{color:#e09a5a}
+.lblist .who{flex:1}.lblist .val{flex:none;font:700 18px var(--mono);color:var(--fg);white-space:nowrap}.lblist .val.gold{color:#ffd34d}.lblist .val.silver{color:#d8e0f0}.lblist .val.bronze{color:#e09a5a}
+.lblist li.me{border-color:var(--c2,#27e6ff);background:rgba(39,230,255,.1)}.lblist li.gap{justify-content:center;padding:2px;border:0;background:none;color:var(--muted)}
+.lblist li.f .who b::after{content:'friend';margin-left:8px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9dff4d;vertical-align:middle}
+@media (max-height:560px){.lblist{max-height:40vh}.lbcard .cap{font-size:12.5px}}body.soc .mcode{display:none}
 #pause{z-index:13;background:rgba(5,4,12,.62);flex-direction:column}
 #pause .setcard{width:min(520px,100%)}
 #pause .pbtns{display:flex;flex-direction:column;gap:8px}
@@ -423,6 +431,8 @@ body.touch .stabhint{display:none}
 .khcard b{font-family:var(--display);font-size:clamp(20px,3vw,28px);letter-spacing:.04em;text-transform:uppercase}
 .khcard .kn{position:absolute;top:8px;left:10px;font:700 13px var(--mono);color:var(--muted)}.khcard .kd{font-size:14px;color:var(--fg)}.khcard .ks{font-size:12.5px;color:var(--muted)}.khcard .kb{font-size:12px;color:#ffd34d}
 @media (max-width:620px){#khcards{grid-template-columns:1fr}.khcard{min-height:0;padding:12px}}
+#khpick.all #khcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#khpick.all .khcard{min-height:0;padding:12px 8px 10px;gap:4px}#khpick.all .khcard b{font-size:clamp(17px,2.2vw,22px)}#khpick.all .khcard .kd{font-size:12.5px}#khpick.all .khcard .ks{display:none}
+@media (max-height:560px){#khpick.all .khcard .kd{display:none}}
 #khend .khpanel{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:center}
 #khmedal{font:700 15px var(--mono);letter-spacing:.18em;padding:5px 14px;border-radius:999px;border:2px solid currentColor}
 #khtitle{font-family:var(--display);font-size:clamp(30px,6vw,46px);letter-spacing:.05em;text-transform:uppercase;line-height:1}
@@ -918,7 +928,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
-<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
+<div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlocktt" title="Run any kill house for free, as often as you like, for the leaderboard. No upgrades.">Time trials</button><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
 <div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
@@ -997,6 +1007,17 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
     <div class="btns"><button class="btn primary" type="button" id="socX">Done</button></div>
   </div>
 </div>
+<div class="overlay" id="lboard" hidden role="dialog" aria-label="Leaderboards">
+  <div class="setcard soccard lbcard">
+    <div class="hd"><b>Leaderboards</b><span id="lbMe"></span></div>
+    <div class="soctabs" id="lbcat" role="tablist"><button type="button" role="tab" data-c="end">Endless</button><button type="button" role="tab" data-c="kh">Kill houses</button><button type="button" role="tab" data-c="lvl">Level</button></div>
+    <div class="mseg lbsub" id="lbsub" role="radiogroup"></div>
+    <div class="mseg" id="lbscope" role="radiogroup" aria-label="Whose scores"><span>Show</span><button type="button" role="radio" data-s="g">Global</button><button type="button" role="radio" data-s="f">Friends</button></div>
+    <ol class="loblist soclist lblist" id="lbList"></ol>
+    <p class="cap" id="lbNote" aria-live="polite"></p>
+    <div class="btns"><button class="btn" type="button" id="lbRun" hidden>Run for time</button><button class="btn primary" type="button" id="lbX">Done</button></div>
+  </div>
+</div>
 <div id="soctoast" aria-live="polite"></div>
 <div id="nowp" aria-live="polite"></div>
 <div class="overlay" id="pause" hidden role="dialog" aria-label="Menu">
@@ -1041,6 +1062,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
       <button class="mi" type="button" data-p="play"><span>Play</span></button>
       <button class="mi" type="button" data-p="online"><span>Play online</span></button>
       <button class="mi" type="button" id="friendsbtn"><span>Friends</span><i class="mpip" id="frpip" hidden></i></button>
+      <button class="mi" type="button" id="lbbtn"><span>Leaderboards</span></button>
       <button class="mi" type="button" id="shopbtn"><span>Workshop</span></button>
       <button class="mi" type="button" id="lockbtn"><span>Locker</span></button>
       <button class="mi" type="button" id="sandboxbtn"><span>Sandbox</span></button>
@@ -2375,10 +2397,103 @@ window.addEventListener('keydown',e=>{if($('social').hidden)return;const typing=
   const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];
   if(d){e.preventDefault();e.stopImmediatePropagation();padSpatial($('social'),d[0],d[1]);}
   else if(e.code!=='Tab')e.stopImmediatePropagation();},true);
-window.__zaSoc=()=>{if(SOC.on)socConnect();};
+window.__zaSoc=()=>{if(SOC.on){socConnect();LB.cache={};lbFlushSoon();}};
 window.__zaSOC=SOC;/* tests read the hub state here *//* the cloud-save code calls this after sign-in and sign-out */
 document.body.classList.toggle('nosoc',!SOC.on);
 setTimeout(()=>{if(SOC.on&&!SOC.ws)socConnect();},0);
+/* ---------- Leaderboards ----------
+   Boards live on the relay (Social hub, /api/lb): end0..end3 Endless best stage per Rumble difficulty, kh_<layout> fastest
+   kill house time (Locker trials and time trials only, never Sandbox runs), lvl total XP. Anyone can read them; posting
+   needs Google sign-in. A score made while signed out (or offline) waits in za-lbq, best per board, and posts at the next
+   sign-in. The relay keeps only your best per board and refuses impossible values. */
+const LB_API=SOC_WS.replace(/^ws/,'http');
+const LB={cat:'end',dif:1,kh:'shoot',scope:'g',cache:{},busy:false,xpSent:-1,flushT:0};
+function lbQ(){let o=null;try{o=JSON.parse(localStorage.getItem('za-lbq')||'null');}catch(e){}return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}
+function lbQSave(q){try{localStorage.setItem('za-lbq',JSON.stringify(q));}catch(e){}}
+const lbAsc=b=>/^kh_/.test(b);
+/* a finished run: keep it if it beats what's already waiting for that board, then try to post */
+function lbPost(b,v,w,x,d){const q=lbQ(),o=q[b];
+  if(!o||(lbAsc(b)?v<o.v:(v>o.v||(v===o.v&&w>(o.w|0)))))q[b]={v,w:w|0,x:x||{},d:d||0};lbQSave(q);delete LB.cache[b];lbFlushSoon();}
+function lbXp(){lbFlushSoon();}
+function lbFlushSoon(){clearTimeout(LB.flushT);LB.flushT=setTimeout(()=>{lbFlush().catch(()=>{});},600);}
+async function lbReq(method,qs,body){const t=socToken(),h={};if(t)h.Authorization='Bearer '+t;if(body)h['Content-Type']='application/json';
+  const r=await fetch(LB_API+'/api/lb'+(qs||''),{method,headers:h,body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,d};}
+async function lbFlush(){if(!SOC.on||!socToken()||LB.busy)return;LB.busy=true;
+  try{const q=lbQ();
+    for(const b of Object.keys(q)){const e=q[b];let r;try{r=await lbReq('POST','',{b,v:e.v,w:e.w,x:e.x,d:e.d,n:me.name});}catch(x){break;}
+      if(r.status===401)break;/* the cloud-save code forgets a dead token; keep the score for the next sign-in */
+      if(r.ok||(r.status>=400&&r.status<500&&r.status!==429)){const q2=lbQ();if(q2[b]&&q2[b].v===e.v)delete q2[b];lbQSave(q2);delete LB.cache[b];}
+      await new Promise(res=>setTimeout(res,150));}
+    const xp=PROG.xp|0;if(xp>0&&xp!==LB.xpSent){try{const r=await lbReq('POST','',{b:'lvl',v:xp,n:me.name});if(r.ok||r.status===400){LB.xpSent=xp;delete LB.cache.lvl;}}catch(x){}}
+  }finally{LB.busy=false;}if(!$('lboard').hidden)lbPaint();}
+function lbBoard(){return LB.cat==='end'?'end'+LB.dif:LB.cat==='kh'?'kh_'+LB.kh:'lvl';}
+async function lbFetch(b,force){const c=LB.cache[b];if(c&&!force&&performance.now()-c.t<20000)return c;
+  LB.cache[b]=Object.assign(c||{},{t:performance.now(),load:true});if(!$('lboard').hidden)lbPaint();
+  try{const r=await lbReq('GET','?b='+b);LB.cache[b]=r.ok?{t:performance.now(),d:r.d}:{t:performance.now(),err:r.d.error||('error '+r.status)};}
+  catch(e){LB.cache[b]={t:performance.now()-15000,err:'offline'};}
+  if(!$('lboard').hidden)lbPaint();return LB.cache[b];}
+function lbPostNote(){return socToken()?'posted to the leaderboard':'sign in (Cloud save) to post your time';}
+function lbMedal(id,t){const L=KH_LAYOUTS.find(l=>l.id===id);return !L?'':t<=L.g?'gold':t<=L.s?'silver':'bronze';}
+function lbFmt(r){const x=r.x||{};
+  if(LB.cat==='end')return {v:'Stage '+r.v,d:[`${r.w|0} wave${(r.w|0)===1?'':'s'} cleared`,x.k?fmtN(x.k)+' kills':'',x.p>1?'co-op':'solo'].filter(Boolean).join(' · ')};
+  if(LB.cat==='kh')return {v:(+r.v).toFixed(2)+' s',c:lbMedal(LB.kh,r.v),d:[W[x.w]?W[x.w].name:'',x.ns?`${x.ns} don't-shoot`:'clean'].filter(Boolean).join(' · ')};
+  const l=lvlOf(r.v);return {v:'Level '+l.L,d:fmtN(r.v)+' XP'};}
+function lbRow(r,gap){const li=document.createElement('li');
+  if(gap){li.className='gap';li.textContent='⋯';return li;}
+  const f=lbFmt(r);li.className=(r.me?'me ':'')+(r.f?'f ':'')+(r.r<=3?'top'+r.r:'');
+  const rk=document.createElement('span');rk.className='rk';rk.textContent=r.r;
+  const who=document.createElement('div');who.className='who';const b=document.createElement('b');b.textContent=(r.n||'Player')+(r.me?' (you)':'');const sp=document.createElement('span');sp.textContent=f.d;who.append(b,sp);
+  const v=document.createElement('span');v.className='val'+(f.c?' '+f.c:'');v.textContent=f.v;li.append(rk,who,v);return li;}
+function lbOpen(cat){if(!SOC.on)return;if(cat)LB.cat=cat;
+  if(LB.dif==null||!LB.init){LB.init=1;try{const d=+localStorage.getItem('za-zrdif');if(d>=0&&d<=3)LB.dif=d;}catch(e){}}
+  $('lboard').hidden=false;$('lbNote').textContent='';lbPaint();lbFetch(lbBoard(),true);lbFlush().catch(()=>{});
+  const f=$('lbcat').querySelector('[aria-selected=true]');if(f)f.focus({preventScroll:true});}
+function lbClose(){if($('lboard').hidden)return;$('lboard').hidden=true;const b=$('lbbtn');if(!$('menu').hidden&&b)b.focus({preventScroll:true});}
+function lbPaint(){if($('lboard').hidden)return;const signed=!!socToken(),b=lbBoard(),c=LB.cache[b]||{};
+  $('lbMe').textContent=signed?'Posting as '+me.name:'Not signed in';
+  for(const t of $('lbcat').children)t.setAttribute('aria-selected',t.dataset.c===LB.cat);
+  const sub=$('lbsub');sub.replaceChildren();
+  const opts=LB.cat==='end'?ZDIFF.map((D,i)=>[i,D.n]):LB.cat==='kh'?KH_LAYOUTS.map(l=>[l.id,l.n]):[];
+  if(opts.length){const lab=document.createElement('span');lab.textContent=LB.cat==='end'?'Difficulty':'House';sub.append(lab);sub.setAttribute('aria-label',lab.textContent);
+    const cur=LB.cat==='end'?LB.dif:LB.kh;
+    for(const [v,n] of opts){const bt=document.createElement('button');bt.type='button';bt.setAttribute('role','radio');bt.textContent=n;const on=v===cur;bt.setAttribute('aria-checked',on);bt.classList.toggle('on',on);
+      bt.addEventListener('click',()=>{if(LB.cat==='end')LB.dif=v;else LB.kh=v;blip(980,0.022,0.012,false,'ui');lbPaint();lbFetch(lbBoard());});sub.append(bt);}}
+  for(const bt of $('lbscope').querySelectorAll('button')){const on=bt.dataset.s===LB.scope;bt.setAttribute('aria-checked',on);bt.classList.toggle('on',on);}
+  const rows=[],empty=t=>{const li=document.createElement('li');li.className='none';li.textContent=t;rows.push(li);},d=c.d;
+  if(c.err&&!d)empty(c.err==='offline'?"Can't reach the leaderboards right now.":'Leaderboard error: '+c.err);
+  else if(!d)empty('Loading…');
+  else if(LB.scope==='f'){if(!d.signed)empty('Sign in with Google (Cloud save on the main menu) to see how your friends rank.');
+    else{for(const r of d.fr||[])rows.push(lbRow(r));if(!(d.fr||[]).length)empty('No scores from you or your friends here yet.');else if(!(d.fr||[]).some(r=>!r.me))empty('None of your friends have a score here yet. Add friends from the Friends screen.');}}
+  else{for(const r of d.top||[])rows.push(lbRow(r));
+    if(d.me&&!(d.top||[]).some(r=>r.me)){rows.push(lbRow(null,1));rows.push(lbRow(d.me));}
+    if(!(d.top||[]).length)empty('No scores yet. Be the first.');}
+  const ae=document.activeElement,keep=ae&&$('lboard').contains(ae)&&ae.closest('#lbsub')?[...$('lbsub').querySelectorAll('button')].findIndex(x=>x.textContent===ae.textContent):-1;
+  $('lbList').replaceChildren(...rows);if(keep>=0){const bs=$('lbsub').querySelectorAll('button');if(bs[keep])bs[keep].focus({preventScroll:true});}
+  const q=lbQ()[b],notes=[];
+  if(LB.cat==='kh'){const L=KH_LAYOUTS.find(l=>l.id===LB.kh),bst=khSave().b[LB.kh];notes.push(`${L.d} Gold under ${L.g} s, silver under ${L.s} s.`+(bst&&bst.t?` Your best here: ${(+bst.t).toFixed(2)} s.`:''));
+    $('lbRun').hidden=false;$('lbRun').textContent=`Run ${L.n} for time`;}
+  else $('lbRun').hidden=true;
+  if(LB.cat==='end')notes.push('Endless runs post when you fall. Co-op runs count for each player.');
+  if(LB.cat==='lvl')notes.push('Total XP from every match and run.');
+  if(!signed)notes.push(q?'You have a score waiting: sign in with Google (Cloud save on the main menu) to post it.':'Sign in with Google (Cloud save on the main menu) to post your scores. Runs you finish before then wait here and post when you sign in.');
+  else if(q)notes.push('Posting your latest score…');
+  $('lbNote').textContent=notes.join(' ');}
+$('zrlocktt').addEventListener('click',()=>{lockOpen(false);blip(980,0.04,0.02,false,'ui');lbOpen('kh');});
+$('lbbtn').addEventListener('click',()=>{blip(980,0.04,0.02,false,'ui');lbOpen();});
+$('lbX').addEventListener('click',()=>{lbClose();blip(520,0.05,0.03,false,'ui');});
+$('lbRun').addEventListener('click',()=>{const k=LB.kh;lbClose();blip(980,0.04,0.02,false,'ui');khTime(k);});
+$('lboard').addEventListener('click',e=>{if(e.target===$('lboard'))lbClose();});
+for(const t of $('lbcat').children)t.addEventListener('click',()=>{LB.cat=t.dataset.c;blip(980,0.022,0.012,false,'ui');lbPaint();lbFetch(lbBoard());});
+for(const bt of $('lbscope').querySelectorAll('button'))bt.addEventListener('click',()=>{LB.scope=bt.dataset.s;blip(980,0.022,0.012,false,'ui');lbPaint();});
+window.addEventListener('keydown',e=>{if($('lboard').hidden)return;
+  if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopImmediatePropagation();lbClose();return;}
+  if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();const ae=document.activeElement;if(!e.repeat&&ae&&$('lboard').contains(ae)&&ae.tagName==='BUTTON')ae.click();return;}
+  if(e.code==='KeyQ'||e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();const cs=['end','kh','lvl'];LB.cat=cs[(cs.indexOf(LB.cat)+(e.code==='KeyE'?1:2))%3];lbPaint();lbFetch(lbBoard());const f=$('lbcat').querySelector('[aria-selected=true]');if(f)f.focus({preventScroll:true});return;}
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];
+  if(d){e.preventDefault();e.stopImmediatePropagation();padSpatial($('lboard'),d[0],d[1]);}
+  else if(e.code!=='Tab')e.stopImmediatePropagation();},true);
+setTimeout(()=>{lbFlush().catch(()=>{});},4000);
+window.__zaLB={LB,lbOpen,lbPost,lbFlush,lbQ,khTime:l=>khTime(l),khFinish:()=>khFinish(),get KH(){return KH;}};/* tests */
 
 function myPresence(){return{n:me.name,p:[+me.x.toFixed(2),+me.y.toFixed(2),+me.z.toFixed(2)],yw:+viewYaw().toFixed(3),pt:+viewPitch().toFixed(3),c:me.crouch||me.slideT>0?1:0,l:+((me.leanOff||0)/0.55).toFixed(2),wr:me.wr,u:me.use,k:me.pick,g:me.give,sh:me.sh,tm:me.teamPref,w:me.w,r:me.reloadT>0?1:0,sx:myW(me.w).supp?1:0,cg:me.chgT>0?Math.round(clamp(me.chgT/(myW(me.w).chg||1),0,1)*9):0,ls:myW(me.w).las?1:0,ds:(me.dashSeq|0)%1000,sl:me.slideT>0?1:0,lk:lkMine(),cy:zcCarryCode(),zu:MATCH.zrStart&&!MATCH.zrStart.carry?1:0,h:net.host&&net.mode==='online'?net.hostSince:0,hb:Math.floor(performance.now()/1000)%100,lb:net.inLobby?1:0};}
 function peerList(){
@@ -6604,7 +6719,7 @@ const KH_LAYOUTS=[
       [{k:'t',x:-11,z:7},{k:'d',x:-11,z:2,m:'strafe'},{k:'t',x:-5,z:4},{k:'ns',x:-6,z:6.5},{k:'t',x:-2,z:-6.5},{k:'ns',x:-12,z:-6.5}],
       [{k:'t',x:8,z:-4},{k:'ns',x:8,z:3},{k:'d',x:12,z:-6.5,m:'adad'},{k:'t',x:12.5,z:6.5},{k:'t',x:2,z:6.5}],
       [{k:'z',t:'sham',x:22,z:0},{k:'z',t:'sprint',x:27,z:0},{k:'t',x:21.5,z:6.5},{k:'ns',x:23,z:6.5},{k:'t',x:21.5,z:-6.5},{k:'z',t:'sham',x:27,z:-6,e:1},{k:'z',t:'sham',x:27,z:6}]]}];
-const KH={refund:0.5,last:'',wk:'',offer:[],trial:null,prevMap:null,sel:'random',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
+const KH={refund:0.5,last:'',wk:'',offer:[],trial:null,tt:null,prevMap:null,sel:'random',L:null,on:false,room:-1,wave:0,go:false,t:0,pen:5,ns:0,boxes:[],doors:[],grp:null,zs:[],done:null,doneT:0,hudS:'',save:null,fail:''};
 /* a random kill house for each playthrough, never the one you just ran */
 function khRandLay(){const c=KH_LAYOUTS.filter(l=>l.id!==KH.last);const L=c[Math.floor(Math.random()*c.length)]||KH_LAYOUTS[0];KH.last=L.id;return L.id;}
 function khL(){return KH.L||KH_LAYOUTS.find(l=>l.id===KH.sel)||KH_LAYOUTS[0];}
@@ -6679,15 +6794,18 @@ function khGold(){const g=khL().g;return KH.trial?Math.max(Math.round(g*0.7),g-3
 function khMedal(t){return t<=khGold()?'gold':t<=Math.max(khL().s,khGold())?'silver':'bronze';}
 function khFinish(){KH.go=false;const L=khL(),tot=KH.t+KH.ns*KH.pen,md=khMedal(tot),s=khSave(),rank={bronze:1,silver:2,gold:3},b=s.b[L.id]||(s.b[L.id]={});
   const pb=!(b.t>0)||tot<b.t;if(pb)b.t=+tot.toFixed(2);if(!b.md||rank[md]>rank[b.md])b.md=md;b.runs=(b.runs|0)+1;try{localStorage.setItem('za-kh',JSON.stringify(s));}catch(e){}
-  KH.done={t:KH.t,tot,md,pb};KH.doneT=0;khSettle(md,tot);feed(`${L.n} cleared in ${tot.toFixed(2)} s: ${md}${pb?' (best)':''}`);setTimeout(()=>hitCue('kill'),0);rgUI();}
+  KH.done={t:KH.t,tot,md,pb};KH.doneT=0;khSettle(md,tot);
+  if(KH.trial||KH.tt)lbPost('kh_'+L.id,+tot.toFixed(2),0,{w:KH.wk,ns:KH.ns},+KH.t.toFixed(2));feed(`${L.n} cleared in ${tot.toFixed(2)} s: ${md}${pb?' (best)':''}`);setTimeout(()=>hitCue('kill'),0);rgUI();}
 const khClock=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=true;return;}let s,cls='';
   const T=KH.trial,back=`Esc, then Back to Locker`;
   if(T&&KH.done){const L=ZLOCK[T.k];cls=KH.done.fail?'':KH.done.md;s=T.ok?`GOLD · ${KH.done.tot.toFixed(2)} s · ${L.n} level ${T.lv} earned · ${back}`:
     `${KH.done.fail?'You went down':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s, gold was under ${khGold()} s`} · ${L.n} level ${T.lv}${T.ref?` lost, ${T.ref} of ${T.cost} Credits back`:` and ${T.cost} Credits lost`} · ${back}`;}
+  else if(KH.tt&&KH.done)s=KH.done.fail?'Run over: you went down · Esc, then Back to leaderboards':`${KH.done.md.toUpperCase()} · ${KH.done.tot.toFixed(2)} s${KH.done.pb?' · new best':''} · Esc, then Back to leaderboards`;
   else if(KH.done&&KH.done.fail)s='Run over: you went down · Range tab (T) to try again';
   else if(KH.done){const d=KH.done;cls=d.md;s=`${d.md.toUpperCase()} · ${d.tot.toFixed(2)} s${KH.ns?` (${d.t.toFixed(2)} + ${KH.ns}×${KH.pen} s)`:''}${d.pb?' · new best':''} · Range tab (T) to run it again`;}
   else if(!KH.go&&!KH.wk)s=`${khL().n} · pick your gun`;
+  else if(!KH.go&&KH.tt)s=`Time trial · ${khL().n} · gold under ${khGold()} s · walk through the doorway to start the clock`;
   else if(!KH.go)s=T?`${khL().n} · ${ZLOCK[T.k].n} level ${T.lv} · gold under ${khGold()} s · walk through the doorway to start`:`${khL().n} · gold under ${khGold()} s · walk through the doorway to start the clock`;
   else{const pen=KH.ns*KH.pen;s=`${khL().n} · room ${KH.room+1}/${khL().x.length-1}${khWaves(KH.room)>1?` wave ${KH.wave+1}/${khWaves(KH.room)}`:''} · ${khLeft(KH.room)} left · ${khClock(KH.t+pen)}${pen?` (+${pen} s)`:''}`;}
   if(s!==KH.hudS||force){KH.hudS=s;el.textContent=s;el.className='hud '+cls;}el.hidden=false;}
@@ -6697,15 +6815,23 @@ function khHud(force){const el=$('khhud');if(!el)return;if(!KH.on){el.hidden=tru
 function khTrial(k){const L=ZLOCK[k];if(!L||S)return;const o=ZCAMP.lk||{},lv=Math.min(L.cost.length,o[k]|0);if(lv>=L.cost.length||!zcShelfOpen(L.shelf||1))return;
   const cost=L.cost[lv];if((ZCAMP.cr|0)<cost)return;ZCAMP.cr=(ZCAMP.cr|0)-cost;ZCAMP.khr={k,lv:lv+1,cost,md:'left',at:Date.now()};zcSave();
   lockOpen(false);KH.trial={k,lv:lv+1,cost,ok:false,done:false,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};
-  if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;
-  RG.init=true;tuneApply();startSolo();khStart('random');$('pleave').textContent='Back to Locker';}
+  khRules();RG.init=true;startSolo();khStart('random');$('pleave').textContent='Back to Locker';}
+/* the rules for every run that counts (Locker trials and time trials): Yard, the game's default tuning even for a developer
+   account with Sandbox changes saved, no god mode or infinite ammo */
+function khRules(){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';
+  Object.assign(CFG,CFG0);ZHP0.forEach((v,i)=>ZHP[i]=v);devApply({});DEV.saved=JSON.stringify(devCollect());DEV.sel=-1;devHL();NET_TN.s='';
+  SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;}
+/* time trials: run one chosen kill house for the leaderboard, free and as often as you like. No Credits, no upgrades; pick
+   any gun you have unlocked. The time posts to that layout's board (Leaderboards > Kill houses) when you're signed in. */
+function khTime(lay){if(S||!KH_LAYOUTS.some(l=>l.id===lay))return;
+  KH.tt={lay,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};khRules();RG.init=true;startSolo();khStart(lay);$('pleave').textContent='Back to leaderboards';}
 /* which kill house a Locker upgrade level is run in: each upgrade walks through the layouts, a different one per level */
 function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
   ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,lay:khL().n,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
   if(md==='silver'){T.ref=Math.round(T.cost*KH.refund);ZCAMP.cr=(ZCAMP.cr|0)+T.ref;ZCAMP.khr.ref=T.ref;}
   if(T.ok){ZCAMP.lk=ZCAMP.lk||{};ZCAMP.lk[T.k]=Math.max(ZCAMP.lk[T.k]|0,T.lv);feed(`${ZLOCK[T.k].n} level ${T.lv} earned`);}else feed(`${ZLOCK[T.k].n} level ${T.lv} lost`);zcSave();}
 /* leaving the match: put the menu's map back, end any Locker trial (a run left unfinished is lost), back to the Locker */
-function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
+function khLeave(){if(KH.prevMap!=null){MATCH.map=KH.prevMap;KH.prevMap=null;}const TT=KH.tt;if(TT){KH.tt=null;SB.kh=false;Object.assign(SB,TT.sb);return 'tt';}const T=KH.trial;if(!T)return false;KH.trial=null;SB.kh=false;Object.assign(SB,T.sb);return true;}
 /* the end screen: success (gold in a Locker trial) or failure, with Try again (pays the entry again; greyed out when you
    can't afford it) and Return to Locker. Sandbox runs get Run again and Back to the range. Mouse, touch, keys and pad. */
 const KHE={i:0};
@@ -6717,7 +6843,7 @@ function khEndShow(){const el=$('khend'),D=KH.done,T=KH.trial,L=khL();if(!el||!D
   const tm=D.fail?KH.t:D.tot;$('khtime').innerHTML=`${tm.toFixed(2)} s<small>${D.fail?'before you went down':md==='gold'?`gold under ${G} s`:`${(tm-G).toFixed(2)} s off gold (${G} s)`}</small>`;
   let sub='';if(T){const U=ZLOCK[T.k],mx=T.ok&&T.lv>=U.cost.length;
     sub=T.ok?`${U.n} level ${T.lv} is yours${mx?' · now maxed':''}`:`${U.n} level ${T.lv} lost · `+(T.ref?`${T.ref} of ${T.cost} Credits back`:`${T.cost} Credits lost`);}
-  else sub=`${L.n}`+(D.pb&&!D.fail?' · new best':'');
+  else sub=(KH.tt?'Time trial · ':'')+`${L.n}`+(D.pb&&!D.fail?' · new best':'')+(KH.tt&&!D.fail?' · '+lbPostNote():'');
   $('khsub').textContent=sub;
   const st=[[KH.ns,`don't-shoot hit${KH.ns===1?'':'s'}${KH.ns?` (+${KH.ns*KH.pen} s)`:''}`],[acc+'%','accuracy'],[L.n,'']];st[2][1]='';
   if(T)st.push([(ZCAMP.cr|0).toLocaleString('en-US'),'Credits in your Locker']);
@@ -6725,7 +6851,7 @@ function khEndShow(){const el=$('khend'),D=KH.done,T=KH.trial,L=khL();if(!el||!D
   const ag=$('khagain'),lk=$('khlock');let note='';
   if(T){ag.hidden=!fail;const cost=T.cost,have=ZCAMP.cr|0;ag.textContent=`Try again · ${cost} Credits`;ag.disabled=have<cost;lk.textContent='Return to Locker';
     if(fail&&have<cost)note=`You need ${cost} Credits to try again; you have ${have.toLocaleString('en-US')}. Win more in Zombie Rumble.`;}
-  else{ag.hidden=false;ag.disabled=false;ag.textContent='Run again';lk.textContent='Back to the range';}
+  else{ag.hidden=false;ag.disabled=false;ag.textContent='Run again';lk.textContent=KH.tt?'Leaderboard':'Back to the range';}
   $('khnote').textContent=note;lk.classList.toggle('primary',!fail||ag.disabled||!T);ag.classList.toggle('primary',fail&&!ag.disabled||!T);
   el.hidden=false;document.body.classList.add('ended');closeWheel(false);WH.auto=false;touchRelease();kbReleaseAll();
   if(!$('pause').hidden){$('pause').hidden=true;toggleSettings(false);}if(locked)document.exitPointerLock();
@@ -6735,10 +6861,11 @@ function khEndFocus(i,pad){const bs=[...$('khbtns').children].filter(b=>!b.hidde
   for(const b of $('khbtns').children)b.classList.toggle('pad',!!pad&&b===bs[KHE.i]);try{bs[KHE.i].focus({preventScroll:true});}catch(e){}}
 /* Try again: pay the same entry again and rerun the same kill house at once */
 function khAgain(){const T=KH.trial;blip(660,0.05,0.03,false,'ui');
+  if(KH.tt){khEndHide();khStart(KH.tt.lay);return;}
   if(!T){khEndHide();khStart();return;}
   if((ZCAMP.cr|0)<T.cost)return;ZCAMP.cr=(ZCAMP.cr|0)-T.cost;ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,md:'left',at:Date.now()};zcSave();
   T.done=false;T.ok=false;T.ref=0;const P=sbMe();if(P){P.hp=100;P.st='alive';}khEndHide();khStart('random');}
-function khToLocker(){blip(520,0.05,0.03,false,'ui');if(KH.trial){leaveMatch();return;}khEndHide();khStop();rgDefault();}
+function khToLocker(){blip(520,0.05,0.03,false,'ui');if(KH.trial||KH.tt){leaveMatch();return;}khEndHide();khStop();rgDefault();}
 $('khagain').addEventListener('click',()=>{if(!$('khagain').disabled)khAgain();});$('khlock').addEventListener('click',khToLocker);
 document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.code;
   if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khEndFocus(KHE.i-1,true);}
@@ -6747,7 +6874,8 @@ document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.co
   else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
 /* before each playthrough: three random PvP guns as cards; the pick is the only gun for the run (your Workshop build for
    it, wheel and number keys locked). Keys 1-3 or arrows + Enter, tap, click or pad. */
-function khPickShow(){const pool=PVPK.slice();KH.offer=[];while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
+function khPickShow(){const pool=PVPK.slice();KH.offer=[];if(KH.tt)KH.offer=pool.filter(k=>!gunLock(k));else while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
+  $('khpick').classList.toggle('all',!!KH.tt);$('khpick').querySelector('.khph').textContent=KH.tt?`Time trial: any gun you have unlocked, with your Workshop build. Press 1 to ${Math.min(9,KH.offer.length)}.`:'This is your only gun for the run. Press 1, 2 or 3.';
   const el=$('khpick'),box=$('khcards');if(!el)return;$('khpickL').textContent=`${khL().n} · ${khL().d}`;
   box.replaceChildren(...KH.offer.map((k,i)=>{const b=document.createElement('button');b.type='button';b.className='khcard';
     const n=document.createElement('span');n.className='kn';n.textContent=i+1;const t=document.createElement('b');t.textContent=W[k].name;
@@ -6759,6 +6887,7 @@ function khPickFocus(i,pad){const bs=[...$('khcards').children];if(!bs.length)re
 function khPick(k){if(!W[k]||!KH.on)return;KH.wk=k;me.w=k;me.ammo=myW(k).mag;me.reloadT=0;me.chgT=0;showWeapon(k);blip(660,0.05,0.03,false,'ui');khPickHide();khHud(true);autoLock(true);}
 document.addEventListener('keydown',e=>{if(!$('khpick')||$('khpick').hidden)return;const c=e.code;const m=/^(Digit|Numpad)([1-3])$/.exec(c);
   if(m){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[+m[2]-1];if(k)khPick(k);}
+  else if(KH.tt&&/^(Digit|Numpad)[4-9]$/.test(c)){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[+c.slice(-1)-1];if(k)khPick(k);}
   else if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p-1,true);}
   else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();khPickFocus(KHE.p+(e.shiftKey&&c==='Tab'?-1:1),true);}
   else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();const k=KH.offer[KHE.p];if(k)khPick(k);}
@@ -7837,7 +7966,8 @@ function zcAdvance(){const n=((S&&S.zr&&S.zr.week)||1)+1;if(!ZWEEKS[n])return;MA
   $('zrcarry').value='1';try{localStorage.setItem('za-zrcarry','1');}catch(e){}segSync();zcUI();modeCap();}
 /* a run ended: every client that played it records it */
 function zcRecord(Z,secs){if(Z.endless){const E=ZCAMP.e&&typeof ZCAMP.e==='object'?ZCAMP.e:(ZCAMP.e={best:0,runs:0});E.runs=(E.runs|0)+1;ZW.eNew=(Z.seg|0)>(E.best|0);if(ZW.eNew)E.best=Z.seg|0;
-    const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.bn|0)*60)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+    const s=mySlot(),P=s>=0&&S?S.players[s]:null;
+    if(!SB.on&&!S.range&&(Z.seg|0)>=1){const d=Z.dif==null?1:Z.dif|0;lbPost('end'+d,Z.seg|0,Z.cleared|0,{k:(P&&P.k)|0,p:S.players.filter(q=>!q.bot).length},Math.round(+secs||0));}ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.bn|0)*60)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
     zcSave();zcUI();lockUI();modeCap();return false;}
   const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
   // Credits: 12 per wave or surge cleared, 1 per 4 Revenants you dropped, and a bonus for the week (Full 250, Short 120)
@@ -8616,7 +8746,7 @@ function xpAward(rec,fin){rec.done=rec.key;const xs=rec.xs;if(!xs)return null;co
   const total=lines.reduce((a,l)=>a+l[2],0);if(!total)return null;
   const b=lvlOf(PROG.xp),wl0={},wl1={},wg={};for(const k of WKEYS)wl0[k]=wlvlOf(PROG.wxp[k]);
   PROG.xp+=total;for(const k of WKEYS){const g=(xs.w&&xs.w[k])|0;if(g>0){PROG.wxp[k]+=g;wg[k]=g;}wl1[k]=wlvlOf(PROG.wxp[k]);}PROG.n++;
-  const a=lvlOf(PROG.xp);const res={lines,total,b,a,wg,wl0,wl1,un:unlocksBetween(b.L,a.L,wl0,wl1),fin:!!fin};PROG.last=res;progSave();lvlUI();
+  const a=lvlOf(PROG.xp);const res={lines,total,b,a,wg,wl0,wl1,un:unlocksBetween(b.L,a.L,wl0,wl1),fin:!!fin};PROG.last=res;progSave();lvlUI();lbXp();
   if(a.L>b.L||res.un.length)rebuildVW();
   return res;}
 /* called every frame in a match: live "+100 Down" toasts, and the award when the match ends. A match left early (leave, restart,
@@ -8837,6 +8967,13 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.0',d:'2026-12-12',t:'Leaderboards and kill house time trials',n:[
+    'New Leaderboards menu: best Endless stage for each difficulty, fastest time on every kill house, and player level. Each board has Global and Friends views.',
+    'Sign in with Google (Cloud save) to post your scores. Runs you finish while signed out wait and post the next time you sign in.',
+    'Kill house time trials: pick any house from Leaderboards > Kill houses (or Time trials in the Locker) and run it as often as you like for free. No Credits and no upgrades, just your time.',
+    'Time trials let you take any gun you have unlocked, with your Workshop build. Locker trials still offer three random guns.',
+    'Locker trials and time trials always use the standard game rules, so every time on the board is comparable.'
+  ]},
   {v:'0.18.0',d:'2026-12-12',t:'Friends and invites',n:[
     'New Friends menu: see who is online and what they are doing, add friends with their friend code or straight from the Online list, and accept or decline friend requests.',
     'Choose who can see you: Public, Friends only or Private. That also decides who can invite you and who can join your lobby. Private players look offline but can still invite.',
@@ -9351,7 +9488,7 @@ function openPause(){if(!inPlay()||!$('pause').hidden)return;closeWheel(false);$
 function resumeLock(){grabMouse();}
 /* restart: the host builds a fresh match (scores, zones, HP, cover, timers, spawns) and online clients pick it up from the next state packet */
 let restartArm=0;
-function canRestart(){return !!S&&!KH.trial&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
+function canRestart(){return !!S&&!KH.trial&&!KH.tt&&(net.mode==='solo'||(net.mode==='online'&&net.host));}
 function restartUI(){const b=$('prestart');if(!b)return;const ok=canRestart();b.disabled=!ok;b.classList.toggle('warn',ok&&restartArm>performance.now());
   b.textContent=!ok?'Restart match (host only)':restartArm>performance.now()?'Click again to restart':'Restart match';}
 function restartMatch(){if(!canRestart())return;restartArm=0;closeWheel(false);
@@ -9409,7 +9546,7 @@ function leaveMatch(){endHide();net.inLobby=false;$('lobby').hidden=true;xpFlush
   for(const a of avatars)a.g.visible=false;
   if(locked)document.exitPointerLock();
   $('menu').hidden=false;$('joinbtn').disabled=!roomNS;applyGfx();
-  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);else if(khT)lockOpen(true);}
+  const tk=SB.test;SB.test='';$('pleave').textContent='Leave match';if(tk)shopOpen(tk);else if(khT==='tt')lbOpen('kh');else if(khT)lockOpen(true);}
 $('presume').addEventListener('click',()=>{closePause();autoLock(true);});
 $('pnext').addEventListener('click',()=>{mmSkip();$('pnowT').textContent='…';});
 $('psettings').addEventListener('click',()=>toggleSettings(true));
@@ -9783,7 +9920,7 @@ function padStick(x,y,dz){const m=Math.hypot(x,y);if(m<dz)return [0,0,0];const n
 /* which screen the pad is driving: an element to navigate, or null for play */
 function padScope(){
   if(INTRO.on)return 'intro';
-  for(const id of ['cloudAsk','social','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
+  for(const id of ['cloudAsk','social','lboard','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
   if(!$('menu').hidden){if(MS.open)return $('mapscr');return !$('mpanel').hidden?$('mpanel'):$('menu');}
   for(const id of ['khpick','khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
   if(WH.open)return 'wheel';
@@ -10471,7 +10608,7 @@ function hud(dt){
   else if(S.phase==='buy')obj='Get ready. Round starts in '+Math.ceil(S.t);
   else if(S.armed)obj=role==='atk'?`Charge armed at ${S.armed.site}. Keep defenders off it.`:`Charge armed at ${S.armed.site}. Defuse it!`;
   else if(role==='atk')obj='Push in and arm the charge at A or B';else if(role==='def')obj='Hold sites A and B until time runs out';
-  if(S.range&&KH.trial)obj=`Kill house: clear every room. Gold earns ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv}; anything less loses it`;else if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
+  if(S.range&&KH.tt)obj=`Time trial: clear ${khL().n} as fast as you can. Gold under ${khGold()} s`;else if(S.range&&KH.trial)obj=`Kill house: clear every room. Gold earns ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv}; anything less loses it`;else if(S.range&&SB.test&&!DEVMODE)obj=`Shoot the targets and dummies to try the ${W[SB.test].name}. Esc, then Back to Workshop`;else if(S.range)obj=S.armed?`Charge armed at ${S.armed.site}. Hold ${kbN('use')} at the site to defuse, or let it blow`:`Press ${kbN('tune')} to spawn dummies, targets, bots and cover · bomb sites A and B are ${Math.round(SITES.A.x-RG_START.x)} m out`;
   $('objective').textContent=obj;
   const C=S.center||{own:-1,cap:-1,p:0};
   const cTxt=C.cap>=0&&C.p>0?`${C.cap===myTeam?'you are':TEAMN[C.cap]+' is'} taking the center ${Math.round(C.p*100)}%`:C.own<0?'center neutral':C.own===myTeam?`you hold the center (+${CENTER_HP} HP spawn)`:`${TEAMN[C.own]} holds the center`;
@@ -10550,7 +10687,7 @@ function hud(dt){
   $('lockmode').textContent=dragMode?'mouse capture is blocked here, so drag with the mouse button held (or use arrow keys) to look':'click or press any key to take back the mouse · Esc opens the menu';
   // net pill
   let np='';
-  if(net.mode==='solo')np=SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
+  if(net.mode==='solo')np=SB.on&&S.range&&KH.tt?`Time trial · ${khL().n} · Esc, then Back to leaderboards`:SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
   else{const humans=S.players.filter(p=>!p.bot).length;np=`Online · match ${net.code} · ${humans} player${humans===1?'':'s'}, ${S.players.length-humans} bot${S.players.length-humans===1?'':'s'}`+(net.host?' · you are hosting':'')+(s<0?' · spectating (match full)':'');}
   $('netpill').textContent=np;$('netpill').style.visibility=S.phase==='live'&&!SB.on&&s>=0?'hidden':'';
   drawMini(P,myTeam,role);
@@ -11009,7 +11146,7 @@ warmUI(0,'Compiling shaders…');
   const TOKEN='za-cloud-token',CLOUD_AT='za-cloud-at';
   /* Deliberately excludes za-relay (a shared link could repoint it at a third-party relay), dev/sandbox
      switches and the release cache. Values are strings because that is what localStorage stores. */
-  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-updseen'];
+  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-updseen','za-kh'];
   let me=null,baseline='',busy=false,conflict=null;
   /* `at` of the cloud save this browser last synced with; uploads send it as `base` so the relay refuses (409) if another
      device saved since, instead of one device silently overwriting newer progress from another */
