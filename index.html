@@ -355,6 +355,21 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 .loblist li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.04)}
 .loblist b{font-size:20px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.loblist span{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
 .lobcard .btns .btn{min-height:48px;flex:1 1 140px;font-size:18px}
+/* Friends panel (#social), invite/request toasts (#soctoast), Friends menu pip */
+#social{z-index:40;background:rgba(5,4,12,.55)}.soccard{width:min(600px,100%);max-height:100%;overflow:auto}
+#socMe{font-family:var(--mono)}#socMe b{font-size:inherit;letter-spacing:.12em;color:var(--fg);text-transform:none}
+.soccard .mseg>span{width:auto;margin-right:10px}.soccard .mseg{flex-wrap:wrap;row-gap:6px}
+.soctabs{display:flex;gap:6px}.soctabs button{flex:1;font:inherit;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:none;border:0;border-bottom:2px solid var(--line);padding:8px 4px;cursor:pointer}
+.soctabs button[aria-selected=true]{color:var(--fg);border-color:var(--c2,#27e6ff)}.soctabs i{font-style:normal;color:#ffd34d;margin-left:4px}
+.socadd{display:flex;gap:8px}.socadd input{flex:1;min-width:0;font:inherit;font-family:var(--mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px;color:var(--fg);background:rgba(20,15,36,.85);border:1px solid var(--line);border-radius:6px}
+.soclist{max-height:min(340px,42vh)}.soclist li{align-items:center}.soclist .who{display:flex;flex-direction:column;min-width:0;gap:2px}.soclist .who b{font-size:18px}
+.soclist .who span{text-transform:none;letter-spacing:.02em}.soclist .acts{display:flex;gap:6px;flex:none}.soclist .acts .btn{padding:5px 10px;font-size:13px;min-height:34px}
+.soclist li.off b{color:var(--muted)}.soclist .none{justify-content:center;color:var(--muted);font-size:14px}
+#soctoast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:70;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 24px));pointer-events:none}
+#soctoast .stx{pointer-events:auto;background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 0 0 1px rgba(255,43,214,.15),0 0 18px rgba(39,230,255,.18);font-size:14px;line-height:1.35;color:var(--fg)}
+#soctoast .stx .btns{display:flex;gap:6px;margin-top:8px}#soctoast .stx .btn{flex:1;padding:6px 8px;font-size:14px;min-height:36px}
+.mi .mpip{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:10px;padding:0 5px;border-radius:9px;background:#ffd34d;color:#120c1e;font:700 12px/18px var(--mono);vertical-align:middle;text-align:center}
+body.nosoc #friendsbtn,body.nosoc #lobInv,body.nosoc #pinv{display:none}body.soc .mcode{display:none}
 #pause{z-index:13;background:rgba(5,4,12,.62);flex-direction:column}
 #pause .setcard{width:min(520px,100%)}
 #pause .pbtns{display:flex;flex-direction:column;gap:8px}
@@ -967,15 +982,28 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
     <div class="hd"><b>Online lobby</b><span id="lobMode"></span></div>
     <p id="lobStat" class="lobstat" aria-live="polite"></p>
     <ul id="lobList" class="loblist"></ul>
-    <div class="btns"><button class="btn" type="button" id="lobLeave">Leave</button><button class="btn primary" type="button" id="lobStart">Start match</button></div>
+    <div class="btns"><button class="btn" type="button" id="lobLeave">Leave</button><button class="btn" type="button" id="lobInv">Invite players</button><button class="btn primary" type="button" id="lobStart">Start match</button></div>
   </div>
 </div>
+<div class="overlay" id="social" hidden role="dialog" aria-label="Friends">
+  <div class="setcard soccard">
+    <div class="hd"><b>Friends</b><span id="socMe">Connecting…</span></div>
+    <div class="mseg" id="socvis" role="radiogroup" aria-label="Who can see you"><span>Who can see you</span><button type="button" role="radio" data-v="pub">Public</button><button type="button" role="radio" data-v="fr">Friends only</button><button type="button" role="radio" data-v="priv">Private</button></div>
+    <div class="cap" id="socviscap"></div>
+    <div class="soctabs" role="tablist"><button type="button" role="tab" data-t="on">Online<i id="socNOn"></i></button><button type="button" role="tab" data-t="fr">Friends<i id="socNFr"></i></button><button type="button" role="tab" data-t="rq">Requests<i id="socNRq"></i></button></div>
+    <div class="socadd" id="socadd"><input id="socCode" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Friend code" aria-label="Friend code"><button class="btn" type="button" id="socAddB">Add friend</button></div>
+    <ul class="loblist soclist" id="socList"></ul>
+    <p class="cap" id="socNote" aria-live="polite"></p>
+    <div class="btns"><button class="btn primary" type="button" id="socX">Done</button></div>
+  </div>
+</div>
+<div id="soctoast" aria-live="polite"></div>
 <div id="nowp" aria-live="polite"></div>
 <div class="overlay" id="pause" hidden role="dialog" aria-label="Menu">
   <div class="setcard">
     <div class="hd"><b>Menu</b><span><kbd>Esc</kbd> closes</span></div>
     <div class="sub" id="pauseS" style="color:var(--muted);font-size:15px"></div>
-    <div class="pbtns"><button class="btn primary" type="button" id="presume">Resume</button><button class="btn" type="button" id="psettings">Settings</button><button class="btn" type="button" id="phud">Edit HUD</button><button class="btn fsbtn" type="button" id="pfull">Full screen</button><button class="btn" type="button" id="prestart">Restart match</button><button class="btn" type="button" id="pleave">Leave match</button></div>
+    <div class="pbtns"><button class="btn primary" type="button" id="presume">Resume</button><button class="btn" type="button" id="psettings">Settings</button><button class="btn" type="button" id="pinv" hidden>Invite players</button><button class="btn" type="button" id="phud">Edit HUD</button><button class="btn fsbtn" type="button" id="pfull">Full screen</button><button class="btn" type="button" id="prestart">Restart match</button><button class="btn" type="button" id="pleave">Leave match</button></div>
     <div class="pnow" id="pnow" hidden><span>Now playing<b id="pnowT"></b></span><button class="btn" type="button" id="pnext">Next track</button></div>
     <div class="keys kbkeys" id="kbkeys"></div>
     <div class="keys padkeys" id="padkeys"></div>
@@ -1012,6 +1040,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
     <nav class="mlist" id="mlist" aria-label="Main menu">
       <button class="mi" type="button" data-p="play"><span>Play</span></button>
       <button class="mi" type="button" data-p="online"><span>Play online</span></button>
+      <button class="mi" type="button" id="friendsbtn"><span>Friends</span><i class="mpip" id="frpip" hidden></i></button>
       <button class="mi" type="button" id="shopbtn"><span>Workshop</span></button>
       <button class="mi" type="button" id="lockbtn"><span>Locker</span></button>
       <button class="mi" type="button" id="sandboxbtn"><span>Sandbox</span></button>
@@ -2173,6 +2202,183 @@ function relayRooms(){
   if(roomNS){$('joinbtn').disabled=false;notes.textContent='Same code and mode play together; the host picks the map. Bots fill empty slots.';}
   else notes.textContent='Online play needs a browser with WebSockets. Play works anywhere.';
 })();
+
+/* ---------- Friends, who is online, visibility and match invites ----------
+   The relay's /social hub (Social in relay/worker.js) gets one WebSocket per open page. Signed-in players (Google, the
+   cloud-save token) have a friend code, a friends list and a saved visibility; everyone else is a guest: they show up
+   online and can invite or be invited, but can't add friends (Friends only behaves as Private for them). With the hub up,
+   Play online hosts a fresh party room instead of asking for a match code, and other players come in through an
+   invite or a Join button on the Friends list. When the hub can't be reached (claude.ai, relay down) the old match code
+   box comes back. Visibility: Public = anyone online sees you, can invite you and can join your lobby; Friends only =
+   the same but only for friends; Private = you show as offline and nobody can invite you (you can still invite). */
+const SOC={on:typeof WebSocket==='function'&&!(window.claude&&window.claude.use),ws:null,ok:false,me:null,list:{on:[],fr:[],in:[],out:[],total:0},
+  tab:'on',tries:0,last:'',name:'',party:'',seenIn:new Set(),pend:null};
+const SOC_WS=/^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(RELAY_URL)?RELAY_URL:'wss://mnzr-relay.joewade0110.workers.dev';
+const SOC_MODES={zone:'Zone 2v2',dm1:'Deathmatch 1v1',dm2:'Team DM 2v2',dm4:'Team DM 4v4',zr:'Zombie Rumble',zre:'Endless Rumble'};
+const SOC_ST={menu:'On the menu',solo:'Playing offline',lobby:'In a lobby',match:'In a match'};
+const SOC_VCAP={pub:'Anyone online can see you, invite you and join your lobby.',fr:'Only friends can see you, invite you and join your lobby.',priv:'You look offline. Nobody can invite you or join you, but you can still invite players.'};
+function socParty(){SOC.party='p'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);return SOC.party;}
+function socSend(o){if(!SOC.ws||SOC.ws.readyState!==1)return false;try{SOC.ws.send(JSON.stringify(o));return true;}catch(e){return false;}}
+function socToken(){try{return localStorage.getItem('za-cloud-token')||'';}catch(e){return '';}}
+function socConnect(){
+  if(!SOC.on)return;
+  if(SOC.ws){const o=SOC.ws;SOC.ws=null;try{o.onclose=null;o.close();}catch(e){}}
+  SOC.ok=false;SOC.last='';socPaint();
+  let ws;try{ws=new WebSocket(SOC_WS+'/social');}catch(e){socRetry();return;}
+  SOC.ws=ws;
+  ws.onopen=()=>{if(ws!==SOC.ws)return;let v='pub';try{v=localStorage.getItem('za-vis')||'pub';}catch(e){}
+    SOC.name=me.name;ws.send(JSON.stringify({k:'hello',t:socToken()||undefined,n:me.name,v}));};
+  ws.onmessage=e=>{if(ws!==SOC.ws)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}socMsg(m);};
+  ws.onclose=()=>{if(ws!==SOC.ws)return;SOC.ws=null;SOC.ok=false;socPaint();socRetry();};
+  ws.onerror=()=>{};
+}
+function socRetry(){SOC.tries++;setTimeout(()=>{if(!SOC.ws)socConnect();},Math.min(20000,1000*2**Math.min(SOC.tries,5)));}
+function socMsg(m){
+  if(m.k==='me'){SOC.me=m;SOC.ok=true;SOC.tries=0;if(m.guest)try{localStorage.setItem('za-vis',m.vis);}catch(e){}socStatus(true);socPaint();}
+  else if(m.k==='list'){SOC.list=m;
+    for(const r of m.in||[])if(!SOC.seenIn.has(r.id)){SOC.seenIn.add(r.id);}
+    socPaint();}
+  else if(m.k==='inv')socInvToast(m);
+  else if(m.k==='freq')socToast(m.from.n+' sent you a friend request.',[{l:'Accept',p:1,f:()=>socSend({k:'facc',id:m.from.id})},{l:'Later',f:()=>{}}],20000);
+  else if(m.k==='note'){if(!$('social').hidden)$('socNote').textContent=m.t;else socToast(m.t,null,5000);}
+}
+/* what this page is doing, sent when it changes: the Friends list shows it and offers Join for lobbies and matches */
+function socStatus(force){
+  if(!SOC.ok)return;
+  const on=net.mode==='online'&&!!net.room,st=on?(net.inLobby?'lobby':'match'):S?'solo':'menu';
+  const o={k:'st',st,m:$('modesel').value,c:on?net.code:'',p:on?peerList().length:0},k=JSON.stringify(o);
+  if(force||k!==SOC.last){SOC.last=k;socSend(o);}
+  if(me.name!==SOC.name){SOC.name=me.name;socSend({k:'name',n:me.name});}
+}
+setInterval(()=>{try{socStatus(false);}catch(e){}},1500);
+function socToast(text,btns,ms){
+  const box=$('soctoast'),el=document.createElement('div');el.className='stx';
+  const p=document.createElement('div');p.textContent=text;el.appendChild(p);
+  const done=()=>{el.remove();};
+  if(btns&&btns.length){const b=document.createElement('div');b.className='btns';
+    for(const x of btns){const bt=document.createElement('button');bt.type='button';bt.className='btn'+(x.p?' primary':'');bt.textContent=x.l;
+      bt.addEventListener('click',()=>{done();x.f();});b.appendChild(bt);}el.appendChild(b);}
+  box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
+  if(ms)setTimeout(()=>{if(el.isConnected){if(el._timeout)el._timeout();done();}},ms);
+  blip(880,0.05,0.025,false,'ui');
+  return el;
+}
+function socInvToast(m){
+  for(const el of [...$('soctoast').children])if(el.dataset.inv===m.from.id)el.remove();
+  const el=socToast(m.from.n+' invited you to '+(SOC_MODES[m.m]||'a match')+'.',[
+    {l:'Join',p:1,f:()=>socJoin(m.c,m.m)},{l:'Decline',f:()=>socSend({k:'invd',to:m.from.id})}],30000);
+  el.dataset.inv=m.from.id;
+}
+/* join a party room (an invite, or Join on the list): leaves whatever is running and opens that room's lobby */
+async function socJoin(c,mv,then){
+  if(!roomNS||!c)return false;
+  if(INTRO.on){socToast('Finish or skip the intro first, then join from Friends.',null,5000);return false;}
+  if(net.mode==='online'&&net.room&&net.code===c){if(then)then();return true;}
+  if(S||net.mode==='online'||net.inLobby)leaveMatch();
+  socClose();toggleSettings(false);
+  if(!$('shop').hidden)shopClose(true);if(!$('zrlocker').hidden)lockOpen(false);if(!$('updscr').hidden)$('updscr').hidden=true;
+  if(!$('mpanel').hidden)mPanel(null);
+  if(SOC_MODES[mv]&&$('modesel').value!==mv){$('modesel').value=mv;$('modesel').dispatchEvent(new Event('change'));}
+  tuneApply();SB.on=false;readMenu();SOC.party=c;$('joinbtn').disabled=true;
+  const ok=await joinOnline(c);$('joinbtn').disabled=!roomNS;
+  if(!ok){socToast("Couldn't reach that match. It may have ended.",null,6000);return false;}
+  lobbyOpen();socStatus(true);if(then)then();return true;
+}
+/* Invite from anywhere: in an online lobby or match it invites to that room; otherwise it opens a new party lobby in the
+   mode last picked on the mode screen and sends the invite from there */
+async function socInvite(id){
+  const send=()=>socSend({k:'inv',to:id,c:net.code,m:$('modesel').value});
+  if(net.mode==='online'&&net.room){send();return;}
+  const keep=!$('social').hidden;
+  if(await socJoin(socParty(),$('modesel').value,send)&&keep)socOpen('on');
+}
+function socOpen(tab){if(!SOC.on)return;if(tab)SOC.tab=tab;$('social').hidden=false;$('socNote').textContent='';socPaint();
+  const f=$('social').querySelector('.soctabs [aria-selected=true]');if(f)f.focus({preventScroll:true});}
+function socClose(){if($('social').hidden)return;$('social').hidden=true;
+  const back=!$('lobby').hidden?$('lobInv'):!$('pause').hidden?$('pinv'):$('friendsbtn');if(back&&!back.hidden)back.focus({preventScroll:true});}
+function socRow(r,acts){
+  const li=document.createElement('li');if(r.on===0)li.className='off';
+  const who=document.createElement('div');who.className='who';const b=document.createElement('b');b.textContent=r.n||'Player';who.appendChild(b);
+  const sp=document.createElement('span');
+  const bits=[];if(r.sub)bits.push(r.sub);else if(r.on===0)bits.push('Offline');else{bits.push(SOC_ST[r.st]||'Online');if((r.st==='lobby'||r.st==='match')&&SOC_MODES[r.m])bits.push(SOC_MODES[r.m]+(r.p?' · '+r.p+(r.p===1?' player':' players'):''));}
+  if(r.g)bits.push('guest');sp.textContent=bits.join(' · ');who.appendChild(sp);li.appendChild(who);
+  const a=document.createElement('div');a.className='acts';
+  for(const x of acts){const bt=document.createElement('button');bt.type='button';bt.className='btn'+(x.p?' primary':'');bt.textContent=x.l;
+    bt.addEventListener('click',()=>{blip(660,0.05,0.03,false,'ui');x.f();});a.appendChild(bt);}
+  li.appendChild(a);return li;
+}
+function socPaint(){
+  document.body.classList.toggle('nosoc',!SOC.on);document.body.classList.toggle('soc',SOC.on&&SOC.ok);
+  if(typeof notes!=='undefined'&&SOC.ok&&notes.textContent.startsWith('Same code'))notes.textContent='You host a party lobby. Invite players from it, or join someone from Friends.';
+  else if(!SOC.ok&&notes.textContent.startsWith('You host a party'))notes.textContent='Same code and mode play together; the host picks the map. Bots fill empty slots.';
+  const L=SOC.list,me_=SOC.me,guest=!me_||me_.guest,nIn=(L.in||[]).length;
+  $('frpip').hidden=!nIn;$('frpip').textContent=nIn;
+  $('pinv').hidden=!(SOC.ok&&net.mode==='online'&&net.room);
+  if($('social').hidden)return;
+  $('socMe').innerHTML='';
+  if(!SOC.ok)$('socMe').textContent='Connecting…';
+  else if(guest)$('socMe').textContent='Playing as a guest';
+  else{$('socMe').append('Your friend code ');const b=document.createElement('b');b.textContent=me_.code;$('socMe').append(b);}
+  const vis=me_?me_.vis:'pub';
+  for(const b of $('socvis').querySelectorAll('button')){const on=b.dataset.v===vis;b.setAttribute('aria-checked',on);b.classList.toggle('on',on);b.disabled=!SOC.ok||(guest&&b.dataset.v==='fr');}
+  $('socviscap').textContent=SOC.ok?SOC_VCAP[vis]+(guest?' Sign in with Google to add friends and use Friends only.':''):"Can't reach the online service right now. Retrying…";
+  for(const b of $('social').querySelectorAll('.soctabs button'))b.setAttribute('aria-selected',b.dataset.t===SOC.tab);
+  const onN=(L.on||[]).length;$('socNOn').textContent=onN?' '+(L.total||onN):'';
+  const frOn=(L.fr||[]).filter(r=>r.on).length;$('socNFr').textContent=frOn?' '+frOn:'';$('socNRq').textContent=nIn?' '+nIn:'';
+  $('socadd').hidden=SOC.tab!=='fr'||guest||!SOC.ok;
+  const inRoom=net.mode==='online'&&!!net.room,rows=[];
+  const joinable=r=>r.on!==0&&(r.st==='lobby'||r.st==='match')&&r.c&&!(inRoom&&r.c===net.code);
+  const actsFor=r=>{const a=[];
+    if(joinable(r))a.push({l:'Join',p:1,f:()=>socJoin(r.c,r.m)});
+    if(r.on!==0&&!(inRoom&&r.c===net.code))a.push({l:'Invite',f:()=>socInvite(r.id)});
+    return a;};
+  const empty=t=>{const li=document.createElement('li');li.className='none';li.textContent=t;rows.push(li);};
+  if(!SOC.ok)empty('Connecting to the online service…');
+  else if(SOC.tab==='on'){
+    for(const r of L.on||[]){const a=actsFor(r);
+      if(!guest&&!r.g&&!r.f){const out=(L.out||[]).some(x=>x.id===r.id),inc=(L.in||[]).some(x=>x.id===r.id);
+        if(inc)a.push({l:'Accept',f:()=>socSend({k:'facc',id:r.id})});else if(!out)a.push({l:'Add',f:()=>socSend({k:'freq',to:r.id})});}
+      rows.push(socRow(r,a));}
+    if(!rows.length)empty('Nobody else is online that you can see right now.');
+    else if(L.total>(L.on||[]).length)empty('And '+(L.total-L.on.length)+' more online.');
+  }else if(SOC.tab==='fr'){
+    if(guest)empty('Sign in with Google (Cloud save on the main menu) to add friends.');
+    for(const r of L.fr||[]){const a=actsFor(r);
+      a.push({l:'Remove',f:()=>{if(r._ask){socSend({k:'frem',id:r.id});return;}r._ask=1;$('socNote').textContent='Press Remove again to remove '+r.n+'.';}});
+      rows.push(socRow(r,a));}
+    if(!guest&&!(L.fr||[]).length)empty('No friends yet. Add someone from Online, or type their friend code above.');
+  }else{
+    if(guest)empty('Sign in with Google to send and receive friend requests.');
+    for(const r of L.in||[])rows.push(socRow({n:r.n,sub:'Wants to be your friend'},[{l:'Accept',p:1,f:()=>socSend({k:'facc',id:r.id})},{l:'Decline',f:()=>socSend({k:'fdec',id:r.id})}]));
+    for(const r of L.out||[])rows.push(socRow({n:r.n,sub:'Request sent'},[{l:'Cancel',f:()=>socSend({k:'fcan',id:r.id})}]));
+    if(!guest&&!rows.length)empty('No friend requests.');
+  }
+  const ae=document.activeElement,keep=ae&&$('socList').contains(ae)?[...$('socList').querySelectorAll('button')].indexOf(ae):-1;
+  $('socList').replaceChildren(...rows);
+  if(keep>=0){const bs=$('socList').querySelectorAll('button');(bs[Math.min(keep,bs.length-1)]||$('socX')).focus({preventScroll:true});}
+}
+$('friendsbtn').addEventListener('click',()=>socOpen((SOC.list.in||[]).length?'rq':null));
+$('lobInv').addEventListener('click',()=>socOpen('on'));
+$('pinv').addEventListener('click',()=>socOpen('on'));
+$('socX').addEventListener('click',()=>{socClose();blip(520,0.05,0.03,false,'ui');});
+$('social').addEventListener('click',e=>{if(e.target===$('social'))socClose();});
+for(const b of $('social').querySelectorAll('.soctabs button'))b.addEventListener('click',()=>{SOC.tab=b.dataset.t;$('socNote').textContent='';socPaint();blip(980,0.022,0.012,false,'ui');});
+for(const b of $('socvis').querySelectorAll('button'))b.addEventListener('click',()=>{if(b.disabled)return;socSend({k:'vis',v:b.dataset.v});if(SOC.me)SOC.me.vis=b.dataset.v;socPaint();});
+const socAdd=()=>{const v=$('socCode').value.trim();if(!v)return;socSend({k:'freq',to:v});$('socCode').value='';};
+$('socAddB').addEventListener('click',socAdd);
+/* keys while the panel is open: Esc closes (and nothing underneath sees it), arrows move between buttons like the pad does */
+window.addEventListener('keydown',e=>{if($('social').hidden)return;const typing=e.target&&e.target.tagName==='INPUT';
+  if(e.code==='Escape'||(e.code==='Backspace'&&!typing)){e.preventDefault();e.stopImmediatePropagation();socClose();return;}
+  const ent=e.code==='Enter'||e.code==='NumpadEnter';
+  if(typing){if(ent){e.preventDefault();e.stopImmediatePropagation();if(e.target.id==='socCode')socAdd();}return;}
+  if(ent||e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();const ae=document.activeElement;if(!e.repeat&&ae&&$('social').contains(ae)&&ae.tagName==='BUTTON')ae.click();return;}
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];
+  if(d){e.preventDefault();e.stopImmediatePropagation();padSpatial($('social'),d[0],d[1]);}
+  else if(e.code!=='Tab')e.stopImmediatePropagation();},true);
+window.__zaSoc=()=>{if(SOC.on)socConnect();};
+window.__zaSOC=SOC;/* tests read the hub state here *//* the cloud-save code calls this after sign-in and sign-out */
+document.body.classList.toggle('nosoc',!SOC.on);
+setTimeout(()=>{if(SOC.on&&!SOC.ws)socConnect();},0);
 
 function myPresence(){return{n:me.name,p:[+me.x.toFixed(2),+me.y.toFixed(2),+me.z.toFixed(2)],yw:+viewYaw().toFixed(3),pt:+viewPitch().toFixed(3),c:me.crouch||me.slideT>0?1:0,l:+((me.leanOff||0)/0.55).toFixed(2),wr:me.wr,u:me.use,k:me.pick,g:me.give,sh:me.sh,tm:me.teamPref,w:me.w,r:me.reloadT>0?1:0,sx:myW(me.w).supp?1:0,cg:me.chgT>0?Math.round(clamp(me.chgT/(myW(me.w).chg||1),0,1)*9):0,ls:myW(me.w).las?1:0,ds:(me.dashSeq|0)%1000,sl:me.slideT>0?1:0,lk:lkMine(),cy:zcCarryCode(),zu:MATCH.zrStart&&!MATCH.zrStart.carry?1:0,h:net.host&&net.mode==='online'?net.hostSince:0,hb:Math.floor(performance.now()/1000)%100,lb:net.inLobby?1:0};}
 function peerList(){
@@ -8612,10 +8818,10 @@ function modeCap(){const v=$('modesel').value;$('modecap').textContent=capOf(v);
 function zcCarryUI(v){const n=zcSel(),on=v==='zr'&&n>=2,C=zcCarryFor(n),el=$('zrcyseg');el.hidden=!on;if(!on)return;
   const k=C?new Set(C.c||[]).size:0,t=C?`Carry over · ${k} card${k===1?'':'s'}`:'Carry over · none saved';if($('zrcy1').textContent!==t)$('zrcy1').textContent=t;
   el.title=C?`Your build from Week ${C.from||n-1}: ${[...new Set(C.c||[])].map(id=>ZCARDS[id].n+(C.c.filter(x=>x===id).length>1?' '+ZROMAN[C.c.filter(x=>x===id).length]:'')).join(', ')||'no cards'}${C.dw&&W[C.dw]?' · '+(C.sw?ZSW[C.sw.r]+' ':'')+W[C.dw].name:''}`:`Clear Week ${n-1} to save a build for Week ${n}`;}
-function segSync(){document.querySelectorAll('.mseg').forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===+v));});}
+function segSync(){document.querySelectorAll('.mseg[data-for]').forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===+v));});}
 function modePick(v){if(!MODECAP[v])return;const sel=$('modesel');if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'));blip(980,0.022,0.012,false,'ui');if(!$('mpanel').hidden)dioShow(v);}}
 MCARDS.forEach(c=>c.addEventListener('click',()=>modePick(c.dataset.m)));
-document.querySelectorAll('.mseg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const sel=$(g.dataset.for);sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));segSync();blip(980,0.022,0.012,false,'ui');})));
+document.querySelectorAll('.mseg[data-for]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const sel=$(g.dataset.for);sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));segSync();blip(980,0.022,0.012,false,'ui');})));
 function modeStep(d){const i=MCARDS.findIndex(c=>c.dataset.m===$('modesel').value),c=MCARDS[(i+d+MCARDS.length)%MCARDS.length];modePick(c.dataset.m);c.focus({preventScroll:false});}
 try{const mv=localStorage.getItem('za-mode');if(mv&&MODECAP[mv])$('modesel').value=mv;}catch(e){}
 /* Zombie Rumble length: Short by default on touch devices, Full otherwise; remembered once picked */
@@ -8631,6 +8837,12 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.18.0',d:'2026-12-12',t:'Friends and invites',n:[
+    'New Friends menu: see who is online and what they are doing, add friends with their friend code or straight from the Online list, and accept or decline friend requests.',
+    'Choose who can see you: Public, Friends only or Private. That also decides who can invite you and who can join your lobby. Private players look offline but can still invite.',
+    'Match codes are gone. Play online opens your own lobby; use Invite players there (or Invite next to a name) and your friend gets a Join button wherever they are. Join also works for anyone in a lobby or match you can see.',
+    'Friends need Google sign-in (Cloud save). Without it you play as a guest: you show up online and can invite and join, but can\'t add friends.'
+  ]},
   {v:'0.17.0',d:'2026-12-12',t:'Revenant attacks you can read',n:[
     'Revenant swings now wind up, strike and recover, and the strike lands on the same moment you take the damage. Before, the arm only came down after the hit.',
     'Each type swings its own way: Shamblers alternate a two-handed maul and a one-arm rake, Sprinters slash across, Crawlers rear up and pounce, Bloaters fling their arms out as they swell, the Juggernaut hammers down with both fists and kicks up dust, and the Matriarch scythes with both arms.',
@@ -8953,7 +9165,7 @@ function startSolo(){readMenu();net.mode='solo';net.myPeer='local';net.host=true
 const LOB={t:0,tick:0};
 function lobbyOpen(){net.inLobby=true;LOB.t=performance.now();LOB.tick=0;updOpen(false,true);dioHide();camNear(0.03);if(MS.open){MS.open=false;isoScene(false);TOD.cur='';}
   $('mapscr').hidden=true;$('menu').classList.remove('mapon');$('menu').hidden=true;
-  $('lobMode').textContent=modeName(MATCH.mode,MATCH.size)+' · code '+net.code;$('lobby').hidden=false;lobbyTick(1);$('lobStart').focus({preventScroll:true});}
+  $('lobMode').textContent=modeName(MATCH.mode,MATCH.size)+(SOC.ok?'':' · code '+net.code);$('lobby').hidden=false;lobbyTick(1);$('lobStart').focus({preventScroll:true});}
 function lobbyGone(){return !net.room||(typeof net.room.connected==='function'&&!net.room.connected())||!net.myPeer;}
 function lobbyTick(dt){
   if(S){net.inLobby=false;$('lobby').hidden=true;enterGame();return;}/* our match started, or the host's first packet arrived */
@@ -8962,6 +9174,7 @@ function lobbyTick(dt){
   if(gone&&waited>7000){st.textContent="Can't reach the online room from this device right now. You can play this mode with bots, or leave and try again.";bt.textContent='Play with bots';bt.dataset.k='bots';bt.disabled=false;}
   else if(gone){st.textContent='Connecting to the online room…';bt.textContent='Start match';bt.dataset.k='';bt.disabled=true;}
   else if(net.hostPeer&&net.hostPeer!==net.myPeer){st.textContent='A match is already running here. Joining it…';bt.textContent='Start match';bt.dataset.k='';bt.disabled=true;}
+  else if(SOC.ok){const n=live.length;st.textContent=(n<=1?'Only you so far. Invite friends, or start now.':n+' players here; anyone can start.')+' Bots fill empty slots.';bt.textContent='Start match';bt.dataset.k='';bt.disabled=false;}
   else{const n=live.length;st.textContent=(n<=1?'Only you so far. Share the code ':n+' players here. Same code ')+'“'+net.code+'”'+(n<=1?' so friends can join, or start now.':'; anyone can start.')+' Bots fill empty slots.';bt.textContent='Start match';bt.dataset.k='';bt.disabled=false;}
   const ul=$('lobList'),rows=[];
   for(const p of live){const pr=p.presence||{},mine=p.peer===net.myPeer;const li=document.createElement('li');
@@ -8984,7 +9197,7 @@ devShow();
 /* called by the cloud-save code with /auth/me's dev flag (and false on sign-out); only matters on mnzr.lol */
 window.__zaDevAcct=on=>{if(!LIVE_HOST||!!on===DEVMODE)return;DEVMODE=!!on;devShow();if(!S)tuneApply();if(!$('shop').hidden)shopUI();};
 $('sandboxbtn').addEventListener('click',()=>{if(!DEVMODE)return;SB.on=true;SB.mode='range';SB.tab='range';sbLoad();devLoad();buildSB();startSolo();});
-$('joinbtn').addEventListener('click',async()=>{tuneApply();SB.on=false;readMenu();const code=($('code').value||'arena-1').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40)||'arena-1';$('code').value=code;$('joinbtn').disabled=true;
+$('joinbtn').addEventListener('click',async()=>{tuneApply();SB.on=false;readMenu();const code=(SOC.ok?socParty():$('code').value||'arena-1').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40)||'arena-1';$('code').value=code;$('joinbtn').disabled=true;
   if(await joinOnline(code))lobbyOpen();else $('joinbtn').disabled=false;});
 /* classic menu navigation: hover or arrow keys move the highlight, Enter picks, Esc closes the Play / Play online panel */
 const MI=[...document.querySelectorAll('#mlist .mi')];let miOn=null;
@@ -9570,7 +9783,7 @@ function padStick(x,y,dz){const m=Math.hypot(x,y);if(m<dz)return [0,0,0];const n
 /* which screen the pad is driving: an element to navigate, or null for play */
 function padScope(){
   if(INTRO.on)return 'intro';
-  for(const id of ['cloudAsk','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
+  for(const id of ['cloudAsk','social','binds','settings','shop','zrlocker','updscr','lobby'])if(!$(id).hidden)return $(id);
   if(!$('menu').hidden){if(MS.open)return $('mapscr');return !$('mpanel').hidden?$('mpanel'):$('menu');}
   for(const id of ['khpick','khend','endscr','pause','sbpanel'])if(!$(id).hidden)return $(id);
   if(WH.open)return 'wheel';
@@ -10876,6 +11089,7 @@ warmUI(0,'Compiling shaders…');
   async function afterSignIn(quiet){
     try{me=await api('/auth/me');}catch(e){me=null;if(!quiet||e.status===401){localStorage.removeItem(TOKEN);setAt(null);}paint();status(quiet&&e.status!==401?'Cloud save offline · progress stays in this browser':'Sign-in failed: '+e.message);return;}
     if(window.__zaDevAcct)window.__zaDevAcct(!!me.dev);
+    if(window.__zaSoc)window.__zaSoc();
     paint();status('Reading cloud save…');
     let cloud;
     try{cloud=await api('/api/save');}catch(e){status('Cloud save unavailable: '+e.message);return;}
@@ -10931,7 +11145,7 @@ warmUI(0,'Compiling shaders…');
       sessionStorage.setItem('za-oauth-s',st);location.href=API+'/auth/google?app='+encodeURIComponent(location.origin)+'&state='+st;}
     catch(e){status('Sign-in unavailable: '+e.message);}}
   async function signOut(){try{await api('/auth/logout',{method:'POST'});}catch(e){}
-    localStorage.removeItem(TOKEN);setAt(null);conflict=null;me=null;baseline=serial();if(window.__zaDevAcct)window.__zaDevAcct(false);paint();status('Signed out · progress stays in this browser');}
+    localStorage.removeItem(TOKEN);setAt(null);conflict=null;me=null;baseline=serial();if(window.__zaDevAcct)window.__zaDevAcct(false);if(window.__zaSoc)window.__zaSoc();paint();status('Signed out · progress stays in this browser');}
   async function readHash(){
     const h=location.hash||'';if(!/^#auth=/.test(h))return;
     const q=new URLSearchParams(h.slice(1)),t=q.get('auth'),st=q.get('state');

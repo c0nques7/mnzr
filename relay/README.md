@@ -9,7 +9,19 @@ presence and forwards `state` / `hit` emits to the others. It has no game logic.
 - Deploys through Cloudflare Workers Builds (root directory `relay`, deploy command `npx wrangler deploy`).
 - Only pages from mnzr.lol, this project's Vercel previews (`mnzr-…-c0nques7s-projects.vercel.app`) and localhost may connect (`ORIGINS` in worker.js).
 - Limits: 4 KiB per message, 60 messages a second per player, 16 players per room.
-- There is no join token for matches: the room code is the only credential, and the relay forwards messages without checking game rules. Google sign-in is for saves only.
+- There is no join token for matches: the room code is the only credential, and the relay forwards messages without checking game rules.
+
+## Friends, who is online and invites (`/social`)
+
+One Durable Object (`Social`, named `hub`) takes a WebSocket from every open game page (`SOCIAL` binding, migration `v2`).
+- A page says hello with its cloud-save bearer token (signed in: gets a 6-character friend code, a friends list and a saved
+  visibility in the hub's storage) or without one (guest: a temporary `g…` id, can be seen, invite and join, but no friends).
+- Players only ever see each other's friend codes / guest ids and chosen names; Google ids and emails stay on the server.
+- Visibility: `pub` anyone online sees you, can invite you and gets a Join button for your lobby/match; `fr` friends only;
+  `priv` you look offline and can't be invited (you can still invite). Guests pick `pub` or `priv`.
+- Invites carry the party room code and mode; the game hosts a fresh random party room per Play online, so the code box is
+  only shown where the hub is unreachable (claude.ai, relay down).
+- Messages and the online-list format are documented at the top of `Social` in worker.js.
 - Local test: `npx wrangler dev --port 8787` here, serve index.html on localhost:8080, open `http://localhost:8080/?relay=ws://localhost:8787`.
 
 ## Google sign-in and cloud saves

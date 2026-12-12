@@ -169,6 +169,12 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('mnzr relay ok\n', { headers: { 'content-type': 'text/plain' } });
     if (url.pathname.startsWith('/auth/') || url.pathname.startsWith('/api/')) return accounts(req, env, url);
+    if (url.pathname === '/social') {
+      if (!originOK(req.headers.get('Origin'))) return new Response('origin not allowed', { status: 403 });
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
+      if (!env.SOCIAL) return new Response('social hub not configured', { status: 503 });
+      return env.SOCIAL.get(env.SOCIAL.idFromName('hub')).fetch(req);
+    }
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (!m) return new Response('not found', { status: 404 });
     const origin = req.headers.get('Origin') || '';
@@ -228,6 +234,223 @@ export class Room {
     const replaced = a.gone; a.gone = 1; try { ws.serializeAttachment(a); } catch (e) {}
     if (!replaced) this.broadcast({ k: 'x', peer: a.peer }, ws);
   }
+  async webSocketClose(ws) { this.gone(ws); try { ws.close(1000, 'bye'); } catch (e) {} }
+  async webSocketError(ws) { this.gone(ws); }
+}
+
+/* ---------- Social hub: who is online, friends, visibility, match invites ----------
+   One Durable Object ("hub") holds a WebSocket from every open game page. A page says hello with its sign-in token
+   (signed-in player, has a friend code and a friends list kept in this object's storage) or as a guest (no friends,
+   gone when the page closes). Players are named to each other only by their public id: the friend code for accounts,
+   a per-connection "g…" id for guests. Google ids and emails never leave the server.
+   Visibility (per account, a guest picks public or private): pub = anyone online sees you and can invite you or join
+   your lobby; fr = only friends; priv = nobody (you show as offline and can't be invited, but you can still invite).
+   Wire format (JSON text):
+     client -> hub  {k:'hello', t?:token, n:name, v?:vis(guest)}   first message
+                    {k:'st', st:'menu'|'solo'|'lobby'|'match', m:mode, c:matchCode, p:players}
+                    {k:'name', n} {k:'vis', v} {k:'freq', to:codeOrId} {k:'facc'|'fdec'|'fcan'|'frem', id}
+                    {k:'inv', to:id, c, m} {k:'invd', to:id}
+     hub -> client  {k:'me', id, code, guest, vis, n}
+                    {k:'list', on:[row], fr:[row], in:[{id,n}], out:[{id,n}]}   row = {id,n,st,m,c,p,g,f,on}
+                    {k:'inv', from:{id,n}, c, m}  {k:'note', t, e?}  {k:'freq', from:{id,n}} */
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const VIS = ['pub', 'fr', 'priv'];
+const STS = ['menu', 'solo', 'lobby', 'match'];
+const MAX_FRIENDS = 200, MAX_PENDING = 50, MAX_LIST = 60, SOC_RATE = 20;
+const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const STRANK = { match: 3, lobby: 2, solo: 1, menu: 0 };
+
+export class Social {
+  constructor(state, env) { this.state = state; this.env = env; this.rate = new Map(); this.inv = new Map(); this.timer = 0; }
+
+  async fetch(req) {
+    const [client, server] = Object.values(new WebSocketPair());
+    this.state.acceptWebSocket(server);
+    server.serializeAttachment({ id: '' });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async user(code) { return code ? (await this.state.storage.get('u:' + code)) || null : null; }
+  async putUser(code, u) { await this.state.storage.put('u:' + code, u); }
+  async newCode() {
+    for (;;) {
+      const b = crypto.getRandomValues(new Uint8Array(6));
+      const c = [...b].map(x => CODE_ABC[x % CODE_ABC.length]).join('');
+      if (!(await this.state.storage.get('u:' + c))) return c;
+    }
+  }
+  sockets() {
+    const out = [];
+    for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.id) out.push([ws, a]); }
+    return out;
+  }
+  /* one entry per player: the page with the busiest status wins when a player has several tabs open */
+  online() {
+    const m = new Map();
+    for (const [, a] of this.sockets()) { const o = m.get(a.id); if (!o || (STRANK[a.st] || 0) > (STRANK[o.st] || 0)) m.set(a.id, a); }
+    return m;
+  }
+  send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
+  sendTo(id, o) { for (const [ws, a] of this.sockets()) if (a.id === id) this.send(ws, o); }
+  /* can viewer v (id, friends list) see / invite / join target a? */
+  sees(v, vf, a, af) {
+    if (!a || a.id === v) return false;
+    if (a.vis === 'pub') return true;
+    if (a.vis === 'fr') return !!(af && af.includes(v)) && !!(vf && vf.includes(a.id));
+    return false;
+  }
+  dirty() { if (!this.timer) this.timer = setTimeout(() => { this.timer = 0; this.pushAll().catch(() => {}); }, 250); }
+
+  async pushAll() {
+    const on = this.online(), recs = new Map();
+    for (const id of on.keys()) if (!on.get(id).g) recs.set(id, await this.user(id));
+    const fr = id => (recs.get(id) || {}).fr || [];
+    const row = (a, f) => {
+      const r = { id: a.id, n: a.n, st: a.st || 'menu', m: a.m || '', g: a.g ? 1 : 0, f: f ? 1 : 0, on: 1 };
+      if ((a.st === 'lobby' || a.st === 'match') && a.c) { r.c = a.c; r.p = a.p | 0; }
+      return r;
+    };
+    for (const [ws, me] of this.sockets()) {
+      const mf = me.g ? [] : fr(me.id), list = [], fl = [];
+      for (const [id, a] of on) {
+        if (id === me.id || !this.sees(me.id, mf, a, a.g ? [] : fr(id))) continue;
+        list.push(row(a, mf.includes(id)));
+      }
+      list.sort((x, y) => (y.f - x.f) || (STRANK[y.st] - STRANK[x.st]) || x.n.localeCompare(y.n));
+      let rec = null, ins = [], outs = [];
+      if (!me.g) {
+        rec = recs.get(me.id) || await this.user(me.id);
+        for (const id of (rec && rec.fr) || []) {
+          const a = on.get(id), u = a ? null : await this.user(id);
+          if (a && this.sees(me.id, mf, a, fr(id))) fl.push(row(a, 1));
+          else fl.push({ id, n: a ? a.n : (u && u.n) || 'Player', f: 1, on: 0 });
+        }
+        fl.sort((x, y) => (y.on - x.on) || x.n.localeCompare(y.n));
+        const nm = async id => { const a = on.get(id); if (a) return a.n; const u = await this.user(id); return (u && u.n) || 'Player'; };
+        for (const id of (rec && rec.in) || []) ins.push({ id, n: await nm(id) });
+        for (const id of (rec && rec.out) || []) outs.push({ id, n: await nm(id) });
+      }
+      this.send(ws, { k: 'list', on: list.slice(0, MAX_LIST), total: list.length, fr: fl, in: ins, out: outs });
+    }
+  }
+
+  allow(ws) {
+    const now = Date.now(); let r = this.rate.get(ws);
+    if (!r || now - r.t >= 1000) { r = { t: now, n: 0 }; this.rate.set(ws, r); }
+    return ++r.n <= SOC_RATE;
+  }
+  /* write a field onto every socket of a player (vis, name) so the online list stays consistent */
+  setAll(id, o) { for (const [ws, a] of this.sockets()) if (a.id === id) { Object.assign(a, o); ws.serializeAttachment(a); } }
+
+  async hello(ws, m) {
+    const n = clean(m.n, 16) || 'Player';
+    const t = typeof m.t === 'string' && /^[A-Za-z0-9_-]{20,80}$/.test(m.t) ? m.t : '';
+    let s = null;
+    if (t && this.env.SESSIONS) {
+      try { const raw = await this.env.SESSIONS.get('s:' + t); if (raw) { const o = JSON.parse(raw); if (o.exp > Date.now() && o.sub) s = o; } } catch (e) {}
+    }
+    if (t && !s) this.send(ws, { k: 'note', t: 'Your sign-in expired. Playing as a guest.', e: 'auth' });
+    let a;
+    if (s) {
+      let code = await this.state.storage.get('s:' + s.sub);
+      let u = code && await this.user(code);
+      if (!u) { code = await this.newCode(); u = { n, vis: 'pub', fr: [], in: [], out: [] }; await this.state.storage.put('s:' + s.sub, code); }
+      if (u.n !== n) { u.n = n; }
+      await this.putUser(code, u);
+      a = { id: code, g: 0, n, vis: VIS.includes(u.vis) ? u.vis : 'pub', st: 'menu' };
+    } else {
+      const b = crypto.getRandomValues(new Uint8Array(6));
+      a = { id: 'g' + [...b].map(x => CODE_ABC[x % CODE_ABC.length]).join('').toLowerCase(), g: 1, n, vis: m.v === 'priv' ? 'priv' : 'pub', st: 'menu' };
+    }
+    ws.serializeAttachment(a);
+    this.setAll(a.id, { n: a.n, vis: a.vis });
+    this.send(ws, { k: 'me', id: a.id, code: a.g ? '' : a.id, guest: !!a.g, vis: a.vis, n: a.n });
+    this.dirty();
+  }
+
+  /* resolve what a client typed or clicked: a friend code (any case, spaces/dashes ignored) */
+  async target(raw) { const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-Z0-9]{6}$/.test(c)) return null; return (await this.user(c)) ? c : null; }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > 2048 || !this.allow(ws)) return;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m.k !== 'string') return;
+    const a = ws.deserializeAttachment() || {};
+    if (m.k === 'hello') { if (!a.id) await this.hello(ws, m); return; }
+    if (!a.id) return;
+    const note = (t, e) => this.send(ws, { k: 'note', t, e });
+    if (m.k === 'st') {
+      a.st = STS.includes(m.st) ? m.st : 'menu';
+      a.m = clean(m.m, 8).replace(/[^a-z0-9]/g, '');
+      a.c = (a.st === 'lobby' || a.st === 'match') ? clean(m.c, 40).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      a.p = Math.max(0, Math.min(16, m.p | 0));
+      ws.serializeAttachment(a); this.dirty(); return;
+    }
+    if (m.k === 'name') {
+      const n = clean(m.n, 16) || 'Player'; this.setAll(a.id, { n });
+      if (!a.g) { const u = await this.user(a.id); if (u) { u.n = n; await this.putUser(a.id, u); } }
+      this.dirty(); return;
+    }
+    if (m.k === 'vis') {
+      let v = VIS.includes(m.v) ? m.v : 'pub'; if (a.g && v === 'fr') v = 'priv';
+      this.setAll(a.id, { vis: v });
+      if (!a.g) { const u = await this.user(a.id); if (u) { u.vis = v; await this.putUser(a.id, u); } }
+      this.send(ws, { k: 'me', id: a.id, code: a.g ? '' : a.id, guest: !!a.g, vis: v, n: a.n });
+      this.dirty(); return;
+    }
+    if (m.k === 'inv' || m.k === 'invd') {
+      const to = clean(m.to, 8); const on = this.online(), b = on.get(to);
+      if (m.k === 'invd') { if (b) this.sendTo(to, { k: 'note', t: a.n + ' declined your invite.' }); return; }
+      const mf = a.g ? [] : ((await this.user(a.id)) || {}).fr || [];
+      const bf = !b || b.g ? [] : ((await this.user(to)) || {}).fr || [];
+      if (!b || !this.sees(a.id, mf, b, bf)) { note("That player can't be invited right now.", 'inv'); return; }
+      const c = clean(m.c, 40).toLowerCase().replace(/[^a-z0-9]/g, ''), md = clean(m.m, 8).replace(/[^a-z0-9]/g, '');
+      if (!c) return;
+      const key = a.id + '>' + to, last = this.inv.get(key) || 0;
+      if (Date.now() - last < 4000) { note('Invite already sent.'); return; }
+      this.inv.set(key, Date.now()); if (this.inv.size > 2000) this.inv.clear();
+      this.sendTo(to, { k: 'inv', from: { id: a.id, n: a.n }, c, m: md });
+      note('Invite sent to ' + b.n + '.'); return;
+    }
+    /* friends: accounts only */
+    if (!/^f(req|acc|dec|can|rem)$/.test(m.k)) return;
+    if (a.g) { note('Sign in with Google to add friends.', 'guest'); return; }
+    const me = await this.user(a.id); if (!me) return;
+    if (m.k === 'freq') {
+      const to = await this.target(m.to);
+      if (!to) { note('No player has that friend code.', 'code'); return; }
+      if (to === a.id) { note("That's your own friend code."); return; }
+      const u = await this.user(to);
+      if (me.fr.includes(to)) { note('You are already friends with ' + u.n + '.'); return; }
+      if (me.in.includes(to)) { m = { k: 'facc', id: to }; }
+      else {
+        if (me.fr.length >= MAX_FRIENDS) { note('Your friends list is full.'); return; }
+        if (u.in.length >= MAX_PENDING) { note(u.n + " can't take more friend requests right now."); return; }
+        if (!me.out.includes(to)) me.out.push(to);
+        if (!u.in.includes(a.id)) u.in.push(a.id);
+        await this.putUser(a.id, me); await this.putUser(to, u);
+        this.sendTo(to, { k: 'freq', from: { id: a.id, n: a.n } });
+        note('Friend request sent to ' + u.n + '.'); this.dirty(); return;
+      }
+    }
+    const id = clean(m.id, 8).toUpperCase(), u = await this.user(id);
+    if (!u) return;
+    const drop = (arr, x) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
+    if (m.k === 'facc') {
+      if (!me.in.includes(id)) return;
+      drop(me.in, id); drop(u.out, a.id); drop(me.out, id); drop(u.in, a.id);
+      if (!me.fr.includes(id)) me.fr.push(id);
+      if (!u.fr.includes(a.id)) u.fr.push(a.id);
+      this.sendTo(id, { k: 'note', t: a.n + ' accepted your friend request.' });
+      note('You and ' + u.n + ' are now friends.');
+    } else if (m.k === 'fdec') { drop(me.in, id); drop(u.out, a.id); }
+    else if (m.k === 'fcan') { drop(me.out, id); drop(u.in, a.id); }
+    else if (m.k === 'frem') { drop(me.fr, id); drop(u.fr, a.id); note('Removed ' + u.n + ' from your friends.'); }
+    await this.putUser(a.id, me); await this.putUser(id, u);
+    this.dirty();
+  }
+
+  gone(ws) { this.rate.delete(ws); try { const a = ws.deserializeAttachment(); if (a) { a.id = ''; ws.serializeAttachment(a); } } catch (e) {} this.dirty(); }
   async webSocketClose(ws) { this.gone(ws); try { ws.close(1000, 'bye'); } catch (e) {} }
   async webSocketError(ws) { this.gone(ws); }
 }
