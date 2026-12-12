@@ -923,8 +923,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
 <div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
-<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn" type="button" id="zrlook">Look around</button><button class="btn primary" type="button" id="zrready">End series</button></div><p id="zrintP"></p></div>
-<div class="hud" id="zrgo" hidden role="region" aria-label="End the series"><div class="zgt"><b>Intermission</b><span id="zrgoS"></span></div><div class="zgb"><button class="btn" type="button" id="zrgoC">Cards</button><button class="btn primary" type="button" id="zrgoE">End series</button></div></div>
+<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn" type="button" id="zrlook">Look around</button><button class="btn primary" type="button" id="zrready">Next match</button></div><p id="zrintP"></p></div>
+<div class="hud" id="zrgo" hidden role="region" aria-label="Next match"><div class="zgt"><b>Intermission</b><span id="zrgoS"></span></div><div class="zgb"><button class="btn" type="button" id="zrgoC">Reward cards</button><button class="btn primary" type="button" id="zrgoE">Next match</button></div></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
 <div class="hud" id="xpsum" hidden aria-live="polite"></div>
@@ -8400,7 +8400,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   const W=Z.ph==='surge'?'Surge':Z.ph==='boss'?'Boss':`${Math.max(1,Z.w)}/${Z.nw}`;
   $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+(Z.endless?`stage ${Z.seg||1}`:`seg ${Z.seg||1}/${Z.segs}`)+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
   const count=buy||live&&(Z.ph==='pre'||Z.ph==='break'||Z.ph==='inter'||(Z.ph==='surge'&&Z.t>0));
-  const iw=live&&Z.ph==='inter'&&Z.go==null,irq=iw?S.players.filter(p=>Z.ready&&Z.ready[p.s]).length+'/'+S.players.length:'';/* intermission: no clock, how many have ended the series */
+  const iw=live&&Z.ph==='inter'&&Z.go==null,irq=iw?S.players.filter(p=>Z.ready&&Z.ready[p.s]).length+'/'+S.players.length:'';/* intermission: no clock, how many are ready for the next match */
   $('zsL').textContent=iw?irq:count?(live&&Z.ph==='inter'?Math.max(1,Math.ceil(Z.go)):cd):L;$('zsL').style.color=count?'var(--accent)':'';
   $('zsLl').textContent=iw?'Ready':live&&Z.ph==='inter'?'Moving on':buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
   $('zsF').textContent=P?P.fv|0:0;
@@ -8468,24 +8468,24 @@ function zrGoUI(P,show){const el=$('zrgo');if(el.hidden===show){el.hidden=!show;
   const key=[got,rd,wait.map(p=>p.s).join(','),hum.length,Z.go==null?'':Math.ceil(Z.go),TOUCH.on,PAD.on,Z.seg].join('|');if(key===ZI.gk)return;ZI.gk=key;
   const sp=$('zrgoS');sp.replaceChildren();const em=t=>{const e=document.createElement('em');e.textContent=t;return e;};
   if(Z.go!=null)sp.append('Moving on to ',em(zrNextLine(Z)),` in ${Math.max(1,Math.ceil(Z.go))}`);
-  else if(rd)sp.append('Waiting for ',em(wait.map(p=>p.name).join(' and ')||'your partner'),' to end the series');
-  else if(!got)sp.append('Pick your free card before you go');
-  else sp.append('Look over your gun, swap at a drop, then end the series. Next: ',em(zrNextLine(Z)));
-  $('zrgoC').innerHTML='Cards'+zrHint('Tab','y');
-  const b=$('zrgoE');b.innerHTML=!got?'Pick a card':rd?'Ready ✓ · cancel'+zrHint('Enter','up'):'End series'+zrHint('Enter','up');b.classList.toggle('on',rd);}
+  else if(rd)sp.append('Waiting for ',em(wait.map(p=>p.name).join(' and ')||'your partner'),'');
+  else if(!got)sp.append(TOUCH.on?'Tap ':'Press ',em(TOUCH.on?'Reward cards':PAD.on?'Y':'Tab'),' to open your reward cards and take your free pick');
+  else sp.append('Look over your gun, swap at a drop, then go. Next: ',em(zrNextLine(Z)));
+  $('zrgoC').innerHTML='Reward cards'+zrHint('Tab','y');$('zrgoC').classList.toggle('primary',!got);
+  const b=$('zrgoE');b.innerHTML=rd?'Ready ✓ · cancel'+zrHint('Enter','up'):'Next match'+zrHint('Enter','up');b.classList.toggle('on',rd);b.classList.toggle('primary',got);}
 function zrEndSeries(){const s=mySlot(),Z=S&&S.zr;if(s<0||!Z||Z.ph!=='inter')return;if(!Z.picked[s]){ZI.away=false;return;}blip(980,0.022,0.012,false,'ui');zrCardSend({a:Z.ready[s]?'unready':'ready'});}
 function zrInterUI(P){const Z=S.zr,el=$('zrint'),inter=S.phase==='live'&&Z.ph==='inter'&&!!P;
-  {const ik=inter?S.mid+':'+Z.seg:'';if(ik!==ZI.seg){ZI.seg=ik;ZI.away=false;}}/* each intermission opens on the cards */
+  {const ik=inter?S.mid+':'+Z.seg:'';if(ik!==ZI.seg){ZI.seg=ik;ZI.away=true;}}/* each intermission opens on the floor with a prompt; Tab opens the reward cards (Joe) */
   const on=inter&&!ZI.away;zrGoUI(P,inter&&ZI.away);
   if(el.hidden===on){el.hidden=!on;ZI.k='';
     if(on){if(locked)document.exitPointerLock();for(const k in keys)keys[k]=false;mouseDown=false;adsDown=false;}else if(!TOUCH.on)me.wantLock=true;}/* the respawn path re-locks the mouse, once: two lock requests at once could lose the lock and open the pause menu */
   if(!on)return;const s=P.s,of=Z.offers[s]||[],pk=!!Z.picked[s],rd=!!Z.ready[s],fv=P.fv|0;
   $('zrintT').textContent=Z.go!=null?`Moving on · ${Math.max(1,Math.ceil(Z.go))}`:'';
-  const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ended the series':Z.picked[mate.s]?'shopping':'choosing'}`:'';
+  const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ready for the next match':Z.picked[mate.s]?'shopping':'choosing'}`:'';
   const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
   const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on,PAD.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
-  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, look around, or end the series for ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
+  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, look around, or go to the next match: ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
   {const f=$('zrfv');f.replaceChildren(String(fv));const l=document.createElement('small');l.textContent='Favor';f.append(l);}
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const who=gift&&pk?mate:P,held=h=>([...new Set(who.cards||[])].filter(q=>ZCARDS[q]&&ZCARDS[q].h===h).length);
@@ -8507,7 +8507,7 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),inter=S.phase==='live'&&Z.ph===
   const gf=$('zrfor');gf.hidden=!mate||!pk||rd;gf.textContent=`Buying for: ${gift?mate.name:'you'}`;
   if(!of.length&&!gun)$('zrcards').append(mk('p','',pk?'You took every card on offer.':''));
   const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||(!of.length&&!gun)||fv<rc;}
-  const go=$('zrready');go.innerHTML=!pk?'Pick a card first':rd?'Ready ✓ · cancel'+zrHint('Enter'):'End series'+zrHint('Enter');go.disabled=!pk;go.classList.toggle('on',rd);
+  const go=$('zrready');go.innerHTML=!pk?'Pick a card first':rd?'Ready ✓ · cancel'+zrHint('Enter'):'Next match'+zrHint('Enter');go.disabled=!pk;go.classList.toggle('on',rd);
   $('zrlook').innerHTML='Look around'+zrHint('Tab','b');
   zrFit();}
 /* fit the intermission on screen with no scroll: columns from the width, then smaller steps (f1..f3) until nothing overflows */
@@ -8874,10 +8874,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
-  {v:'0.18.1',d:'2026-12-12',t:'End the series when you are ready',n:[
-    'Zombie Rumble: the intermission after the surge no longer moves on after 40 seconds. It waits until every player has ended the series (bot partners do it at once), then counts 3 and goes to the next map.',
-    'Choose Look around (Tab, B on a controller) to close the cards and walk the floor: try your gun, pick up a dropped weapon, then End series (Enter, D-pad up). Cards (Tab, Y) brings the cards back, and pressing End series again takes it back.',
-    'Nothing can hurt you during the intermission, and weapon drops stay on the floor until you move on.']},
+  {v:'0.18.1',d:'2026-12-12',t:'Next match when you are ready',n:[
+    'Zombie Rumble: the intermission after the surge no longer moves on after 40 seconds. It waits until every player presses Next match (bot partners do it at once), then counts 3 and goes to the next map.',
+    'The reward cards stay closed so you can walk the floor, try your gun and pick up dropped weapons. Press Tab (Y on a controller, or tap Reward cards) to open them and take your free pick; Tab or Esc (B) closes them again.',
+    'Next match is Enter (D-pad up on a controller); press it again to take it back. Nothing can hurt you during the intermission, and weapon drops stay on the floor until you move on.']},
   {v:'0.18.0',d:'2026-12-12',t:'Friends and invites',n:[
     'New Friends menu: see who is online and what they are doing, add friends with their friend code or straight from the Online list, and accept or decline friend requests.',
     'Choose who can see you: Public, Friends only or Private. That also decides who can invite you and who can join your lobby. Private players look offline but can still invite.',
