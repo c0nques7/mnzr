@@ -132,8 +132,19 @@ async function accounts(req, env, url) {
     } catch (e) { return fail(req, 'sign-in failed: ' + (e && e.message || 'unknown'), 502); }
   }
 
+  /* leaderboards: anyone can read a board (a signed-in reader also gets their own rank and the Friends tab);
+     posting needs a session. The Social hub stores them, because it owns friend codes, names and friends lists. */
+  if (p === '/api/lb' && method === 'GET') {
+    const b = url.searchParams.get('b') || '', s0 = await session(req, env);
+    return hubLb(req, env, 'get', { b, sub: s0 ? s0.sub : '' });
+  }
   const s = await session(req, env);
   if (!s) return fail(req, 'sign in required', 401);
+  if (p === '/api/lb' && method === 'POST') {
+    let body; try { body = await req.json(); } catch (e) { return fail(req, 'bad json'); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return fail(req, 'bad score');
+    return hubLb(req, env, 'post', Object.assign({}, body, { sub: s.sub }));
+  }
 
   if (p === '/auth/me' && method === 'GET')
     return json(req, { sub: s.sub, email: s.email, name: s.name, pic: s.pic, dev: await isDev(env, s) });
@@ -162,6 +173,13 @@ async function accounts(req, env, url) {
     return json(req, { ok: true, at: out.at });
   }
   return fail(req, 'not found', 404);
+}
+
+async function hubLb(req, env, op, body) {
+  if (!env.SOCIAL) return fail(req, 'leaderboards are not configured on this worker', 503);
+  const r = await env.SOCIAL.get(env.SOCIAL.idFromName('hub')).fetch(new Request('https://hub/lb/' + op, { method: 'POST', body: JSON.stringify(body) }));
+  const d = await r.json().catch(() => ({ error: 'hub error' }));
+  return json(req, d, r.status);
 }
 
 export default {
@@ -260,10 +278,111 @@ const MAX_FRIENDS = 200, MAX_PENDING = 50, MAX_LIST = 60, SOC_RATE = 20;
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const STRANK = { match: 3, lobby: 2, solo: 1, menu: 0 };
 
+/* ---------- Leaderboards (kept in the Social hub's SQLite storage) ----------
+   Boards: end0..end3 Endless best stage per Rumble difficulty (Easy..Brutal; w = waves cleared breaks ties), kh_<layout>
+   fastest kill house time in seconds (lower is better), lvl total XP. One row per account per board, keyed by friend code;
+   only a better score replaces it. The game is client-authoritative, so these are sanity checks, not proof: impossible
+   values are refused, XP can't grow faster than play allows, and each account can post a few times a minute. */
+const LB_KH = { shoot: 35, cells: 42, hall: 45, pit: 48, maze: 44 }; /* gold times, same as KH_LAYOUTS in index.html */
+const LB_TOP = 50, LB_KH_MIN = 0.22 /* of gold: well under a scripted perfect clear */, LB_XP_RATE = 40 /* XP a second */, LB_XP_BURST = 20000;
+function lbSpec(b) {
+  if (/^end[0-3]$/.test(b)) return { k: 'end', asc: false };
+  const m = /^kh_([a-z]{2,12})$/.exec(b);
+  if (m && LB_KH[m[1]]) return { k: 'kh', asc: true, g: LB_KH[m[1]] };
+  if (b === 'lvl') return { k: 'lvl', asc: false };
+  return null;
+}
+const lbErr = (e, status) => new Response(JSON.stringify({ error: e }), { status: status || 400, headers: { 'content-type': 'application/json' } });
+const lbOk = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+
 export class Social {
-  constructor(state, env) { this.state = state; this.env = env; this.rate = new Map(); this.inv = new Map(); this.timer = 0; }
+  constructor(state, env) {
+    this.state = state; this.env = env; this.rate = new Map(); this.inv = new Map(); this.timer = 0; this.lbRate = new Map();
+    this.sql = state.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS lb (b TEXT NOT NULL, id TEXT NOT NULL, v REAL NOT NULL, w REAL NOT NULL DEFAULT 0, n TEXT NOT NULL, x TEXT NOT NULL DEFAULT \'{}\', at INTEGER NOT NULL, PRIMARY KEY (b, id))');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS lb_bv ON lb (b, v)');
+  }
+
+  /* the friend code for a Google account, made on first use (the same record a hello creates) */
+  async codeFor(sub, n) {
+    let code = await this.state.storage.get('s:' + sub), u = code && await this.user(code);
+    if (!u) { code = await this.newCode(); u = { n: clean(n, 16) || 'Player', vis: 'pub', fr: [], in: [], out: [] }; await this.state.storage.put('s:' + sub, code); await this.putUser(code, u); }
+    return { code, u };
+  }
+  lbRows(b, sp, where, args) {
+    const ord = sp.asc ? 'v ASC' : 'v DESC';
+    return this.sql.exec(`SELECT id, n, v, w, x, at FROM lb WHERE b = ? ${where || ''} ORDER BY ${ord}, w DESC, at ASC LIMIT ${LB_TOP + 1}`, b, ...(args || [])).toArray();
+  }
+  lbRank(b, sp, row) {
+    const better = sp.asc ? 'v < ?' : 'v > ?';
+    const c = this.sql.exec(`SELECT COUNT(*) AS c FROM lb WHERE b = ? AND (${better} OR (v = ? AND (w > ? OR (w = ? AND at < ?))))`, b, row.v, row.v, row.w, row.w, row.at).one();
+    return (c.c | 0) + 1;
+  }
+  lbOut(r, rank, me, fr) {
+    let x = {}; try { x = JSON.parse(r.x || '{}'); } catch (e) {}
+    const o = { r: rank, n: r.n, v: r.v, w: r.w, x, at: r.at };
+    if (r.id === me) o.me = 1; else if (fr && fr.includes(r.id)) o.f = 1;
+    return o;
+  }
+
+  async lbGet(q) {
+    const b = String(q.b || ''), sp = lbSpec(b);
+    if (!sp) return lbErr('unknown board');
+    let me = '', fr = [];
+    if (q.sub) { me = (await this.state.storage.get('s:' + q.sub)) || ''; const u = me && await this.user(me); fr = (u && u.fr) || []; }
+    const top = this.lbRows(b, sp).slice(0, LB_TOP).map((r, i) => this.lbOut(r, i + 1, me, fr));
+    const total = this.sql.exec('SELECT COUNT(*) AS c FROM lb WHERE b = ?', b).one().c | 0;
+    let mine = null, friends = null;
+    if (me) {
+      const r = this.sql.exec('SELECT id, n, v, w, x, at FROM lb WHERE b = ? AND id = ?', b, me).toArray()[0];
+      if (r) mine = this.lbOut(r, this.lbRank(b, sp, r), me, fr);
+      const ids = JSON.stringify([me, ...fr]);
+      friends = this.lbRows(b, sp, 'AND id IN (SELECT value FROM json_each(?))', [ids]).slice(0, LB_TOP).map(r => this.lbOut(r, this.lbRank(b, sp, r), me, fr));
+    }
+    return lbOk({ b, total, top, me: mine, fr: friends, signed: !!me });
+  }
+
+  async lbPost(q) {
+    const b = String(q.b || ''), sp = lbSpec(b);
+    if (!sp || !q.sub) return lbErr('unknown board');
+    const now = Date.now(), rl = this.lbRate.get(q.sub) || { t: now, n: 0, last: {} };
+    if (now - rl.t > 60000) { rl.t = now; rl.n = 0; }
+    if (++rl.n > 30 || now - (rl.last[b] || 0) < 2000) { this.lbRate.set(q.sub, rl); return lbErr('too many scores, slow down', 429); }
+    rl.last[b] = now; this.lbRate.set(q.sub, rl); if (this.lbRate.size > 5000) this.lbRate.clear();
+    const v = +q.v, w = Math.max(0, Math.floor(+q.w || 0)), d = +q.d || 0;
+    if (!Number.isFinite(v)) return lbErr('bad score');
+    let x = {};
+    if (sp.k === 'kh') {
+      if (v < sp.g * LB_KH_MIN || v > 900) return lbErr('time out of range');
+      if (d && d + 1 < v - 60) return lbErr('time out of range'); /* penalties add at most a minute or so on top of the clock */
+      const g = clean(q.x && q.x.w, 12).replace(/[^a-z0-9]/g, ''), ns = Math.max(0, Math.min(99, (q.x && q.x.ns) | 0));
+      x = { w: g, ns };
+    } else if (sp.k === 'end') {
+      if (!Number.isInteger(v) || v < 1 || v > 500 || w > v * 4 + 4) return lbErr('stage out of range');
+      if (d < (v - 1) * 40) return lbErr('run too short for that stage');
+      x = { k: Math.max(0, Math.min(1e5, (q.x && q.x.k) | 0)), p: Math.max(1, Math.min(4, (q.x && q.x.p) | 0 || 1)) };
+    } else {
+      if (!Number.isInteger(v) || v < 0 || v > 5e7) return lbErr('bad XP');
+    }
+    const { code, u } = await this.codeFor(q.sub, q.n);
+    const n = clean(q.n, 16) || u.n || 'Player';
+    if (u.n !== n) { u.n = n; await this.putUser(code, u); }
+    this.sql.exec('UPDATE lb SET n = ? WHERE id = ?', n, code);
+    const old = this.sql.exec('SELECT v, w, at FROM lb WHERE b = ? AND id = ?', b, code).toArray()[0];
+    if (sp.k === 'lvl' && (old ? v - old.v > LB_XP_BURST + LB_XP_RATE * (now - old.at) / 1000 : v > 3e6)) return lbErr('XP grew faster than play allows');
+    const better = !old || (sp.asc ? v < old.v : v > old.v) || (v === old.v && w > old.w);
+    if (better) this.sql.exec('INSERT OR REPLACE INTO lb (b, id, v, w, n, x, at) VALUES (?, ?, ?, ?, ?, ?, ?)', b, code, v, w, n, JSON.stringify(x), now);
+    else if (sp.k === 'lvl') this.sql.exec('UPDATE lb SET at = ? WHERE b = ? AND id = ?', now, b, code); /* XP rate is measured from the last post */
+    const r = this.sql.exec('SELECT id, n, v, w, x, at FROM lb WHERE b = ? AND id = ?', b, code).toArray()[0];
+    return lbOk({ ok: true, best: better, me: this.lbOut(r, this.lbRank(b, sp, r), code, u.fr) });
+  }
 
   async fetch(req) {
+    const path = new URL(req.url).pathname;
+    if (path === '/lb/get' || path === '/lb/post') {
+      let q; try { q = await req.json(); } catch (e) { return lbErr('bad json'); }
+      return path === '/lb/get' ? this.lbGet(q || {}) : this.lbPost(q || {});
+    }
     const [client, server] = Object.values(new WebSocketPair());
     this.state.acceptWebSocket(server);
     server.serializeAttachment({ id: '' });
@@ -355,7 +474,7 @@ export class Social {
       let code = await this.state.storage.get('s:' + s.sub);
       let u = code && await this.user(code);
       if (!u) { code = await this.newCode(); u = { n, vis: 'pub', fr: [], in: [], out: [] }; await this.state.storage.put('s:' + s.sub, code); }
-      if (u.n !== n) { u.n = n; }
+      if (u.n !== n) { u.n = n; this.sql.exec('UPDATE lb SET n = ? WHERE id = ?', n, code); }
       await this.putUser(code, u);
       a = { id: code, g: 0, n, vis: VIS.includes(u.vis) ? u.vis : 'pub', st: 'menu' };
     } else {
@@ -388,7 +507,7 @@ export class Social {
     }
     if (m.k === 'name') {
       const n = clean(m.n, 16) || 'Player'; this.setAll(a.id, { n });
-      if (!a.g) { const u = await this.user(a.id); if (u) { u.n = n; await this.putUser(a.id, u); } }
+      if (!a.g) { const u = await this.user(a.id); if (u) { u.n = n; await this.putUser(a.id, u); } this.sql.exec('UPDATE lb SET n = ? WHERE id = ?', n, a.id); }
       this.dirty(); return;
     }
     if (m.k === 'vis') {

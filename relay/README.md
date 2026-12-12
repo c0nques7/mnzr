@@ -24,6 +24,19 @@ One Durable Object (`Social`, named `hub`) takes a WebSocket from every open gam
 - Messages and the online-list format are documented at the top of `Social` in worker.js.
 - Local test: `npx wrangler dev --port 8787` here, serve index.html on localhost:8080, open `http://localhost:8080/?relay=ws://localhost:8787`.
 
+## Leaderboards (`/api/lb`)
+
+Stored in the same `Social` hub, in its SQLite storage (table `lb`, one row per account per board, keyed by friend code).
+- Boards: `end0`..`end3` Endless best stage per Rumble difficulty (Easy..Brutal; waves cleared breaks ties), `kh_<layout>`
+  fastest kill house time in seconds (`shoot`, `cells`, `hall`, `pit`, `maze`; lower is better), `lvl` total XP.
+- `GET /api/lb?b=<board>`: top 50, total count; with a bearer token also your own row and rank (`me`) and you plus your
+  friends (`fr`). No token needed to read.
+- `POST /api/lb {b, v, w?, x?, d?, n}`: bearer token required. Only a better score replaces your row.
+- Sanity checks (the game is client-authoritative, so these only stop the obvious): kill house times under 22% of the
+  layout's gold time are refused, an Endless stage needs at least 40 s of run per stage, XP may grow by at most
+  20,000 plus 40 a second since your last post, and each account can post at most 30 scores a minute.
+- `LB_KH` in worker.js must list every kill house layout id with its gold time (same as `KH_LAYOUTS` in index.html).
+
 ## Google sign-in and cloud saves
 
 The same Worker also hosts `/auth/*` and `/api/save`. Google identifies the player; the save is a JSON
