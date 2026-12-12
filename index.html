@@ -426,6 +426,18 @@ body.ended #khhud{display:none!important}
 #endcr{margin:0;text-align:center;font:600 15px var(--mono);color:#ffd36a;letter-spacing:.02em}
 .zlruns{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}.zlruns h4{margin:4px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}.zlruns div{display:flex;justify-content:space-between;gap:10px}.zlruns b{font:600 13px var(--mono);color:#ffd36a}
 body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ended #lockhint,body.ended #prompt,body.ended #ring{visibility:hidden}
+/* spectator view: a bled-out player watches a teammate until they are back in */
+#spec{left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:min(94vw,640px);z-index:6}
+#spec[hidden]{display:none}
+#spec .spc{text-align:center;min-width:200px;flex:1}
+#spec small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+#spec b{display:block;font-size:24px;line-height:1.2}
+#specH{font:600 14px var(--mono);color:#8dff9a}#specH.dn{color:#ff8a7a}
+#spec p{margin:4px 0 0;font-size:13px;color:var(--muted)}#spec p:empty{display:none}
+#spec .spb{pointer-events:auto;flex:0 0 auto;width:48px;height:48px;font-size:28px;line-height:1;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);cursor:pointer}
+#spec .spb:hover,#spec .spb:focus-visible{background:rgba(255,255,255,.14)}#spec .spb[hidden]{display:none}
+body.spec #cross,body.spec #ring,body.spec #prompt,body.spec #vitals,body.spec #ammo,body.spec #rlring,body.spec #zrwcard,body.spec #dmgdir,body.spec #lockhint,body.spec #touch .tb:not(#tMenu),body.spec #tStick{visibility:hidden}
+body.ended #spec{display:none}
 #down{background:rgba(60,8,6,.38);pointer-events:none;z-index:6;flex-direction:column;gap:6px;text-align:center}
 #down h2{margin:0;font-size:46px;letter-spacing:.08em;color:#ffb3ab}
 #down p{margin:0;font-size:18px}
@@ -931,6 +943,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
   <p id="downtxt"></p>
 </div>
 
+<div class="hud" id="spec" hidden aria-live="polite"><button class="spb" type="button" id="specP" aria-label="Watch the previous player">&lsaquo;</button><div class="spc"><small>Spectating</small><b id="specN"></b><span id="specH"></span><p id="specS"></p><p class="keys" id="specK"></p></div><button class="spb" type="button" id="specX" aria-label="Watch the next player">&rsaquo;</button></div>
 <div class="overlay" id="dead" hidden>
   <h2 id="deadT">Choose where to come back</h2>
   <div class="sub" id="deadS"></div>
@@ -4990,6 +5003,7 @@ document.addEventListener('keydown',e=>{
     else if(!locked)openPause();
     return;}
   if(!$('pause').hidden)return;
+  if(SPEC.on&&!e.repeat&&!WH.open){const d=kbIs(e.code,'leanL')||kbIs(e.code,'left')?-1:kbIs(e.code,'leanR')||kbIs(e.code,'right')?1:0;if(d)specStep(d);}
   if(!locked&&!e.repeat)autoLock(true);
   if(kbInput(e.code,true,e.repeat)&&!/^F\d+$/.test(e.code))e.preventDefault();
 });
@@ -5000,6 +5014,7 @@ canvas.addEventListener('mousedown',e=>{
   if(SB.on&&SB.tab==='obj'&&!$('sbpanel').hidden){if(e.button===0)devPickAt(e.clientX,e.clientY);return;}
   if(e.button>0)e.preventDefault();
   if(WH.open){if(e.button===0&&WH.mode==='start')closeWheel(true);return;}
+  if(SPEC.on&&locked&&(e.button===0||e.button===2)){specStep(e.button===0?1:-1);return;}
   kbInput('Mouse'+e.button,true,false);
   if(!locked)grabMouse(true);
 });
@@ -8552,6 +8567,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.16.1',d:'2026-12-12',t:'Spectate your teammates',n:[
+    'When you bleed out with no way back yet (Zombie Rumble until the wave is cleared, or Zone Arena once your team is out of respawns), you now watch a teammate over the shoulder instead of a dark screen. It shows their health or bleed-out timer.',
+    'Switch who you watch with Q and E (or A and D), a click, LB and RB or the D-pad on a controller, or the on-screen arrows. Move the mouse, right stick or drag to look around them.']},
   {v:'0.16.0',d:'2026-12-12',t:'No more camping on cover',n:[
     'Climb on top of cover where Revenants can\'t reach you and they gather round it and claw it apart. It cracks, sinks to half height and then crumbles, dropping you into the horde. Bloaters burst against it, and Crawlers go for low cover too.',
     'In the Sandbox, cover you place on the Range breaks the same way, and the Revenants section has a "Prop clawing" slider to tune how hard they hit it.']},
@@ -9923,6 +9941,44 @@ function avGunFx(a,p,live,yaw,pitch){
   if(a.lsl){for(const l of a.lsl)l.visible=!!ls;if(ls){a.g.updateMatrixWorld(true);const cp=Math.cos(pitch),dx=-Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=-Math.cos(yaw)*cp;
     [a.rifle.tip,a.rifle.tip2].forEach((tp,j)=>{if(!tp){a.lsl[j].visible=false;return;}tp.getWorldPosition(_v);const t=rayWorld(_v.x,_v.y,_v.z,dx,dy,dz,30),pos=a.lsl[j].geometry.attributes.position;
       pos.setXYZ(0,_v.x,_v.y,_v.z);pos.setXYZ(1,_v.x+dx*t,_v.y+dy*t,_v.z+dz*t);pos.needsUpdate=true;});}}}
+/* ---------- spectator view ----------
+   A player who has bled out (or been finished) with no way back right now watches a teammate over the shoulder instead of a dark
+   screen: Zombie Rumble until the wave is cleared, Zone Arena once the team is out of respawns. Deathmatch respawns in seconds, so
+   it never spectates. The camera follows the watched player's rendered avatar (presence-smoothed online); mouse, right stick or
+   touch drag orbit it, and Q/E (or A/D), click/right-click, LB/RB or D-pad, or the on-screen arrows switch who you watch. */
+const SPEC={on:false,i:-1,yaw:0,y0:0,p0:0,d:3.2,init:false,pb:[],k:''};
+function specList(P){if(!S||!P||S.phase!=='live'||P.st!=='dead'||S.range||!S.players)return [];
+  if(S.mode==='zone'){if(!S.tickets||S.tickets[P.team]>0)return [];}else if(S.mode!=='zr')return [];
+  const out=[];for(let i=0;i<S.players.length;i++){const p=S.players[i];if(p===P||p.st==='dead')continue;if(S.mode==='zr'||p.team===P.team)out.push(i);}return out;}
+function specStep(d){const s=mySlot(),P=s>=0&&S?S.players[s]:null,L=specList(P);if(L.length<2)return;
+  const k=L.indexOf(SPEC.i);SPEC.i=L[(k+d+L.length*2)%L.length];SPEC.init=false;blip(980,0.03,0.015,false,'ui');}
+function specTick(dt){const s=mySlot(),P=s>=0&&S?S.players[s]:null,L=specList(P),on=L.length>0;
+  if(on!==SPEC.on){SPEC.on=on;document.body.classList.toggle('spec',on);$('spec').hidden=!on;SPEC.init=false;SPEC.k='';if(!on)SPEC.i=-1;}
+  if(!on)return;
+  /* controller: LB/RB or D-pad left/right, only while no menu or screen has the pad */
+  const b=PAD.on&&PAD.b?PAD.b:[],pb=SPEC.pb;SPEC.pb=b.slice();
+  if(PAD.on&&!padScope()){if((b[PB.lb]&&!pb[PB.lb])||(b[PB.left]&&!pb[PB.left]))specStep(-1);else if((b[PB.rb]&&!pb[PB.rb])||(b[PB.right]&&!pb[PB.right]))specStep(1);}
+  if(!L.includes(SPEC.i)){/* first look (or the one you watched went out): the nearest teammate still standing, else the nearest downed one */
+    let best=-1,bs=1e9;for(const i of L){const p=S.players[i],sc=hyp(p.x,p.z,P.x,P.z)+(p.st==='alive'?0:1000);if(sc<bs){bs=sc;best=i;}}SPEC.i=best;SPEC.init=false;}
+  const i=SPEC.i,p=S.players[i],a=avatars[i];if(!p||!a)return;
+  const dn=p.st==='down',hx=a.rx,hy=(a.ry||0)+(dn?0.85:1.7),hz=a.rz;
+  if(!SPEC.init){SPEC.init=true;SPEC.yaw=a.ryaw;SPEC.y0=me.yaw;me.pitch=0;SPEC.p0=0;SPEC.d=3.2;}
+  /* follow the watched player's facing, plus whatever orbit you've added by looking around */
+  const want=a.ryaw+(me.yaw-SPEC.y0);let dy=want-SPEC.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;SPEC.yaw+=dy*Math.min(1,dt*7);
+  const pt=clamp(-0.2+(me.pitch-SPEC.p0)*0.8,-1.1,0.45),cy=Math.cos(SPEC.yaw),sy=Math.sin(SPEC.yaw),cp=Math.cos(pt),spt=Math.sin(pt);
+  /* over the right shoulder, pulled in so walls and cover never come between the camera and the player */
+  const D=3.2,sh=0.5,ox=sy*cp*D+cy*sh,oy=-spt*D,oz=cy*cp*D-sy*sh,ol=Math.hypot(ox,oy,oz),ux=ox/ol,uy=oy/ol,uz=oz/ol;
+  let t=rayWorld(hx,hy,hz,ux,uy,uz,ol+0.3);if(uy<-1e-3)t=Math.min(t,(hy-0.25)/-uy);const want_d=clamp(Math.min(ol,t-0.3),0.35,ol);
+  SPEC.d+=(want_d-SPEC.d)*Math.min(1,dt*(want_d<SPEC.d?20:3));
+  camera.position.set(hx+ux*SPEC.d,hy+uy*SPEC.d,hz+uz*SPEC.d);camera.rotation.set(pt,SPEC.yaw,0);vm.visible=false;
+  if(Math.abs(camera.fov-OPT.fov)>0.05){camera.fov=OPT.fov;camera.updateProjectionMatrix();}
+  /* label: who, their health or bleed-out, why you're watching, how to switch */
+  const many=L.length>1,hpT=dn?`Downed · ${Math.max(0,Math.ceil(p.downT||0))}s to bleed out`:`${Math.max(1,Math.round(p.hp))} HP`;
+  const why=S.mode==='zr'?(S.zr&&(S.zr.ph==='break'||S.zr.ph==='inter')?'Back in a moment':'You come back beside your partner when this wave is cleared, if they live through it'):'Your team is out of respawns this round';
+  const keysT=!many?'':PAD.on?`${pk('lb')} ${pk('rb')} to switch player`:TOUCH.on?'Tap the arrows to switch player':`${kbK('leanL')} ${kbK('leanR')} or click to switch player`;
+  const key=[i,p.name,hpT,dn,why,keysT,many].join('|');if(key!==SPEC.k){SPEC.k=key;$('specN').textContent=p.name;const h=$('specH');h.textContent=hpT;h.classList.toggle('dn',dn);
+    $('specS').textContent=why;$('specK').innerHTML=keysT;$('specP').hidden=$('specX').hidden=!many;}}
+$('specP').addEventListener('click',e=>{e.stopPropagation();specStep(-1);});$('specX').addEventListener('click',e=>{e.stopPropagation();specStep(1);});
 /* match over (PvP): after a beat, every other player warps out one by one (squeezes to a bright line, a burst of sparks),
    so the end screen sits over an empty arena. Zombie Rumble clears its own way (zOverClear). */
 const WARP={t:0},WARP_D=1.1,WARP_G=0.16,WARP_T=0.42;
@@ -10183,10 +10239,10 @@ function hud(dt){
   // down / dead overlays
   $('down').hidden=!(P&&P.st==='down'&&S.phase!=='over');endTick(P);
   if(P&&P.st==='down'){const mate=S.players.find(o=>o.team===myTeam&&o!==P);$('downtxt').textContent=`Bleeding out in ${Math.ceil(P.downT)}s · ${mate&&mate.st==='alive'?mate.name+' can revive you':'no teammate up'} · ${PAD.on?'hold '+padL('x'):TOUCH.on?'hold Use':'hold G'} to give up`;}
-  const dead=P&&P.st==='dead'&&S.phase==='live';$('dead').hidden=!dead;
+  const dead=P&&P.st==='dead'&&S.phase==='live',spec=dead&&SPEC.on;$('dead').hidden=!dead||spec;
   if(me.wantLock&&!dead){me.wantLock=false;autoLock();}
   if(dead){
-    if(locked)document.exitPointerLock();
+    if(locked&&!spec)document.exitPointerLock();/* spectating keeps the mouse: it orbits the camera, clicks switch player */
     $('picker').hidden=dm;$('wpick').hidden=!!zr;$('deadK').hidden=!!zr;
     if(dm){$('deadT').textContent=zr?'Out of the fight':'Respawning';$('deadS').textContent=zr?(S.zr&&(S.zr.ph==='break'||S.zr.ph==='inter')?'Back in a moment':'You come back beside your partner when this wave is cleared, if they live through it'):`Back in ${Math.max(0,Math.ceil(P.deadT))}s, away from the enemy · ${P.k|0} kills, ${P.d|0} deaths`;
       const key='dm'+me.wPref+PAD.on;if(key!==lastPickerKey){lastPickerKey=key;$('deadK').innerHTML=PAD.on?`${pk('dpad')} to a weapon, ${pk('a')} picks it.`:`Press ${kbRange(6)} or click to pick a weapon.`;deadWheel.refresh();deadWheel.set(me.wPref,null);}}
@@ -10589,7 +10645,7 @@ function frameBody(now){
   if(paused){}
   else if(S||net.mode!=='none'){netTick(dt);}
   if(paused){}
-  else if(S){if(DIO.on)dioHide();if(INTRO.on&&INTRO.inMatch&&S.phase!=='buy')introEnd();coverTick(dt);rgTick(dt);zRender(dt);zrDropRender(dt);debrisTick(dt);localTick(dt);renderOthers(dt);siteFx();hud(dt);audioTick(dt);if(INTRO.on&&INTRO.inMatch)introView();}
+  else if(S){if(DIO.on)dioHide();if(INTRO.on&&INTRO.inMatch&&S.phase!=='buy')introEnd();coverTick(dt);rgTick(dt);zRender(dt);zrDropRender(dt);debrisTick(dt);localTick(dt);renderOthers(dt);specTick(dt);siteFx();hud(dt);audioTick(dt);if(INTRO.on&&INTRO.inMatch)introView();}
   else{siteShow(true);flyover(dt);}
   if(((S&&!INTRO.on)||($('menu').hidden&&!INTRO.on))&&(TOD.force||SHOW.fade)){TOD.force='';SHOW.fade=0;SHOW.want=-1;$('flyfade').style.opacity=0;applyGfx();}/* leaving the menu: the player's time of day again */
   if(!$('lobby').hidden)lobbyTick(dt);
