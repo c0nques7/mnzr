@@ -2481,7 +2481,7 @@ function lbPaint(){if($('lboard').hidden)return;const signed=!!socToken(),b=lbBo
 $('zrlocktt').addEventListener('click',()=>{lockOpen(false);blip(980,0.04,0.02,false,'ui');lbOpen('kh');});
 $('lbbtn').addEventListener('click',()=>{blip(980,0.04,0.02,false,'ui');lbOpen();});
 $('lbX').addEventListener('click',()=>{lbClose();blip(520,0.05,0.03,false,'ui');});
-$('lbRun').addEventListener('click',()=>{const k=LB.kh;lbClose();blip(980,0.04,0.02,false,'ui');khTime(k);});
+$('lbRun').addEventListener('click',()=>{SHOP.ttLay=LB.kh;$('lboard').hidden=true;shopOpen(me.wPref,'tt');});
 $('lboard').addEventListener('click',e=>{if(e.target===$('lboard'))lbClose();});
 for(const t of $('lbcat').children)t.addEventListener('click',()=>{LB.cat=t.dataset.c;blip(980,0.022,0.012,false,'ui');lbPaint();lbFetch(lbBoard());});
 for(const bt of $('lbscope').querySelectorAll('button'))bt.addEventListener('click',()=>{LB.scope=bt.dataset.s;blip(980,0.022,0.012,false,'ui');lbPaint();});
@@ -6823,8 +6823,8 @@ function khRules(){if(KH.prevMap==null)KH.prevMap=MATCH.map;MATCH.map='yard';
   SB.on=true;SB.kh=true;SB.test='';SB.mode='range';SB.tab='range';SB.god=false;SB.ammo=false;SB.tickets=true;SB.timer=false;}
 /* time trials: run one chosen kill house for the leaderboard, free and as often as you like. No Credits, no upgrades; pick
    any gun you have unlocked. The time posts to that layout's board (Leaderboards > Kill houses) when you're signed in. */
-function khTime(lay){if(S||!KH_LAYOUTS.some(l=>l.id===lay))return;
-  KH.tt={lay,sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};khRules();RG.init=true;startSolo();khStart(lay);$('pleave').textContent='Back to leaderboards';}
+function khTime(lay,wk){if(S||!KH_LAYOUTS.some(l=>l.id===lay))return;
+  KH.tt={lay,wk:W[wk]&&!gunLock(wk)?wk:'',sb:{god:SB.god,ammo:SB.ammo,tickets:SB.tickets,timer:SB.timer}};khRules();RG.init=true;startSolo();khStart(lay);$('pleave').textContent='Back to leaderboards';}
 /* which kill house a Locker upgrade level is run in: each upgrade walks through the layouts, a different one per level */
 function khSettle(md,tot){const T=KH.trial;if(!T||T.done)return;T.done=true;T.ok=md==='gold';
   ZCAMP.khr={k:T.k,lv:T.lv,cost:T.cost,lay:khL().n,md,t:+(+tot||0).toFixed(2),gold:khGold(),at:Date.now()};
@@ -6874,7 +6874,8 @@ document.addEventListener('keydown',e=>{if($('khend').hidden)return;const c=e.co
   else if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();}},true);
 /* before each playthrough: three random PvP guns as cards; the pick is the only gun for the run (your Workshop build for
    it, wheel and number keys locked). Keys 1-3 or arrows + Enter, tap, click or pad. */
-function khPickShow(){const pool=PVPK.slice();KH.offer=[];if(KH.tt)KH.offer=pool.filter(k=>!gunLock(k));else while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
+function khPickShow(){if(KH.tt&&KH.tt.wk){khPick(KH.tt.wk);return;}/* time trials pick the gun in the Workshop first */
+  const pool=PVPK.slice();KH.offer=[];if(KH.tt)KH.offer=pool.filter(k=>!gunLock(k));else while(KH.offer.length<3&&pool.length)KH.offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);KH.wk='';
   $('khpick').classList.toggle('all',!!KH.tt);$('khpick').querySelector('.khph').textContent=KH.tt?`Time trial: any gun you have unlocked, with your Workshop build. Press 1 to ${Math.min(9,KH.offer.length)}.`:'This is your only gun for the run. Press 1, 2 or 3.';
   const el=$('khpick'),box=$('khcards');if(!el)return;$('khpickL').textContent=`${khL().n} · ${khL().d}`;
   box.replaceChildren(...KH.offer.map((k,i)=>{const b=document.createElement('button');b.type='button';b.className='khcard';
@@ -8799,7 +8800,7 @@ const SHOP_ROWS=[
   ['Reload',w=>w.reload,w=>w.reload.toFixed(2)+' s',w=>(3.8-w.reload)/3.2,false],
   ['Aim zoom',w=>zoomX(w),w=>zoomX(w).toFixed(2)+'×',w=>(zoomX(w)-1)/1.6,true]];
 function shopOpen(k0,pick){progLoad();MATCH.zrStart=null;SHOP.pick=pick||'';SHOP.k=PVPK.includes(k0)?k0:PVPK.includes($('wsel').value)?$('wsel').value:'rifle';if(SHOP.pick&&gunLock(SHOP.k))SHOP.k=wheelKeys()[0];SHOP.hov=null;if(!SHOP.pick)$('menu').hidden=true;else $('mapscr').hidden=true;$('shop').hidden=false;
-  const pk=!!SHOP.pick,cy=pk&&$('zrcarry').value!=='0'?zcCarryFor(zcSel()):null,sw=cy&&zcCarrySw(cy.sw);
+  const pk=!!SHOP.pick,cy=pk&&SHOP.pick!=='tt'&&$('zrcarry').value!=='0'?zcCarryFor(zcSel()):null,sw=cy&&zcCarrySw(cy.sw);
   SHOP.carry=sw?sw.k:cy&&W[cy.dw]?cy.dw:null;SHOP.mode=SHOP.carry?'carry':'pick';
   if(SHOP.mode==='carry'&&PVPK.includes(SHOP.carry)&&!gunLock(SHOP.carry))SHOP.k=SHOP.carry;/* show the carried gun's own build when it is a normal gun */
   $('shop').classList.toggle('pick',pk);$('shopTi').textContent=pk?'Choose your weapon':'Workshop';$('shopGo').hidden=!pk;$('shopClose').textContent=pk?'Back':'Done';$('shopClose').classList.toggle('primary',!pk);
@@ -8809,15 +8810,16 @@ function shopOpen(k0,pick){progLoad();MATCH.zrStart=null;SHOP.pick=pick||'';SHOP
 function shopCarryUI(){const el=$('shopCarry'),show=!!SHOP.pick&&!!SHOP.carry;el.hidden=!show;
   if(show){$('shopCarryBtn').textContent='Carried '+W[SHOP.carry].name;
     for(const id of ['shopCarryBtn','shopPickBtn']){const b=$(id),on=b.dataset.v===SHOP.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');}}
-  const cy=SHOP.pick&&$('zrcarry').value!=='0'?zcCarryFor(zcSel()):null,cn=cy?new Set(cy.c||[]).size:0,week=cy?(cy.from||cy.w-1):0,extra=cn?`You carry ${cn} Favor card${cn===1?'':'s'} from Week ${week}. `:'';
+  const cy=SHOP.pick&&SHOP.pick!=='tt'&&$('zrcarry').value!=='0'?zcCarryFor(zcSel()):null,cn=cy?new Set(cy.c||[]).size:0,week=cy?(cy.from||cy.w-1):0,extra=cn?`You carry ${cn} Favor card${cn===1?'':'s'} from Week ${week}. `:'';
   const csw=cy&&zcCarrySw(cy.sw),cname=SHOP.carry?(csw?`${ZSW[csw.r]} ${W[csw.k].name}`:W[SHOP.carry].name):'';
-  $('shopCap').textContent=!SHOP.pick?'The build you pick for each gun is the one you spawn with. Builds save in this browser.'
+  $('shopCap').textContent=SHOP.pick==='tt'?`Time trial: ${(KH_LAYOUTS.find(l=>l.id===SHOP.ttLay)||KH_LAYOUTS[0]).n}. Pick any gun you have unlocked and its build, then start the run.`:!SHOP.pick?'The build you pick for each gun is the one you spawn with. Builds save in this browser.'
     :!SHOP.carry?extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.'
     :SHOP.mode==='carry'?(extra+`You'll start with the ${cname}; pick a different gun to change that.`)
     :(extra+'Pick the gun and build you start with; you keep them until you take a weapon drop.');}
-function shopClose(go){const pk=SHOP.pick,via=MS.via;SHOP.pick='';MS.via='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true){if(via==='mode')$('mpgo').focus({preventScroll:true});else $('mapscr').hidden=false;}cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
+function shopClose(go){const pk=SHOP.pick,via=MS.via;SHOP.pick='';MS.via='';$('shop').hidden=true;$('shop').classList.remove('pick');if(!pk)$('menu').hidden=false;else if(go!==true){if(pk==='tt')lbOpen('kh');else if(via==='mode')$('mpgo').focus({preventScroll:true});else $('mapscr').hidden=false;}cancelAnimationFrame(SHOP.raf);SHOP.raf=0;rebuildVW();lvlUI();blip(520,0.05,0.03,false,'ui');}
 /* Zombie Rumble has no weapon wheel: after the map screen this Workshop view picks the gun (and build) for the run, then starts it */
-function shopGo(){const k=SHOP.k,go=SHOP.pick;if(!go)return;const carried=!!SHOP.carry&&SHOP.mode==='carry';if(!carried&&gunLock(k))return;
+function shopGo(){const k=SHOP.k,go=SHOP.pick;if(!go)return;
+  if(go==='tt'){if(gunLock(k))return;$('wsel').value=k;me.wPref=k;try{localStorage.setItem('za-w',k);}catch(e){}lvlUI();shopClose(true);khTime(SHOP.ttLay,k);return;}const carried=!!SHOP.carry&&SHOP.mode==='carry';if(!carried&&gunLock(k))return;
   MATCH.zrStart=carried?{carry:true,pick:SHOP.carry}:{carry:false,pick:k};/* the choice that zrCarryTick honours; a straight continue leaves this null */
   const pref=carried&&PVPK.includes(SHOP.carry)&&!gunLock(SHOP.carry)?SHOP.carry:k;
   $('wsel').value=pref;me.wPref=pref;if(!carried)try{localStorage.setItem('za-w',pref);}catch(e){}
