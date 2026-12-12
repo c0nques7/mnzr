@@ -279,9 +279,8 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrdir{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px dashed rgba(255,194,61,.55);border-radius:8px;background:rgba(255,194,61,.06)}
 #zrdir div{display:flex;flex-direction:column;gap:2px}#zrdir .zdh{font-size:12px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.08em}#zrdir b{font-family:var(--display);font-size:22px}#zrdir #zrdirD{font-size:15px;color:var(--muted)}
 #zrdir .btn{min-height:44px;padding:8px 18px;font-size:16px}#zrdir .btn.on{border-color:var(--warn);color:var(--warn)}
-#zrgo{left:50%;top:150px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));box-sizing:border-box;pointer-events:auto;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(12,8,24,.8);border:1px solid var(--line);border-radius:8px;padding:7px 10px 7px 14px;box-shadow:0 0 24px rgba(0,0,0,.5)}
-#zrgo .zgt{display:flex;flex-direction:column;gap:1px;min-width:0}#zrgo .zgt b{font-family:var(--display);font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}#zrgo .zgt span{font-size:13.5px;color:var(--muted)}#zrgo .zgt span em{font-style:normal;color:var(--fg)}
-#zrgo .zgb{display:flex;gap:8px}#zrgo .btn{min-height:40px;padding:6px 14px;font-size:15px}#zrgo .btn.on{background:rgba(90,220,140,.18);border-color:rgba(90,220,140,.7)}
+#zrgo{left:50%;top:150px;transform:translateX(-50%);max-width:min(720px,calc(100vw - 24px));box-sizing:border-box;z-index:9;text-align:center;background:rgba(255,194,61,.16);border:1px solid rgba(255,194,61,.65);border-radius:8px;padding:7px 16px;box-shadow:0 0 22px rgba(255,194,61,.18);color:#ffc23d;font-size:16px;font-weight:700;line-height:1.35;text-shadow:0 1px 2px #000}
+#zrgo em{font-style:normal;color:#fff3c4}#zrgo kbd{font-family:var(--mono);font-size:.9em;padding:0 5px;border:1px solid rgba(255,194,61,.6);border-radius:4px;color:#fff3c4}#zrgo [data-a]{pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#fff3c4}
 body.ended #zrgo{display:none}
 #zrint .zib{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#zrfv{display:inline-flex;align-items:baseline;gap:8px;padding:6px 14px;border:1px solid rgba(255,194,61,.55);border-radius:10px;background:rgba(255,194,61,.12);color:#ffc23d;font-size:28px;font-weight:800;line-height:1;text-shadow:0 0 12px rgba(255,194,61,.45)}#zrfv small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
 #zrheld{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:min(520px,calc(100vw - 32px));margin:3px auto 0}
@@ -924,7 +923,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
 <div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
 <div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn" type="button" id="zrlook">Look around</button><button class="btn primary" type="button" id="zrready">Next match</button></div><p id="zrintP"></p></div>
-<div class="hud" id="zrgo" hidden role="region" aria-label="Next match"><div class="zgt"><b>Intermission</b><span id="zrgoS"></span></div><div class="zgb"><button class="btn" type="button" id="zrgoC">Reward cards</button><button class="btn primary" type="button" id="zrgoE">Next match</button></div></div>
+<div class="hud" id="zrgo" hidden role="status"><span id="zrgoS"></span></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
 <div class="hud" id="xpsum" hidden aria-live="polite"></div>
@@ -8466,13 +8465,14 @@ function zrGoUI(P,show){const el=$('zrgo');if(el.hidden===show){el.hidden=!show;
   const Z=S.zr,s=P.s,got=!!Z.picked[s],rd=!!Z.ready[s],hum=S.players.filter(p=>!p.bot),wait=hum.filter(p=>!Z.ready[p.s]);
   el.style.top=Math.round($('topbar').getBoundingClientRect().bottom+8)+'px';
   const key=[got,rd,wait.map(p=>p.s).join(','),hum.length,Z.go==null?'':Math.ceil(Z.go),TOUCH.on,PAD.on,Z.seg].join('|');if(key===ZI.gk)return;ZI.gk=key;
+  /* one line: the keys sit in the text (on touch the key words are tappable) */
   const sp=$('zrgoS');sp.replaceChildren();const em=t=>{const e=document.createElement('em');e.textContent=t;return e;};
-  if(Z.go!=null)sp.append('Moving on to ',em(zrNextLine(Z)),` in ${Math.max(1,Math.ceil(Z.go))}`);
-  else if(rd)sp.append('Waiting for ',em(wait.map(p=>p.name).join(' and ')||'your partner'),'');
-  else if(!got)sp.append(TOUCH.on?'Tap ':'Press ',em(TOUCH.on?'Reward cards':PAD.on?'Y':'Tab'),' to open your reward cards and take your free pick');
-  else sp.append('Look over your gun, swap at a drop, then go. Next: ',em(zrNextLine(Z)));
-  $('zrgoC').innerHTML='Reward cards'+zrHint('Tab','y');$('zrgoC').classList.toggle('primary',!got);
-  const b=$('zrgoE');b.innerHTML=rd?'Ready ✓ · cancel'+zrHint('Enter','up'):'Next match'+zrHint('Enter','up');b.classList.toggle('on',rd);b.classList.toggle('primary',got);}
+  const kk=(k,pb,a,word)=>{if(TOUCH.on){const e=document.createElement('span');e.dataset.a=a;e.textContent=word;return e;}const e=document.createElement('kbd');e.innerHTML=PAD.on?(pb==='up'?padL('dpad')+' up':padL(pb)):k;return e;};
+  const nx=zrNextLine(Z),pre=TOUCH.on?'Tap ':'Press ',C=kk('Tab','y','cards','Reward cards'),G=w=>kk('Enter','up','go',w);
+  if(Z.go!=null)sp.append('Next match in ',em(String(Math.max(1,Math.ceil(Z.go)))),': ',em(nx),' · ',pre,G('Cancel'),TOUCH.on?'':' to cancel');
+  else if(rd)sp.append('Ready · waiting for ',em(wait.map(p=>p.name).join(' and ')||'your partner'),' · ',pre,G('Cancel'),TOUCH.on?'':' to cancel');
+  else if(!got)sp.append(pre,C,' to open your reward cards and take your free pick');
+  else sp.append(pre,C,TOUCH.on?'':' for reward cards',' · ',pre,G('Next match'),TOUCH.on?': ':' for the next match: ',em(nx));}
 function zrEndSeries(){const s=mySlot(),Z=S&&S.zr;if(s<0||!Z||Z.ph!=='inter')return;if(!Z.picked[s]){ZI.away=false;return;}blip(980,0.022,0.012,false,'ui');zrCardSend({a:Z.ready[s]?'unready':'ready'});}
 function zrInterUI(P){const Z=S.zr,el=$('zrint'),inter=S.phase==='live'&&Z.ph==='inter'&&!!P;
   {const ik=inter?S.mid+':'+Z.seg:'';if(ik!==ZI.seg){ZI.seg=ik;ZI.away=true;}}/* each intermission opens on the floor with a prompt; Tab opens the reward cards (Joe) */
@@ -8521,8 +8521,7 @@ $('zrfor').addEventListener('click',()=>{ZI.gift=!ZI.gift;ZI.k='';blip(760,0.022
 $('zrreroll').addEventListener('click',()=>{if(!$('zrreroll').disabled){blip(760,0.022,0.012,false,'ui');zrCardSend({a:'reroll'});}});
 $('zrready').addEventListener('click',()=>{if(!$('zrready').disabled)zrEndSeries();});
 $('zrlook').addEventListener('click',()=>{blip(760,0.022,0.012,false,'ui');ZI.away=true;});
-$('zrgoC').addEventListener('click',()=>{blip(760,0.022,0.012,false,'ui');ZI.away=false;});
-$('zrgoE').addEventListener('click',()=>zrEndSeries());
+$('zrgo').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='cards'){blip(760,0.022,0.012,false,'ui');ZI.away=false;}else zrEndSeries();});
 /* walking the floor: Tab brings the cards back, Enter ends the series (or takes it back) */
 window.addEventListener('keydown',e=>{if($('zrgo').hidden||!$('pause').hidden||!$('settings').hidden||e.repeat)return;const c=e.code;
   if(c==='Tab'){ZI.away=false;}else if(c==='Enter'||c==='NumpadEnter')zrEndSeries();else return;e.preventDefault();e.stopImmediatePropagation();},true);
