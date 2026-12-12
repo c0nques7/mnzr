@@ -279,6 +279,10 @@ body.prematch #topbar,body.prematch #mini,body.prematch #feed,body.prematch #vit
 #zrdir{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px dashed rgba(255,194,61,.55);border-radius:8px;background:rgba(255,194,61,.06)}
 #zrdir div{display:flex;flex-direction:column;gap:2px}#zrdir .zdh{font-size:12px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.08em}#zrdir b{font-family:var(--display);font-size:22px}#zrdir #zrdirD{font-size:15px;color:var(--muted)}
 #zrdir .btn{min-height:44px;padding:8px 18px;font-size:16px}#zrdir .btn.on{border-color:var(--warn);color:var(--warn)}
+#zrgo{left:50%;top:150px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));box-sizing:border-box;pointer-events:auto;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(12,8,24,.8);border:1px solid var(--line);border-radius:8px;padding:7px 10px 7px 14px;box-shadow:0 0 24px rgba(0,0,0,.5)}
+#zrgo .zgt{display:flex;flex-direction:column;gap:1px;min-width:0}#zrgo .zgt b{font-family:var(--display);font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}#zrgo .zgt span{font-size:13.5px;color:var(--muted)}#zrgo .zgt span em{font-style:normal;color:var(--fg)}
+#zrgo .zgb{display:flex;gap:8px}#zrgo .btn{min-height:40px;padding:6px 14px;font-size:15px}#zrgo .btn.on{background:rgba(90,220,140,.18);border-color:rgba(90,220,140,.7)}
+body.ended #zrgo{display:none}
 #zrint .zib{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}#zrfv{display:inline-flex;align-items:baseline;gap:8px;padding:6px 14px;border:1px solid rgba(255,194,61,.55);border-radius:10px;background:rgba(255,194,61,.12);color:#ffc23d;font-size:28px;font-weight:800;line-height:1;text-shadow:0 0 12px rgba(255,194,61,.45)}#zrfv small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}#zrint .zib .btn{min-height:44px;padding:8px 18px;font-size:17px}
 #zrheld{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:min(520px,calc(100vw - 32px));margin:3px auto 0}
 .zrcd.set{font-weight:700;background:rgba(0,0,0,.6);border-color:var(--hc);color:var(--hc)}
@@ -919,7 +923,8 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
 <div class="overlay" id="zrlocker" hidden role="dialog" aria-label="Locker"><div class="zlpanel"><div class="zlhd"><div><b>Locker</b><span>Permanent upgrades for Zombie Rumble, earned in the kill house. Pay the Credits to run it: gold earns the upgrade, silver gets half the Credits back, bronze or worse loses them. They never apply in PvP.</span></div><span id="zrlockcr" class="num"></span></div><div id="zrlocklist"></div><div class="zlruns" id="zrlockruns"></div><div class="zlft"><button class="btn" type="button" id="zrlockx">Close</button></div></div></div>
-<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn primary" type="button" id="zrready">Ready</button></div><p id="zrintP"></p></div>
+<div class="hud" id="zrint" hidden role="dialog" aria-label="Intermission"><div class="zih"><b>Intermission</b><span id="zrintT" class="num"></span></div><p id="zrintS"></p><div id="zrcards"></div><div id="zrdir" hidden><div><span class="zdh">Broadcast directive · next segment pays double Favor</span><b id="zrdirN"></b><span id="zrdirD"></span></div><button class="btn" type="button" id="zrdirB"></button></div><div class="zib"><button class="btn" type="button" id="zrfor" hidden></button><span id="zrfv" class="num" aria-live="polite"></span><button class="btn" type="button" id="zrreroll"></button><button class="btn" type="button" id="zrlook">Look around</button><button class="btn primary" type="button" id="zrready">End series</button></div><p id="zrintP"></p></div>
+<div class="hud" id="zrgo" hidden role="region" aria-label="End the series"><div class="zgt"><b>Intermission</b><span id="zrgoS"></span></div><div class="zgb"><button class="btn" type="button" id="zrgoC">Cards</button><button class="btn primary" type="button" id="zrgoE">End series</button></div></div>
 <div id="intro" hidden aria-label="Campaign intro"></div>
 <div class="hud" id="banner" hidden><h2 id="bannerT"></h2><p id="bannerS"></p></div>
 <div class="hud" id="xpsum" hidden aria-live="polite"></div>
@@ -1253,7 +1258,7 @@ const TEAMN=['Blue','Orange'];
 const BOTN=['Bot Ash','Bot Rook','Bot Vex','Bot Juno','Bot Kade','Bot Nyx','Bot Orin','Bot Sable'];
 const CFG={roundTime:75,buy:3,post:6,overT:10,multiT:5,fuse:25,arm:5,defuse:7,revive:2.5,bleed:8,respawn:4,tickets:4,downHP:30,winScore:4,killHeal:25,block:15,dmg:25,head:50,fireCd:0.12,mag:24,reload:1.8,buy1:8,speed:6,sprint:9.5,crawl:1.8,jump:5,grav:13.5,wallRun:1.5,wallGrav:0.22,wallKick:7,grab:2.3,dash:22,dashT:0.16,dashN:2,dashCd:3.5,regenMin:5,regenMax:10,spawnProt:3,dmTime:600,dmRespawn:3,dmKills1:15,dmKills2:30,dmKills4:50};
 /* Revenant stats (Zombie Rumble): health, walking speed (m/s) and damage per swing for each type, and how close they swing from */
-Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
+Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zrGo:3,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
 Object.assign(CFG,{radIn:12,radOut:5,radDecon:45,radHurt:5,radBoost:1.25,radMut:8,scHurt:2,scFloor:10});/* scHurt/scFloor: the gentler sickness a Supercritical wave gives (Joe 2026-12-12) */
 Object.assign(CFG,{ehPullP:1.8,ehPullZ:2.6,ehPullG:9,ehBossDps:120});/* Event Horizon: the black hole's pull at its core (m/s, falling off to nothing at 14 m) on players and on Revenants, its pull on acid globs (m/s per s), and what it does a second to a headliner that won't go in whole *//* Fallout radiation: meter fill per s in a hot zone, drain outside / in a decon shower, burn per s when full, damage boost over half, Revenant mutation time */
 Object.assign(CFG,{chSlow:0.4,chDrift:1});/* Chronofield: speed multiplier inside time-dilation bubbles and their drift speed across the map (0 = still) */
@@ -1562,7 +1567,7 @@ function regenTick(dt){const rg=S.regen;if(!rg)return;for(let i=0;i<rg.length;i+
     if(m===l)p.x=b.x0-r;else if(m===rr)p.x=b.x1+r;else if(m===f)p.z=b.z0-r;else p.z=b.z1+r;}
   for(const k in botMem)botMem[k].path=null;}}
 /* ---------- map features, host side: the Foundry pour burns whoever stands on the channel floor, glass panes rebuild ---------- */
-function envHurt(p,d,why){if(!S||S.phase!=='live'||!p)return;if(SB.on&&SB.god&&!p.bot)return;
+function envHurt(p,d,why){if(!S||S.phase!=='live'||!p||zrCalm())return;if(SB.on&&SB.god&&!p.bot)return;
   if(S.mode==='zr'&&d<500)d*=1-0.15*zlv(p,'h');if(d<500)d*=zsMarkK(p);
   if(p.st==='alive'){if(p.prot>0)return;p.hp-=d;p.ak=null;p.ap=0;p.burnT=S.clock;
     if(S.mode==='zr'&&d<500&&p.hp>0&&p.hp<30&&!p.edUsed&&zrV(p,'ed')){p.edUsed=1;p.hp=Math.min(zrMaxHp(p),p.hp+zrV(p,'ed'));feed(`An ORBIT drone patches ${p.name} up`);}
@@ -2483,7 +2488,7 @@ function onRemoteHit(msg){
   if(!net.host||!S)return;const d=msg.data||{};
   const a=S.players.find(p=>p.peer===msg.peer);const t=S.players[d.t|0];
   if(a&&d.again){if(S.phase==='over'){S.again=S.again||[];if(!S.again.includes(a.s))S.again.push(a.s);}return;}
-  if(a&&d.zc&&typeof d.zc==='object'){if(S.mode==='zr'&&['pick','buy','reroll','ready','gun','dir'].includes(d.zc.a)&&(d.zc.id==null||ZCARDS[d.zc.id]))zrCardAct(a,{a:d.zc.a,id:d.zc.id,to:d.zc.to?1:0});return;}
+  if(a&&d.zc&&typeof d.zc==='object'){if(S.mode==='zr'&&['pick','buy','reroll','ready','unready','gun','dir'].includes(d.zc.a)&&(d.zc.id==null||ZCARDS[d.zc.id]))zrCardAct(a,{a:d.zc.a,id:d.zc.id,to:d.zc.to?1:0});return;}
   if(!a)return;
   if(Array.isArray(d.zr)){if(S.mode==='zr'&&(a.st==='alive'||(a.st==='down'&&zrV(a,'lb')>0)))zRemoteHit(a,d.zr);return;}
   if(a.st!=='alive')return;
@@ -5309,6 +5314,7 @@ function makeWheel(host,o){
     const f=W[hov]?hov:W[sel]?sel:'rifle';cn.textContent=W[f].name;cs.textContent=WDESC[f]+' · '+buildOf(f).n;cd.textContent=wStats(f);},
     refresh(){lastKey='';build();}};
 }
+const zrCalm=()=>!!(S&&S.mode==='zr'&&S.zr&&S.zr.ph==='inter');/* the intermission: the floor is safe while you look around */
 const zrNoWheel=()=>!!(S&&S.mode==='zr'&&!SB.on);/* Zombie Rumble: the gun is picked before the run (shopGo); drops change it */
 const WH={open:false,mode:'',hov:null,vx:0,vy:0,auto:false};
 const wheelUI=makeWheel($('wheelHost'),{keys:true,onHover:k=>{if(!locked)wheelHover(k);},onPick:k=>{WH.hov=k;closeWheel(true);}});
@@ -7146,7 +7152,7 @@ function zOverClear(dt){const L=ZB.list;for(const z of L)if(z.st!=='dead'){z.st=
   ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S.zac)S.zac=undefined;if(S.zr&&S.zr.drops&&S.zr.drops.length)S.zr.drops.length=0;}
 function zRemove(z){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}
 function zClear(){ZB.list.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S)S.zac=undefined;}
-function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive')return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
+function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive'||zrCalm())return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
   {const m=zDif().dmg;if(m!==1)dmg=Math.max(1,Math.round(dmg*m));}
   if(S.mode==='zr'){dmg*=1-zrV(p,'ts');if(zrHas(p,'ex'))dmg*=1.25;if(p.rcN)dmg*=1+0.1*p.rcN;dmg*=1-0.04*zlv(p,'t');if(zrAct('glass'))dmg*=1.25;if(zrSet(p,'med'))dmg*=0.9;if(burst)dmg*=1-zrV(p,'bp');if(burst&&zrSet(p,'ark'))dmg*=0.75;dmg=Math.round(dmg);}
   {const k=zsMarkK(p);if(k!==1)dmg=Math.round(dmg*k);}/* Atrium scan: exposed players take more */
@@ -8193,11 +8199,14 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
     else if(b||Z.boss){Z.boss={hp:0,max:Z.boss?Z.boss.max:1};for(const p of S.players){xsAdd(p,'zb');zrFavor(p,ZFV.boss);}
       if(Z.endless){Z.boss=null;Z.bn=(Z.bn|0)+1;Z.cleared++;feed(`${ZTYPES[b?b.t:Z.bt||'jugg'].name} is down · stage ${Z.seg} cleared`);zrInter();return;}/* Endless goes on */
       zrEnd(true,`${ZTYPES[b?b.t:'jugg'].name} is down`);return;}}/* the Matriarch's family counts as one: the bar sums every copy still up */
-  else if(Z.ph==='inter'){Z.t-=dt;const hum=S.players.filter(p=>!p.bot);
-    if(Z.t<=0||hum.every(p=>Z.ready[p.s])){for(const p of S.players)if(!Z.picked[p.s]&&(Z.offers[p.s]||[]).length)zrCardAct(p,{a:'pick',id:Z.offers[p.s][0]});zrSeg(Z.seg+1);}}
+  else if(Z.ph==='inter'){Z.t+=dt;const hum=S.players.filter(p=>!p.bot);
+    /* no clock: the floor stays open (drops kept, nothing hurts) until every human ends the series, then CFG.zrGo seconds and on */
+    for(const d of Z.drops||[])if(d.e<S.timer+10)d.e=Math.ceil(S.timer+10);
+    if(!hum.every(p=>Z.ready[p.s]))Z.go=null;else if(Z.go==null)Z.go=CFG.zrGo;else Z.go-=dt;
+    if(Z.go!=null&&Z.go<=0){Z.go=null;for(const p of S.players)if(!Z.picked[p.s]&&(Z.offers[p.s]||[]).length)zrCardAct(p,{a:'pick',id:Z.offers[p.s][0]});zrSeg(Z.seg+1);}}
   Z.left=Z.ph==='surge'?alive:Z.q.length+alive;}
 /* the intermission: everyone healed and up, three cards each (bots pick one at once) */
-function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=40;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
+function zrInter(){const Z=S.zr;Z.ph='inter';Z.t=0;Z.go=null;zClear();zrRegroup();Z.rrN={};Z.offers={};Z.picked={};Z.ready={};Z.gun={};{const ks=Object.keys(ZDIR).filter(k=>k!==Z.act);Z.dir=ks[(Math.random()*ks.length)|0];Z.dirOn=0;}
   for(const p of S.players)if(!p.bot)Z.gun[p.s]=zrGunRoll(p);/* a special (Rare or better) gun for the next segment; rerolls redraw it */
   for(const p of S.players){Z.offers[p.s]=zrRoll(p,3+(zlv(p,'d')?1:0));if(p.bot){const o=Z.offers[p.s].filter(id=>ZCARDS[id].r!==4);zrCardAct(p,{a:'pick',id:o[(Math.random()*o.length)|0]});Z.ready[p.s]=1;}}
   feed(`Intermission · ${Z.endless?'stage':'segment'} ${Z.seg+1} next`);}
@@ -8220,7 +8229,8 @@ function zrCardAct(p,c){const Z=S&&S.zr;if(!Z||Z.ph!=='inter'||!p||!c)return;con
   else if(c.a==='dir'&&Z.dir){Z.dirOn=Z.dirOn?0:1;feed(Z.dirOn?`${p.name} takes the directive: ${ZDIR[Z.dir].n}`:`${p.name} turns the directive down`);}
   else if(c.a==='gun'&&Z.picked[s]&&Z.gun&&Z.gun[s]&&W[Z.gun[s].k]&&(p.fv|0)>=ZGUN[Z.gun[s].r]){const g=Z.gun[s];p.fv-=ZGUN[g.r];p.dropW=g.k;p.sw=g;Z.gun[s]=null;feed(`${p.name} takes the ${swName(g)}`);}
   else if(c.a==='reroll'&&(of.length||(Z.gun&&Z.gun[s]))&&(p.fv|0)>=zrRerollCost(p)){p.fv-=zrRerollCost(p);Z.rrN=Z.rrN||{};Z.rrN[s]=(Z.rrN[s]|0)+1;Z.offers[s]=[];Z.offers[s]=zrRoll(p,of.length);if(Z.gun&&Z.gun[s])Z.gun[s]=zrGunRoll(p);}
-  else if(c.a==='ready'&&Z.picked[s])Z.ready[s]=1;}
+  else if(c.a==='ready'&&Z.picked[s])Z.ready[s]=1;
+  else if(c.a==='unready')delete Z.ready[s];}
 function zrCardSend(c){const s=mySlot();if(s<0||!S)return;if(net.mode!=='online'||net.host)zrCardAct(S.players[s],c);else if(net.room)net.room.emit('hit',{zc:c}).catch(()=>{});}
 function zrEnd(won,why){const Z=S.zr;Z.won=won;Z.why=why;S.phase='over';S.t=Math.max(CFG.overT,16);S.last={team:won?0:1,why};
   feed(won?`Week complete: ${why}`:`Broadcast terminated: ${why}${Z.endless?` · reached stage ${Z.seg}`:''}`);}
@@ -8390,8 +8400,9 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   const W=Z.ph==='surge'?'Surge':Z.ph==='boss'?'Boss':`${Math.max(1,Z.w)}/${Z.nw}`;
   $('zsW').textContent=W;$('zsWl').textContent=(Z.ph==='surge'||Z.ph==='boss'?'':'Wave · ')+(Z.endless?`stage ${Z.seg||1}`:`seg ${Z.seg||1}/${Z.segs}`)+(Z.seg===Z.awaySeg?' away':'')+(Z.dif!=null&&Z.dif!==1&&ZDIFF[Z.dif]?' · '+ZDIFF[Z.dif].n:'');
   const count=buy||live&&(Z.ph==='pre'||Z.ph==='break'||Z.ph==='inter'||(Z.ph==='surge'&&Z.t>0));
-  $('zsL').textContent=count?cd:L;$('zsL').style.color=count?'var(--accent)':'';
-  $('zsLl').textContent=buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
+  const iw=live&&Z.ph==='inter'&&Z.go==null,irq=iw?S.players.filter(p=>Z.ready&&Z.ready[p.s]).length+'/'+S.players.length:'';/* intermission: no clock, how many have ended the series */
+  $('zsL').textContent=iw?irq:count?(live&&Z.ph==='inter'?Math.max(1,Math.ceil(Z.go)):cd):L;$('zsL').style.color=count?'var(--accent)':'';
+  $('zsLl').textContent=iw?'Ready':live&&Z.ph==='inter'?'Moving on':buy?'Going live':!live?(L===1?'Revenant':'Revenants'):Z.ph==='pre'?'Revenants rise':Z.ph==='break'?'Next wave':Z.ph==='inter'?'Intermission':Z.ph==='surge'&&Z.t>0?`Hold · ${L} up`:L===1?'Revenant':'Revenants';
   $('zsF').textContent=P?P.fv|0:0;
   {const c=Math.max(0,(S.clock||0)-(Z.c0||0)),h=c/3600|0,m=(c/60|0)%60,sx=c%60|0,txt=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sx).padStart(2,'0');const e=$('zsT');if(S.phase!=='over'&&e.textContent!==txt)e.textContent=txt;const cc=String(ZW.crK===S.mid?ZW.runCr|0:0);if($('zsC').textContent!==cc)$('zsC').textContent=cc;}/* run stopwatch: the host's match clock, so co-op partners see the same time */
   $('zsB').style.width=(Z.ph==='wave'&&Z.total?100*clamp(1-L/Z.total,0,1):Z.ph==='break'||Z.ph==='inter'?100:0).toFixed(1)+'%';
@@ -8405,7 +8416,7 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   if(P){if(ZW.fvK===S.mid&&(P.fv|0)>ZW.fv)xpToast(`+${(P.fv|0)-ZW.fv} Favor`);ZW.fvK=S.mid;ZW.fv=P.fv|0;}
   zrCardsLine(P);zrInterUI(P);zrWatch();}
 /* the cards you hold, under your health */
-function zrHide(){for(const id of rgOn()&&ZB.rbMax?['zrheld','zrint','zrwcard']:['zrheld','zrboss','zrint','zrwcard'])if(!$(id).hidden)$(id).hidden=true;$('zrcap').replaceChildren();vsubClear();}
+function zrHide(){for(const id of rgOn()&&ZB.rbMax?['zrheld','zrint','zrgo','zrwcard']:['zrheld','zrboss','zrint','zrgo','zrwcard'])if(!$(id).hidden)$(id).hidden=true;$('zrcap').replaceChildren();vsubClear();}
 function zrCardsLine(P){const el=$('zrheld'),cs=(P&&P.cards)||[],k=cs.join(',')+(TOUCH.on?'t':'')+(innerHeight<520?'s':'');el.hidden=!cs.length;if(el.dataset.k===k)return;el.dataset.k=k;
   const chip=(h,t,d,set,r)=>{const sp=document.createElement('span');sp.className='zrcd'+(set?' set':'');if(r)sp.style.setProperty('--rc',ZRARC[r]);if(set)sp.style.setProperty('--hc',ZHOUSE[h][1]);if(!set)sp.append(zGlyphEl(h));/* h: a card id here */sp.append(t);sp.title=d;return sp;};
   el.replaceChildren(...Object.keys(ZHOUSE).filter(h=>zrSet(P,h)).map(h=>{const n=zrSet(P,h);return chip(h,`${ZHOUSE[h][0]} set ${n>1?'III':'II'}: ${ZSET[h][n-1]}`,`${ZHOUSE[h][0]} set ${n>1?'III':'II'}, sponsored by the house (${n>1?'3':'2'} ${ZHOUSE[h][0]} cards): ${ZSET[h][n-1]}`,true);}),
@@ -8445,17 +8456,36 @@ function zrWatch(){const Z=S.zr,k=S.mid+':'+Z.seg+':'+Z.w+':'+Z.ph+':'+S.phase,w
   else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if(zrBossT(Z)==='matri'){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
   else if(Z.ph==='inter'){crowdCheer('win',0.8);zrCap('Intermission','The patrons are bidding','r5');announce('r6');}}
 /* the intermission: three patron cards. The first pick is free; then Favor buys the others or rerolls them. */
-const ZI={k:'',gift:false};
-function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='inter'&&!!P;
+const ZI={k:'',gift:false,seg:'',away:false,gk:''};
+/* where the run goes next, for the intermission lines: "segment 3 (Atrium)" or "stage 4" */
+function zrNextLine(Z){const nx=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';return `${Z.endless?'stage':'segment'} ${Z.seg+1}${nx}`;}
+/* a key hint on a button: nothing on touch, the pad glyph with a controller, else the key */
+function zrHint(key,pb){return TOUCH.on?'':PAD.on?(pb?' '+pk(pb):''):` (${key})`;}
+/* the intermission's floor strip: shown when you close the cards to look around. Everyone (bots at once) ends the series to move on */
+function zrGoUI(P,show){const el=$('zrgo');if(el.hidden===show){el.hidden=!show;ZI.gk='';}if(!show)return;
+  const Z=S.zr,s=P.s,got=!!Z.picked[s],rd=!!Z.ready[s],hum=S.players.filter(p=>!p.bot),wait=hum.filter(p=>!Z.ready[p.s]);
+  el.style.top=Math.round($('topbar').getBoundingClientRect().bottom+8)+'px';
+  const key=[got,rd,wait.map(p=>p.s).join(','),hum.length,Z.go==null?'':Math.ceil(Z.go),TOUCH.on,PAD.on,Z.seg].join('|');if(key===ZI.gk)return;ZI.gk=key;
+  const sp=$('zrgoS');sp.replaceChildren();const em=t=>{const e=document.createElement('em');e.textContent=t;return e;};
+  if(Z.go!=null)sp.append('Moving on to ',em(zrNextLine(Z)),` in ${Math.max(1,Math.ceil(Z.go))}`);
+  else if(rd)sp.append('Waiting for ',em(wait.map(p=>p.name).join(' and ')||'your partner'),' to end the series');
+  else if(!got)sp.append('Pick your free card before you go');
+  else sp.append('Look over your gun, swap at a drop, then end the series. Next: ',em(zrNextLine(Z)));
+  $('zrgoC').innerHTML='Cards'+zrHint('Tab','y');
+  const b=$('zrgoE');b.innerHTML=!got?'Pick a card':rd?'Ready ✓ · cancel'+zrHint('Enter','up'):'End series'+zrHint('Enter','up');b.classList.toggle('on',rd);}
+function zrEndSeries(){const s=mySlot(),Z=S&&S.zr;if(s<0||!Z||Z.ph!=='inter')return;if(!Z.picked[s]){ZI.away=false;return;}blip(980,0.022,0.012,false,'ui');zrCardSend({a:Z.ready[s]?'unready':'ready'});}
+function zrInterUI(P){const Z=S.zr,el=$('zrint'),inter=S.phase==='live'&&Z.ph==='inter'&&!!P;
+  {const ik=inter?S.mid+':'+Z.seg:'';if(ik!==ZI.seg){ZI.seg=ik;ZI.away=false;}}/* each intermission opens on the cards */
+  const on=inter&&!ZI.away;zrGoUI(P,inter&&ZI.away);
   if(el.hidden===on){el.hidden=!on;ZI.k='';
     if(on){if(locked)document.exitPointerLock();for(const k in keys)keys[k]=false;mouseDown=false;adsDown=false;}else if(!TOUCH.on)me.wantLock=true;}/* the respawn path re-locks the mouse, once: two lock requests at once could lose the lock and open the pause menu */
   if(!on)return;const s=P.s,of=Z.offers[s]||[],pk=!!Z.picked[s],rd=!!Z.ready[s],fv=P.fv|0;
-  $('zrintT').textContent=Math.ceil(Math.max(0,Z.t))+'s';
-  const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ready':Z.picked[mate.s]?'shopping':'choosing'}`:'';
+  $('zrintT').textContent=Z.go!=null?`Moving on · ${Math.max(1,Math.ceil(Z.go))}`:'';
+  const mate=S.players.find(p=>p!==P);$('zrintP').textContent=mate?`${mate.name}: ${Z.ready[mate.s]?'ended the series':Z.picked[mate.s]?'shopping':'choosing'}`:'';
   const gun=(Z.gun||{})[s],gk=gun?gun.k+gun.r+':'+gun.s:'',gift=ZI.gift&&!!mate,mc=(mate&&mate.cards)||[];
-  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on].join('|');if(key===ZI.k)return;ZI.k=key;
+  const key=[Z.dir,Z.dirOn,of.join(','),pk,rd,fv,(P.cards||[]).join(','),mc.join(','),gk,gift,TOUCH.on,PAD.on].join('|');if(key===ZI.k)return;ZI.k=key;
   const nxt=Z.maps&&Z.maps[Z.seg]&&MAPS[Z.maps[Z.seg]]?` (${MAPS[Z.maps[Z.seg]].name})`:'';
-  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, or ready up for ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
+  const sg=Z.endless?'stage':'segment';$('zrintS').textContent=pk?`Buy another card, reroll, look around, or end the series for ${sg} ${Z.seg+1}${nxt}${Z.endless&&(Z.seg+1)%3===0?' · headliner':''}`:`${Z.endless?'Stage':'Segment'} ${Z.seg} survived. The patrons are bidding: take one card, free`;
   {const f=$('zrfv');f.replaceChildren(String(fv));const l=document.createElement('small');l.textContent='Favor';f.append(l);}
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const who=gift&&pk?mate:P,held=h=>([...new Set(who.cards||[])].filter(q=>ZCARDS[q]&&ZCARDS[q].h===h).length);
@@ -8470,14 +8500,15 @@ function zrInterUI(P){const Z=S.zr,el=$('zrint'),on=S.phase==='live'&&Z.ph==='in
     {const top=mk('span','ztop'),spn=mk('span','zsp');spn.append(mk('b','',ZHOUSE.arm[2]),mk('span','','Gun drop'));top.append(zGlyphEl('HEXFORGE'),spn,mk('span','zk',TOUCH.on?'':String(of.length+1)));b.append(top);}
     const sm=swMods(gun),bo=[['dmg','damage'],['rate','fire rate'],['mag','magazine'],['reload','reload time'],['spread','spread'],['range','range']].filter(([k])=>sm[k]!==1).map(([k,n])=>`${sm[k]>1?'+':'−'}${Math.round(Math.abs(sm[k]-1)*100)}% ${n}`).join(' · ');
     const st=mk('span','zst up');st.textContent=bo;
-    b.append(mk('span','zr',`${ZSW[gun.r]} weapon`),mk('b','',swName(gun)),mk('span','zd',`Swap your gun for it for the rest of the run, from the next segment`),st,mk('span','zc',pk?`${gc} Favor`:'After your free pick'));
+    b.append(mk('span','zr',`${ZSW[gun.r]} weapon`),mk('b','',swName(gun)),mk('span','zd',`Swap your gun for it now and keep it for the rest of the run`),st,mk('span','zc',pk?`${gc} Favor`:'After your free pick'));
     b.addEventListener('click',()=>{if(b.getAttribute('aria-disabled')==='true')return;blip(980,0.022,0.012,false,'ui');zrCardSend({a:'gun'});});$('zrcards').append(b);}
   {const dr=Z.dir&&ZDIR[Z.dir];$('zrdir').hidden=!dr;if(dr){$('zrdirN').textContent=dr.n;$('zrdirD').textContent=dr.d;const b=$('zrdirB');b.disabled=rd;b.classList.toggle('on',!!Z.dirOn);
     b.textContent=Z.dirOn?`Taken${TOUCH.on?'':' (D to drop it)'}`:`Take it${TOUCH.on?'':' (D)'}`;}}
   const gf=$('zrfor');gf.hidden=!mate||!pk||rd;gf.textContent=`Buying for: ${gift?mate.name:'you'}`;
   if(!of.length&&!gun)$('zrcards').append(mk('p','',pk?'You took every card on offer.':''));
   const rr=$('zrreroll');{const rc=zrRerollCost(P);rr.textContent=`Reroll${TOUCH.on?'':' (R)'} · ${rc} Favor`;rr.disabled=rd||(!of.length&&!gun)||fv<rc;}
-  const go=$('zrready');go.textContent=rd?'Waiting for your partner':!pk?'Pick a card first':`Ready${TOUCH.on?'':' (Enter)'}`;go.disabled=rd||!pk;
+  const go=$('zrready');go.innerHTML=!pk?'Pick a card first':rd?'Ready ✓ · cancel'+zrHint('Enter'):'End series'+zrHint('Enter');go.disabled=!pk;go.classList.toggle('on',rd);
+  $('zrlook').innerHTML='Look around'+zrHint('Tab','b');
   zrFit();}
 /* fit the intermission on screen with no scroll: columns from the width, then smaller steps (f1..f3) until nothing overflows */
 function zrFit(){const el=$('zrint');if(el.hidden)return;const cs=$('zrcards'),n=cs.childElementCount||1;
@@ -8488,10 +8519,16 @@ addEventListener('resize',()=>{if(!$('zrint').hidden)zrFit();});
 $('zrdirB').addEventListener('click',()=>{if(!$('zrdirB').disabled){blip(980,0.022,0.012,false,'ui');zrCardSend({a:'dir'});}});
 $('zrfor').addEventListener('click',()=>{ZI.gift=!ZI.gift;ZI.k='';blip(760,0.022,0.012,false,'ui');});
 $('zrreroll').addEventListener('click',()=>{if(!$('zrreroll').disabled){blip(760,0.022,0.012,false,'ui');zrCardSend({a:'reroll'});}});
-$('zrready').addEventListener('click',()=>{if(!$('zrready').disabled){blip(980,0.022,0.012,false,'ui');zrCardSend({a:'ready'});}});
+$('zrready').addEventListener('click',()=>{if(!$('zrready').disabled)zrEndSeries();});
+$('zrlook').addEventListener('click',()=>{blip(760,0.022,0.012,false,'ui');ZI.away=true;});
+$('zrgoC').addEventListener('click',()=>{blip(760,0.022,0.012,false,'ui');ZI.away=false;});
+$('zrgoE').addEventListener('click',()=>zrEndSeries());
+/* walking the floor: Tab brings the cards back, Enter ends the series (or takes it back) */
+window.addEventListener('keydown',e=>{if($('zrgo').hidden||!$('pause').hidden||!$('settings').hidden||e.repeat)return;const c=e.code;
+  if(c==='Tab'){ZI.away=false;}else if(c==='Enter'||c==='NumpadEnter')zrEndSeries();else return;e.preventDefault();e.stopImmediatePropagation();},true);
 window.addEventListener('keydown',e=>{if($('zrint').hidden)return;const c=e.code;let used=true;
   if(/^Digit[1-5]$/.test(c)){const b=$('zrcards').children[+c.slice(5)-1];if(b&&b.tagName==='BUTTON')b.click();}
-  else if(c==='KeyR')$('zrreroll').click();else if(c==='KeyD'){if(!$('zrdir').hidden)$('zrdirB').click();}else if(c==='Enter'||c==='NumpadEnter'||c==='Space')$('zrready').click();else used=false;
+  else if(c==='KeyR')$('zrreroll').click();else if(c==='KeyD'){if(!$('zrdir').hidden)$('zrdirB').click();}else if(c==='Enter'||c==='NumpadEnter'||c==='Space')$('zrready').click();else if(c==='Tab'||c==='Escape')$('zrlook').click();else used=false;
   if(used){e.preventDefault();e.stopImmediatePropagation();}},true);
 
 /* ---------- progression: experience, levels, weapon parts and builds ----------
@@ -8837,6 +8874,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.18.1',d:'2026-12-12',t:'End the series when you are ready',n:[
+    'Zombie Rumble: the intermission after the surge no longer moves on after 40 seconds. It waits until every player has ended the series (bot partners do it at once), then counts 3 and goes to the next map.',
+    'Choose Look around (Tab, B on a controller) to close the cards and walk the floor: try your gun, pick up a dropped weapon, then End series (Enter, D-pad up). Cards (Tab, Y) brings the cards back, and pressing End series again takes it back.',
+    'Nothing can hurt you during the intermission, and weapon drops stay on the floor until you move on.']},
   {v:'0.18.0',d:'2026-12-12',t:'Friends and invites',n:[
     'New Friends menu: see who is online and what they are doing, add friends with their friend code or straight from the Online list, and accept or decline friend requests.',
     'Choose who can see you: Public, Friends only or Private. That also decides who can invite you and who can join your lobby. Private players look offline but can still invite.',
@@ -9894,6 +9935,7 @@ function padTick(dt){
   padOut('KeyF',useHeld&&!downed,v=>{keys.KeyF=v;});padOut('KeyG',useHeld&&downed,v=>{keys.KeyG=v;});
   // Y: hold for the weapon wheel where switching is allowed (round start freeze, sandbox)
   if(hit(PB.y)&&canHoldWheel()){openWheel('hold');PAD.yWheel=true;}
+  if(!$('zrgo').hidden){if(hit(PB.y))ZI.away=false;if(hit(PB.up))zrEndSeries();}/* intermission floor: Y back to the cards, D-pad up ends the series */
   if(hit(PB.start)){padReleaseAll();openPause();return;}
   if(hit(PB.back)&&SB.on){padReleaseAll();toggleSB();return;}
   padLook(dt,rs,P);}
@@ -9960,7 +10002,7 @@ function localTick(dt){
   if(S.mid!==me.mid){me.mid=S.mid;newMatchLocal();}
   if(S.round!==me.round){me.round=S.round;me.w=S.mode==='zr'&&P.dropW&&W[P.dropW]?P.dropW:myPref();showWeapon(me.w);me.ammo=myW(me.w).mag;}
   const alive=P.st==='alive',downed=P.st==='down';
-  const frozen=S.phase==='buy'||S.phase==='over'||(S.mode==='zr'&&!!S.zr&&S.zr.ph==='inter');
+  const frozen=S.phase==='buy'||S.phase==='over'||(S.mode==='zr'&&!!S.zr&&S.zr.ph==='inter'&&!$('zrint').hidden);
   if(keys.ArrowLeft)me.yaw+=2.2*dt;if(keys.ArrowRight)me.yaw-=2.2*dt;if(keys.ArrowUp)me.pitch=clamp(me.pitch+1.6*dt,-1.45,1.45);if(keys.ArrowDown)me.pitch=clamp(me.pitch-1.6*dt,-1.45,1.45);
   me.sinceShot+=dt;me.sprintLock-=dt;me.slideCd-=dt;me.jumpBuf-=dt;me.wrCd-=dt;me.grabCd=(me.grabCd||0)-dt;
   const canMove=(alive||downed)&&!frozen;
