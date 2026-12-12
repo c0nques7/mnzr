@@ -1206,7 +1206,7 @@ const TEAMN=['Blue','Orange'];
 const BOTN=['Bot Ash','Bot Rook','Bot Vex','Bot Juno','Bot Kade','Bot Nyx','Bot Orin','Bot Sable'];
 const CFG={roundTime:75,buy:3,post:6,overT:10,multiT:5,fuse:25,arm:5,defuse:7,revive:2.5,bleed:8,respawn:4,tickets:4,downHP:30,winScore:4,killHeal:25,block:15,dmg:25,head:50,fireCd:0.12,mag:24,reload:1.8,buy1:8,speed:6,sprint:9.5,crawl:1.8,jump:5,grav:13.5,wallRun:1.5,wallGrav:0.22,wallKick:7,grab:2.3,dash:22,dashT:0.16,dashN:2,dashCd:3.5,regenMin:5,regenMax:10,spawnProt:3,dmTime:600,dmRespawn:3,dmKills1:15,dmKills2:30,dmKills4:50};
 /* Revenant stats (Zombie Rumble): health, walking speed (m/s) and damage per swing for each type, and how close they swing from */
-Object.assign(CFG,{zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
+Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
 Object.assign(CFG,{radIn:12,radOut:5,radDecon:45,radHurt:5,radBoost:1.25,radMut:8,scHurt:2,scFloor:10});/* scHurt/scFloor: the gentler sickness a Supercritical wave gives (Joe 2026-12-12) */
 Object.assign(CFG,{ehPullP:1.8,ehPullZ:2.6,ehPullG:9,ehBossDps:120});/* Event Horizon: the black hole's pull at its core (m/s, falling off to nothing at 14 m) on players and on Revenants, its pull on acid globs (m/s per s), and what it does a second to a headliner that won't go in whole *//* Fallout radiation: meter fill per s in a hot zone, drain outside / in a decon shower, burn per s when full, damage boost over half, Revenant mutation time */
 Object.assign(CFG,{chSlow:0.4,chDrift:1});/* Chronofield: speed multiplier inside time-dilation bubbles and their drift speed across the map (0 = still) */
@@ -6876,10 +6876,24 @@ const ZPP={x:0,z:0};
 function zPropPush(z){const r=Math.min(0.7,0.3*zSize(z));ZPP.x=z.x;ZPP.z=z.z;resolveCircle(ZPP,r,z.y||0);
   if((ZPP.x!==z.x||ZPP.z!==z.z)&&!zPropAt(ZPP.x,ZPP.z,0.05,z.y)&&(freeAt(ZPP.x,ZPP.z)||!freeAt(z.x,z.z))){z.x=ZPP.x;z.z=ZPP.z;}}
 /* walking distance from every free cell to the nearest living player (8-way, diagonals cost 1.414, no corner cutting) */
+/* players camping on a prop (Joe, Dec 2026): the breakable prop a player stands on (map cover, or Range cover in the Sandbox), or null.
+   A Revenant that cannot claw that high (zTick: ty over its reach) claws the prop instead until it crumbles and drops them (zPropHit). */
+function zPerch(p){const y=p&&p.y||0;if(!p||y<0.3||!S)return null;
+  for(const b of BOXES){if(b.wall||b.dyn||Math.abs(b.y1-y)>0.2)continue;const ok=b.rgc?b.rgc.hp>0:(b.ci!=null&&COVER[b.ci]===b&&!!S.cover&&S.cover[b.ci]>0);if(!ok)continue;
+    if(p.x>b.x0-0.3&&p.x<b.x1+0.3&&p.z>b.z0-0.3&&p.z<b.z1+0.3)return b;}return null;}
+const zPropD=(z,b)=>hyp(clamp(z.x,b.x0,b.x1),clamp(z.z,b.z0,b.z1),z.x,z.z);
+/* a swing that lands on the prop: CFG.zPropK x its hit damage (difficulty scaled); host side, S.cover carries it to guests */
+function zPropHit(z,b){const ok=b.rgc?b.rgc.hp>0:(b.ci!=null&&COVER[b.ci]===b&&S.cover&&S.cover[b.ci]>0);if(!ok)return false;
+  const dm=zStat(z,'dmg')*CFG.zPropK*(zDif().dmg||1)*[0.35,0.6,1][zLimbs(z).arms],hx=clamp(z.x,b.x0,b.x1),hz=clamp(z.z,b.z0,b.z1),hy=Math.min(b.y1,1.3)*0.7,dx=hx-z.x,dz=hz-z.z,l=Math.hypot(dx,dz)||1;
+  ZB.propHits=(ZB.propHits|0)+1;
+  if(b.rgc)rgCoverHit(b.rgc,dm,hx,hy,hz,dx/l,0,dz/l);else{damageCover(b.ci,dm);if(Math.random()<0.7)spawnDebris(hx,hy,hz,b.h0>=1.5,0.65,0,Math.random()<0.45?'shell':'core',-dx/l*2.2,-dz/l*2.2);}
+  spawnSparks(hx,hy,hz,b.h0>=1.5?NEON.mg:NEON.cy,4,-dx/l,0.3,-dz/l);return true;}
 function zField(T){const D=ZB.dist,st=++FP.stamp,{gen,closed,hf,hi}=FP;let hn=0;D.fill(1e9);
   const push=(i,f)=>{let k=hn++;while(k>0){const p=(k-1)>>1;if(hf[p]<=f)break;hf[k]=hf[p];hi[k]=hi[p];k=p;}hf[k]=f;hi[k]=i;};
   const pop=()=>{const top=hi[0];hn--;if(hn>0){const f=hf[hn],i=hi[hn];let k=0;for(;;){const l=2*k+1,r=l+1;let m=-1,mf=f;if(l<hn&&hf[l]<mf){m=l;mf=hf[l];}if(r<hn&&hf[r]<mf)m=r;if(m<0)break;hf[k]=hf[m];hi[k]=hi[m];k=m;}hf[k]=f;hi[k]=i;}return top;};
-  for(const p of T){const c=nearestFree(...cellOf(p.x,p.z)),i=c[0]*GD+c[1];if(D[i]>0){D[i]=0;gen[i]=st;push(i,0);}}
+  for(const p of T){const pb=zPerch(p);if(pb){/* up on a prop: every open cell round it is a goal, so the horde rings it */const a=cellOf(pb.x0-1.6,pb.z0-1.6),b2=cellOf(pb.x1+1.6,pb.z1+1.6);
+    for(let gx=a[0];gx<=b2[0];gx++)for(let gz=a[1];gz<=b2[1];gz++){const i=gx*GD+gz;if(!blocked[i]&&D[i]>0&&zPropD({x:gx-50+0.5,z:gz-20+0.5},pb)<1.6){D[i]=0;gen[i]=st;push(i,0);}}}
+    const c=nearestFree(...cellOf(p.x,p.z)),i=c[0]*GD+c[1];if(D[i]>0){D[i]=0;gen[i]=st;push(i,0);}}
   while(hn){const cur=pop();if(closed[cur]===st)continue;closed[cur]=st;const cx=(cur/GD)|0,cz=cur%GD,gc=D[cur];
     if(ZS.link){const pl=ZS.link.get(cur);if(pl)for(const ni of pl){if(blocked[ni]||closed[ni]===st)continue;const ng=gc+1;if(ng<D[ni]){D[ni]=ng;push(ni,ng);}}}/* open portal panes */
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=GW||nz>=GD)continue;const ni=nx*GD+nz;if(blocked[ni]||closed[ni]===st)continue;
@@ -6940,18 +6954,21 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     if(z.t==='matri'){if(zMatriTick(z,tg,td,zdt))continue;}
     else if(ZTYPES[z.t].spit&&zSpitTick(z,tg,td,zdt))continue;
     const lb=zLimbs(z),ty=tg?(tg.y||0):0,rk=ZTYPES[z.t].boss?1.6:1,reach=tg&&td<CFG.zReach*rk+0.35&&ty<(lb.legs?1.1*rk:0.5);
+    const pb=tg&&!reach&&!tg.echo&&ty>=(lb.legs?1.1*rk:0.5)?zPerch(tg):null,preach=!!pb&&zPropD(z,pb)<CFG.zReach*rk+0.5;/* target up on a prop out of reach: claw the prop */
     // the swing: wind up, then hit whoever is still in reach
     const BL=ZTYPES[z.t].bloat;
     if(BL&&z.wind>0){z.wind-=zdt;z.flash=Math.max(z.flash,0.35+0.35*Math.sin(S.clock*40));if(z.wind<=0){zKill(z,false,null);continue;}}
-    else if(BL&&tg&&!tg.echo&&td<CFG.zReach+0.9&&ZB.hunt){z.wind=ZTYPES[z.t].wind;zVoice(z,'zSnarl',1);}
-    else if(z.wind>0){z.wind-=zdt;if(z.wind<=0){z.atkK=1;z.cd=ZTYPES[z.t].cd;if(tg&&td<CFG.zReach*rk+0.6&&ty<(lb.legs?1.2*rk:0.6)&&losPts(z.x,lb.legs?1.2:0.4,z.z,tg.x,(tg.y||0)+1.2,tg.z)){if(tg.echo){spawnSparks(tg.x,(tg.y||0)+1.1,tg.z,0x3ef0d4,5,0,1,0);if(!z.elite&&!ZTYPES[z.t].boss)zEchoUp(z);}else zHurt(tg,Math.round(zStat(z,'dmg')*[0.35,0.6,1][lb.arms]),z);zSwipeSound(z,true);}else zSwipeSound(z,false);}}
-    else if(reach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;zVoice(z,'zSnarl',0.9);}
+    else if(BL&&tg&&!tg.echo&&(td<CFG.zReach+0.9||preach)&&ZB.hunt){z.wind=ZTYPES[z.t].wind;zVoice(z,'zSnarl',1);}
+    else if(z.wind>0){z.wind-=zdt;if(z.wind<=0){z.atkK=1;z.cd=ZTYPES[z.t].cd;const zb=z.pb;z.pb=null;if(zb){zSwipeSound(z,zPropD(z,zb)<CFG.zReach*rk+0.7&&zPropHit(z,zb));}else if(tg&&td<CFG.zReach*rk+0.6&&ty<(lb.legs?1.2*rk:0.6)&&losPts(z.x,lb.legs?1.2:0.4,z.z,tg.x,(tg.y||0)+1.2,tg.z)){if(tg.echo){spawnSparks(tg.x,(tg.y||0)+1.1,tg.z,0x3ef0d4,5,0,1,0);if(!z.elite&&!ZTYPES[z.t].boss)zEchoUp(z);}else zHurt(tg,Math.round(zStat(z,'dmg')*[0.35,0.6,1][lb.arms]),z);zSwipeSound(z,true);}else zSwipeSound(z,false);}}
+    else if(reach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.pb=null;zVoice(z,'zSnarl',0.9);}
+    else if(preach&&z.cd<=0&&ZB.hunt&&!BL){z.wind=ZTYPES[z.t].wind;z.pb=pb;zVoice(z,'zSnarl',0.9);}
     z.atkK=Math.max(0,z.atkK-zdt*3);
     // where to walk
     let wx=0,wz=0,want=false;
     if(ZB.hunt&&tg){
       if(z.esc){z.esc.t-=zdt;wx=z.esc.x-z.x;wz=z.esc.z-z.z;if(z.esc.t<=0||Math.hypot(wx,wz)<0.3)z.esc=null;want=true;}
-      else if(z.hold){if(z.hold===2){wx=z.x-tg.x;wz=z.z-tg.z;want=true;}}/* a Spitter in range holds, or backs off when you close in */
+      else if(z.hold){if(z.hold===2){wx=z.x-tg.x;wz=z.z-tg.z;want=true;}}
+      else if(preach){}/* at the prop: stand and claw it *//* a Spitter in range holds, or backs off when you close in */
       else if(td>CFG.zReach*0.8){z.wpT-=zdt;
         if(td<10&&segClear(z.x,z.z,tg.x,tg.z)){z.wp={x:tg.x,z:tg.z};}
         else if(z.wpT<=0||!z.wp||hyp(z.wp.x,z.wp.z,z.x,z.z)<0.6){z.wpT=0.15;z.wp=zWaypoint(z);}
@@ -6971,7 +6988,7 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     if(tg){const dx=z.x-tg.x,dz=z.z-tg.z,d=Math.hypot(dx,dz);if(d<0.55&&d>1e-3){const push=Math.min(0.55-d,2*zdt),px=z.x+dx/d*push,pz=z.z+dz/d*push;if(fr(px,pz)){z.x=px;z.z=pz;}}}
     zPropPush(z);z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);z.spd=Math.hypot(z.vx,z.vz);
     // face where it walks, or the target when close
-    let fyaw=z.yaw;if(tg&&(td<3||z.hold===1))fyaw=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));else if(z.spd>0.3)fyaw=Math.atan2(-z.vx,-z.vz);
+    let fyaw=z.yaw;if(preach)fyaw=Math.atan2(-(clamp(z.x,pb.x0,pb.x1)-z.x),-(clamp(z.z,pb.z0,pb.z1)-z.z));else if(tg&&(td<3||z.hold===1))fyaw=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));else if(z.spd>0.3)fyaw=Math.atan2(-z.vx,-z.vz);
     let dy=fyaw-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-7*zdt,7*zdt);
     // stuck: under a third of the expected progress over 0.6 s of trying to walk = back off somewhere free and retry
     if(want&&!z.esc&&z.wind<=0&&td>3.5){z.prog.t+=zdt;if(z.prog.t>=0.6){const moved=hyp(z.x,z.z,z.prog.x,z.prog.z);
@@ -7006,7 +7023,8 @@ function zBurst(z,by){if(z.burst)return;z.burst=1;const R=CFG.zBlR,x=z.x,zz=z.z,
     o.reg.torso.hp-=dm;o.flash=1;o.flinch=1;o.slow=1;const lim=['armL','armR','legL','legR'].filter(r=>!o.reg[r].gone);
     if(lim.length&&o.posed&&Math.random()<0.6)zSever(o,lim[(Math.random()*lim.length)|0],ux,uz);
     if(o.reg.torso.hp<=0)zKill(o,false,by);else o.hp=Math.max(1,Math.round(o.reg.torso.hp));}
-  for(let i=0;i<COVER.length;i++){const b=COVER[i],cx=clamp(x,b.x0,b.x1),cz=clamp(zz,b.z0,b.z1);if(hyp(cx,cz,x,zz)<R*0.8)damageCover(i,1e6);}}
+  for(let i=0;i<COVER.length;i++){const b=COVER[i],cx=clamp(x,b.x0,b.x1),cz=clamp(zz,b.z0,b.z1);if(hyp(cx,cz,x,zz)<R*0.8)damageCover(i,1e6);}
+  for(const it of RG.list)if(it.box&&it.hp>0){const b=it.box,cx=clamp(x,b.x0,b.x1),cz=clamp(zz,b.z0,b.z1);if(hyp(cx,cz,x,zz)<R*0.8)rgCoverHit(it,1e6);}}/* Range cover in the Sandbox too */
 function zHordeOne(){for(let i=0;i<10;i++){const x=40+Math.random()*7,z=(Math.random()*2-1)*17;if(freeAt(x,z)){return zSpawn(Math.random()<0.3?'sprint':'sham',x,z,Math.PI/2);}}return null;}
 /* ---------- bullets ----------
    A shot is traced through each body part's own box (in the part's posed frame) and then voxel by voxel, so it hits the first
@@ -7478,7 +7496,7 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
     ds.value=String(zDifI());ds.addEventListener('change',()=>{ZB.dif=+ds.value;});dl.append(ds);el.append(dl);}
   devKnob(el,'Horde size',1,ZB.cap,1,()=>ZB.horde,v=>{ZB.horde=v;},10);
   for(const [k,t,lo,hi,st] of [['zShHp','Shambler health',1,500,1],['zShSpd','Shambler speed (m/s)',0.3,6,0.1],['zShDmg','Shambler hit damage',0,100,1],
-    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
+    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zPropK','Prop clawing (x hit damage) when you stand out of reach on cover',0,5,0.1],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
     devKnob(el,t,lo,hi,st,()=>CFG[k],v=>{CFG[k]=v;sbSave();},CFG0[k]);
   el.append(mk('div','note','Health is split over head (75%), body (100%), arms (45% each) and legs (60% each); a head or body at zero kills, a limb at zero falls off. Health and damage apply to the next ones spawned; speed and reach apply at once. "You take no damage" on the Rules tab keeps them from dropping you.'));}
 
@@ -8534,6 +8552,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.16.0',d:'2026-12-12',t:'No more camping on cover',n:[
+    'Climb on top of cover where Revenants can\'t reach you and they gather round it and claw it apart. It cracks, sinks to half height and then crumbles, dropping you into the horde. Bloaters burst against it, and Crawlers go for low cover too.',
+    'In the Sandbox, cover you place on the Range breaks the same way, and the Revenants section has a "Prop clawing" slider to tune how hard they hit it.']},
   {v:'0.15.4',d:'2026-12-12',t:'Gentler Supercritical',n:[
     'On Fallout, the Supercritical radiation wave now burns 2 health a second instead of 5 (about 16 health in all instead of 40), and its burn alone can no longer take you below 10 health or down you.',
     'Standing in a hot zone until your meter fills still burns at the full rate, and a decon shower still clears it.']},
