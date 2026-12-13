@@ -467,6 +467,9 @@ body.ended #khhud{display:none!important}
 #endbtns #eagain{flex-basis:auto;white-space:nowrap}
 #endbtns .btn:focus-visible,#endbtns .btn.pad{outline:3px solid var(--accent);outline-offset:3px}
 #endnote{margin:0;color:var(--muted);font-size:15px;text-align:center;min-height:1.2em}
+#endhd{width:100%;display:flex;flex-direction:column;gap:6px;background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-sizing:border-box}
+#endhd h4{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}#endhd .chips{display:flex;flex-wrap:wrap;gap:4px}
+#endhd .chips span{font-size:13px;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.05);border-left:3px solid var(--rc);color:var(--rc)}#endhd p{margin:0;font-size:13px;color:var(--muted)}
 #endcr{margin:0;text-align:center;font:600 15px var(--mono);color:#ffd36a;letter-spacing:.02em}
 .zlruns{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}.zlruns h4{margin:4px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}.zlruns div{display:flex;justify-content:space-between;gap:10px}.zlruns b{font:600 13px var(--mono);color:#ffd36a}
 body.ended #touch,body.ended #zrcap,body.ended #vosub,body.ended #down,body.ended #lockhint,body.ended #prompt,body.ended #ring{visibility:hidden}
@@ -989,7 +992,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 
 <div class="overlay" id="khpick" hidden role="dialog" aria-label="Pick your gun"><div class="khpanel"><b id="khpickT">Pick your gun</b><p id="khpickL"></p><div id="khcards"></div><p class="khph">This is your only gun for the run. Press 1, 2 or 3.</p></div></div>
 <div class="overlay" id="khend" hidden role="dialog" aria-label="Kill house result"><div class="khpanel"><div id="khmedal"></div><b id="khtitle"></b><div id="khtime" class="num"></div><p id="khsub"></p><div id="khstats"></div><div id="khbtns"><button class="btn primary" type="button" id="khagain">Try again</button><button class="btn" type="button" id="khlock">Return to Locker</button></div><p id="khnote"></p></div></div>
-<div class="overlay" id="endscr" hidden role="dialog" aria-label="Match over"><div id="endcol"><div id="endbtns"><button class="btn primary" type="button" id="eagain">Play again</button><button class="btn" type="button" id="ereplay" hidden>Replay week</button><button class="btn" type="button" id="emenu">Main menu</button></div><p id="endnote"></p><p id="endcr" hidden></p></div></div>
+<div class="overlay" id="endscr" hidden role="dialog" aria-label="Match over"><div id="endcol"><div id="endbtns"><button class="btn primary" type="button" id="eagain">Play again</button><button class="btn" type="button" id="ereplay" hidden>Replay week</button><button class="btn" type="button" id="estash" hidden>Stash and kit</button><button class="btn" type="button" id="emenu">Main menu</button></div><p id="endnote"></p><p id="endcr" hidden></p><div id="endhd" hidden></div></div></div>
 <div class="overlay" id="down" hidden>
   <h2>Downed</h2>
   <p id="downtxt"></p>
@@ -8006,7 +8009,7 @@ function zrCarryTick(){const Z=S.zr;if(!Z||!Z.carry)return;Z.cyd=Z.cyd||{};const
     const nc=new Set(p.cards).size,carried=pick?null:p.dropW;
     if(nc||carried)feed(`${p.name} carries ${nc} card${nc===1?'':'s'}${carried?' and the '+W[carried].name:''} from Week ${(Z.week|0)-1}`);}}
 /* the end screen: a cleared week whose next week is built can go straight on with the same build */
-function zrCanContinue(){const Z=S&&S.mode==='zr'&&S.zr;if(!Z||!Z.won||S.range||SB.on)return false;const n=(Z.week||1)+1;return !!(ZWEEKS[n]&&ZWEEKS[n].built);}
+function zrCanContinue(){const Z=S&&S.mode==='zr'&&S.zr;if(!Z||Z.hd||!Z.won||S.range||SB.on)return false;const n=(Z.week||1)+1;return !!(ZWEEKS[n]&&ZWEEKS[n].built);}
 function zcAdvance(){const n=((S&&S.zr&&S.zr.week)||1)+1;if(!ZWEEKS[n])return;MATCH.zrWeek=n;MATCH.zrCarry=true;MATCH.zrStart=null;ZCAMP.sel=n;zcSave();
   $('zrcarry').value='1';try{localStorage.setItem('za-zrcarry','1');}catch(e){}segSync();zcUI();modeCap();}
 /* a run ended: every client that played it records it */
@@ -8702,11 +8705,27 @@ function hdBotTgt(b){let best=null,bs=1e9;
 function hdSettle(){const Z=S.zr;if(!Z||Z.settled)return;Z.settled=1;const P=S.players[mySlot()];if(!P||P.bot)return;
   const ex=!!P.ex,back=[];if(ex){if(P.sw)back.push({id:'gun',sw:P.sw});if(P.ar)back.push(P.ar);if(P.he)back.push(P.he);back.push(...P.pk);}back.push(...(P.pc||[]));
   const lost=ex?0:(P.pk.length+(P.sw?1:0)+(P.ar?1:0)+(P.he?1:0)),sc=ex?(P.hsc|0)+1:0;let v=0,sold=0;
-  if(SB.on){Z.haul={ex,n:back.length,v:back.reduce((a,i)=>a+hdV(i),0),sc,sold:0,lost,sb:1};return;}
+  if(SB.on){Z.haul={ex,n:back.length,v:back.reduce((a,i)=>a+hdV(i),0),sc,sold:0,lost,sb:1,it:back.map(hdChip),gone:ex?[]:hdGone(P)};return;}
   for(const it of back){v+=hdV(it);if(!hdStashAdd(it))sold+=hdV(it);}
   if(sold){ZCAMP.cr=(ZCAMP.cr|0)+sold;zcSave();lockUI();}
   HDS.sc+=sc;HDS.n=(HDS.n|0)+1;if(ex){HDS.x=(HDS.x|0)+1;HDS.v=Math.max(HDS.v|0,v);}hdLdClean();hdSave();hdSideUI();
-  Z.haul={ex,n:back.length,v,sc,sold,lost};}
+  Z.haul={ex,n:back.length,v,sc,sold,lost,it:back.map(hdChip),gone:ex?[]:hdGone(P)};}
+function hdChip(it){return{n:hdN(it),r:hdRr(it)};}
+function hdGone(P){const L=[];if(P.sw)L.push({id:'gun',sw:P.sw});if(P.ar)L.push(P.ar);if(P.he)L.push(P.he);L.push(...P.pk);return L.map(hdChip);}
+/* the end screen after a raid: what came out (or was lost), Scrip, the Stash, and the kit the next raid takes */
+function hdEndUI(on){const el=$('endhd'),sb=$('estash');if(sb.hidden===!!on)sb.hidden=!on||SB.on||net.mode!=='solo';if(!on){if(!el.hidden)el.hidden=true;return;}
+  const h=S.zr.haul;if(!h){el.hidden=true;return;}const key=S.mid+':'+JSON.stringify(h)+HDS.st.length;if(el.dataset.k===key&&!el.hidden)return;el.dataset.k=key;el.hidden=false;el.replaceChildren();
+  const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+  const chips=L=>{const d=mk('div','chips');for(const c of L){const s=mk('span','',c.n);s.style.setProperty('--rc',HDRC[c.r]||HDRC[0]);d.append(s);}return d;};
+  if(h.ex){el.append(mk('h4','',`Brought out · ${h.v} Credits of salvage${h.sc?` · +${h.sc} Scrip`:''}`));el.append(h.it.length?chips(h.it):mk('p','','Nothing but your clone. That counts.'));}
+  else{el.append(mk('h4','',`Lost with your clone · ${h.lost} item${h.lost===1?'':'s'}`));el.append(h.gone.length?chips(h.gone):mk('p','','You had nothing on you.'));
+    el.append(mk('h4','','Kept in your Pocket'));el.append(h.it.length?chips(h.it):mk('p','','Nothing. Anything in your Pocket survives a death.'));}
+  if(h.sb){el.append(mk('p','','Sandbox raid: nothing was saved to your Stash.'));return;}
+  hdLdClean();const L=HDS.ld,by=u=>HDS.st.find(i=>i.u===u),kit=[by(L.g),by(L.a),by(L.h)].filter(Boolean).map(hdN),m=(L.m||[]).length;if(m)kit.push(`${m} med${m===1?'':'s'}`);
+  el.append(mk('p','',`Stash: ${HDS.st.length} items · ${HDS.sc} Scrip · ${(ZCAMP.cr|0).toLocaleString('en-US')} Credits${h.sold?` · Stash full, ${h.sold} Credits paid for the rest`:''}`));
+  el.append(mk('p','',`Next raid takes: ${kit.join(', ')||'standard issue only'}. Sell salvage and change your kit in the Stash.`));}
+/* from the end screen to the Stash: back to the main menu with Hard Drop picked and the Stash open */
+function hdStashFromEnd(){leaveMatch();setTimeout(()=>{try{const b=document.querySelector('#mlist .mi[data-p=play]');if(b)b.click();modePick('hd');hdStashOpen(true);}catch(e){}},50);}
 function hdHaulText(){const h=S.zr.haul;if(!h)return '';
   if(h.ex)return `Brought out ${h.n} item${h.n===1?'':'s'} worth ${h.v} Credits${h.sc?` and ${h.sc} Scrip`:''}${h.sold?` (Stash full: ${h.sold} Credits paid for the rest)`:''}${h.sb?' · Sandbox: nothing saved':''}`;
   return `Lost ${h.lost} item${h.lost===1?'':'s'}${h.n?` · your Pocket kept ${h.n}`:''}${h.sb?' · Sandbox: nothing saved':''}`;}
@@ -8863,7 +8882,7 @@ function hdHud(P){const Z=S.zr,live=S.phase==='live',buy=S.phase==='buy';
 function hdBanner(){const Z=S.zr,bn=$('banner');bn.hidden=false;
   if(S.phase==='buy'){$('bannerT').textContent='Hard Drop';$('bannerS').textContent=`Search the Backlot for loot and get out through an extract any time. Die and you lose everything you carry but your Pocket · ${hdClock(Z.T)} raid · Weapon: ${myW(me.w).name}`;return;}
   $('bannerT').textContent=Z.won?'Extracted':'Clone lost';
-  $('bannerS').textContent=`${Z.why} · ${hdHaulText()}${overIn('run')}`;}
+  $('bannerS').textContent=`${Z.why==='Extracted'?'You got out with your haul':Z.why}${overIn('raid')}`;}
 /* captions and stings, on every client from the shared state */
 function hdWatch(){const Z=S.zr,fresh=!String(ZW.k).startsWith(S.mid+':');
   if(fresh){ZW.st={};ZW.he=S.players.map(p=>p.ex|0);ZW.hph=S.phase;ZW.h60=0;ZW.hpw=Z.pow;ZW.hvl=Z.vault;ZW.hsv=Z.scv;ZW.hhn=Z.hn|0;ZW.hpd=Z.paid;}
@@ -9333,7 +9352,7 @@ function unlocksBetween(L0,L1,wl0,wl1){const out=[];
   return out;}
 function xpAward(rec,fin){rec.done=rec.key;const xs=rec.xs;if(!xs)return null;const lines=[];
   for(const f in XPL)if(xs[f])lines.push([XPL[f],xs[f],xs[f]*XPV[f]]);
-  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
+  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.hd?(fin.won?'Raid survived':'Raid played'):fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.hd?(fin.won?XPM.win:XPM.played):fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
     if(fin.zr&&fin.dif!=null&&ZDIFF[fin.dif]&&ZDIFF[fin.dif].rw!==1){const D=ZDIFF[fin.dif],sub=lines.reduce((a,l)=>a+l[2],0),pc=Math.round((D.rw-1)*100);lines.push([`${D.n} difficulty ${pc>0?'+':'−'}${Math.abs(pc)}%`,'',Math.round(sub*(D.rw-1))]);}}
   const total=lines.reduce((a,l)=>a+l[2],0);if(!total)return null;
   const b=lvlOf(PROG.xp),wl0={},wl1={},wg={};for(const k of WKEYS)wl0[k]=wlvlOf(PROG.wxp[k]);
@@ -9353,7 +9372,7 @@ function xpTick(){
   XPR.prev=XPR.xs=JSON.parse(JSON.stringify(cur));XPR.team=P.team;if(S.phase==='live')XPR.live=key;
   if(S.phase==='over'&&XPR.done!==key&&XPR.live===key){
     const dm=S.mode==='dm',w=dm?(S.last?S.last.team:-1):S.score[0]>S.score[1]?0:1;
-    const res=xpAward(XPR,S.mode==='zr'?{won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1,dif:S.zr?S.zr.dif:1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
+    const res=xpAward(XPR,S.mode==='zr'?{hd:!!(S.zr&&S.zr.hd),won:!!(S.zr&&S.zr.won),draw:false,rounds:0,zr:1,week:(S.zr&&S.zr.week)||1,dif:S.zr?S.zr.dif:1}:{won:w===P.team,draw:w<0,rounds:dm?0:S.score[P.team]|0});if(res)xpShow(res);}
   if(S.phase!=='over')$('xpsum').hidden=true;
 }
 function xpFlush(){if(S&&!SB.on&&XPR.xs&&XPR.done!==XPR.key)xpAward(XPR,null);XPR.key='';XPR.xs=XPR.prev=null;$('xpsum').hidden=true;$('xptoast').replaceChildren();}
@@ -10123,12 +10142,12 @@ function endHide(){const el=$('endscr');if(el.hidden)return;el.hidden=true;docum
 function endBtns(){return [...$('endbtns').children].filter(b=>!b.disabled&&!b.hidden);}
 function endFocus(i,pad){const bs=[...$('endbtns').children].filter(b=>!b.hidden);END.padI=(i+bs.length)%bs.length;for(const b of bs)b.classList.toggle('pad',!!pad&&b===bs[END.padI]);try{bs[END.padI].focus({preventScroll:true});}catch(e){}}
 function endTick(P){const over=!!S&&S.phase==='over'&&inPlay();if(!over){endHide();$('endcr').hidden=true;return;}endShow();
-  {const zr=S.mode==='zr'&&!SB.on&&S.zr,ec=$('endcr');ec.hidden=!zr;if(zr){const n=(ZW.cr|0)+(ZW.crK===S.mid?ZW.runCr|0:0),txt=`+${n} Credits this run · ${(ZCAMP.cr|0).toLocaleString('en-US')} in your Locker`;if(ec.textContent!==txt)ec.textContent=txt;
+  {const hd=S.mode==='zr'&&!!S.zr&&!!S.zr.hd;hdEndUI(hd);const zr=S.mode==='zr'&&!SB.on&&S.zr&&!hd,ec=$('endcr');ec.hidden=!zr;if(zr){const n=(ZW.cr|0)+(ZW.crK===S.mid?ZW.runCr|0:0),txt=`+${n} Credits this run · ${(ZCAMP.cr|0).toLocaleString('en-US')} in your Locker`;if(ec.textContent!==txt)ec.textContent=txt;
     if(ZW.runSaved!==S.mid){ZW.runSaved=S.mid;const R=Array.isArray(ZCAMP.runs)?ZCAMP.runs:(ZCAMP.runs=[]);const dt=new Date();R.push({w:S.zr.week|0||1,e:S.zr.endless?S.zr.seg|0:0,cr:n,won:!!S.zr.won,d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});while(R.length>5)R.shift();zcSave();}}}
   const s=mySlot(),hum=S.players.filter(p=>!p.bot),rd=hum.filter(p=>S.again&&S.again.includes(p.s)).length,mine=s>=0&&!!S.again&&S.again.includes(s);
   const ag=$('eagain'),solo=net.mode==='solo',cont=zrCanContinue(),nw=cont?(S.zr.week||1)+1:0,rp=$('ereplay'),rpOn=cont&&(solo||net.host);
   if(rp.hidden===rpOn){rp.hidden=!rpOn;}if(rpOn){const t2=`Replay Week ${nw-1}`;if(rp.textContent!==t2)rp.textContent=t2;}
-  const t=mine?(solo?'Continue':`Ready ${rd}/${hum.length}`):cont?`Continue to Week ${nw}`:'Play again';if(ag.textContent!==t)ag.textContent=t;ag.disabled=mine;
+  const hdE=S.mode==='zr'&&S.zr&&S.zr.hd,t=mine?(solo?'Continue':`Ready ${rd}/${hum.length}`):cont?`Continue to Week ${nw}`:hdE?'New raid':'Play again';if(ag.textContent!==t)ag.textContent=t;ag.disabled=mine;
   const note=(cont?`Week ${nw}: ${ZWEEKS[nw].n} · your cards and weapon come with you${solo?'':' · '}`:'')+(solo?'':mine?`Waiting for the others · next ${S.mode==='zr'?'run':'match'} in ${Math.ceil(S.t)}`:hum.length>1?`${rd}/${hum.length} ready · starts early when everyone is ready`:'');
   if($('endnote').textContent!==note)$('endnote').textContent=note;}
 function endAgain(){if(!S||S.phase!=='over')return;const s=mySlot();blip(660,0.05,0.03,false,'ui');
@@ -10137,7 +10156,7 @@ function endAgain(){if(!S||S.phase!=='over')return;const s=mySlot();blip(660,0.0
   if(!S.again)S.again=[];if(!S.again.includes(s))S.again.push(s);/* shown at once; the next packet from the host confirms it */
   const bs=endBtns();if(bs.length)endFocus([...$('endbtns').children].filter(b=>!b.hidden).indexOf(bs[0]),false);}
 function endMenu(){blip(520,0.05,0.03,false,'ui');leaveMatch();}
-$('eagain').addEventListener('click',endAgain);$('ereplay').addEventListener('click',()=>{if(!S||S.phase!=='over'||!canRestart())return;blip(660,0.05,0.03,false,'ui');endHide();restartMatch();});$('emenu').addEventListener('click',endMenu);
+$('eagain').addEventListener('click',endAgain);$('ereplay').addEventListener('click',()=>{if(!S||S.phase!=='over'||!canRestart())return;blip(660,0.05,0.03,false,'ui');endHide();restartMatch();});$('emenu').addEventListener('click',endMenu);$('estash').addEventListener('click',()=>{blip(660,0.05,0.03,false,'ui');hdStashFromEnd();});
 document.addEventListener('keydown',e=>{if($('endscr').hidden)return;const c=e.code;
   if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();endFocus(END.padI-1,true);}
   else if(/^(ArrowRight|ArrowDown|KeyD|KeyS|Tab)$/.test(c)){e.preventDefault();e.stopImmediatePropagation();endFocus(END.padI+(e.shiftKey&&c==='Tab'?-1:1),true);}
@@ -11296,7 +11315,7 @@ function hud(dt){
   $('lockmode').textContent=dragMode?'mouse capture is blocked here, so drag with the mouse button held (or use arrow keys) to look':'click or press any key to take back the mouse · Esc opens the menu';
   // net pill
   let np='';
-  if(net.mode==='solo')np=SB.on&&S.range&&KH.tt?`Time trial · ${khL().n} · Esc, then Back to leaderboards`:SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · you and ${S.players.length-1} bot${S.players.length>2?'s':''}`;
+  if(net.mode==='solo')np=SB.on&&S.range&&KH.tt?`Time trial · ${khL().n} · Esc, then Back to leaderboards`:SB.on&&S.range&&KH.trial?`Kill house · ${ZLOCK[KH.trial.k].n} level ${KH.trial.lv} · Esc, then Back to Locker`:SB.on&&S.range&&SB.test?`Testing ${W[SB.test].name} · ${buildOf(SB.test).n} · Esc, then Back to Workshop`:SB.on&&S.range?'Shooting range · T opens the spawn tools':SB.on?`Sandbox · bots ${SB.bots==='on'?'fighting':SB.bots} · T opens the dev overlay`:`Practice · ${modeName(S.mode,S.size)} · ${S.zr&&S.zr.hd&&S.mode==='zr'?'you and a bot partner':`you and ${S.players.length-1} bot${S.players.length>2?'s':''}`}`;
   else{const humans=S.players.filter(p=>!p.bot).length;np=`Online · match ${net.code} · ${humans} player${humans===1?'':'s'}, ${S.players.length-humans} bot${S.players.length-humans===1?'':'s'}`+(net.host?' · you are hosting':'')+(s<0?' · spectating (match full)':'');}
   $('netpill').textContent=np;$('netpill').style.visibility=S.phase==='live'&&!SB.on&&s>=0?'hidden':'';
   drawMini(P,myTeam,role);
