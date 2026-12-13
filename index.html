@@ -7497,7 +7497,7 @@ function zClNear(z,r,wall){let best=null,bd=r;for(const b of BOXES){if(!zClOk(b,
 function zClGround(x,z,y){let g=0;for(const b of BOXES){if(b.outer||b.y1<=0.2||b.y1>y+0.05)continue;if(x>b.x0-0.05&&x<b.x1+0.05&&z>b.z0-0.05&&z<b.z1+0.05&&b.y1>g)g=b.y1;}return g;}
 function zClBoxUnder(x,z,y){for(const b of BOXES){if(b.outer||Math.abs(b.y1-y)>0.06)continue;if(x>b.x0-0.05&&x<b.x1+0.05&&z>b.z0-0.05&&z<b.z1+0.05)return b;}return null;}
 function zClTurn(z,x,q,dt,k){const fy=Math.atan2(-(x-z.x),-(q-z.z));let dy=fy-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=dt>0?clamp(dy,-k*dt,k*dt):dy;}
-function zClStart(z,f,mode){const b=f.b;z.cl=1;z.cb=b;z.cnx=f.nx;z.cnz=f.nz;z.cmode=mode;z.cax=f.x+f.nx*0.35;z.caz=f.z+f.nz*0.35;
+function zClStart(z,f,mode){const b=f.b;z.cl=1;z.cb=b;z.cnx=f.nx;z.cnz=f.nz;z.cmode=mode;z.cax=f.x+f.nx*0.55;z.caz=f.z+f.nz*0.55;
   z.vx=z.vz=z.vy=0;z.clT=0;z.wind=0;z.lp=0;z.wp=null;z.esc=null;z.clGo=null;
   z.clTop=mode==='top'?b.y1:Math.max(1.6,Math.min(CFG.zClHang,b.y1-1.2));z.clW=true;z.clA=false;z.yaw=Math.atan2(f.nx,f.nz);zVoice(z,'zSnarl',1.25);}
 /* off the wall: knocked (a hit) or letting go */
@@ -7927,10 +7927,16 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
     for(let i=0;i<2;i++){const A=R.sh[i],p=ph+(i?Math.PI:0);A.s.rotation.set(2.75+Math.sin(p)*0.45,0,(i?1:-1)*0.25);A.e.rotation.set(0.35-Math.cos(p)*0.3,0,0);}}
   for(const A of R.sh)A.s.scale.set(1,T.climb?1.22:1,1);/* the Climber's long arms */
   if(T.climb&&z.st!=='dead'&&!crawl){const lp=z.lp&&z.wind>0?clamp(1-z.wind/CFG.zClWind,0,1):0;
-    if(z.clW){/* on the wall, facing it: arms reaching up the face, knees tucked, climbing hand over hand while it moves */
-      const mv=z.spd>0.1?1:0.2,cp=ck*5.5+z.seed;R.spine.rotation.x=0.3-lp*0.35;R.hips.position.y=0.95-lp*0.12;R.head.rotation.x=-0.5;
-      for(let i=0;i<2;i++){const sg=i?1:-1,s1=Math.sin(cp+(i?Math.PI:0))*mv;R.sh[i].s.rotation.set(2.7+s1*0.35-lp*0.5,0,sg*0.32);R.sh[i].e.rotation.set(0.45+lp*0.7,0,0);
-        R.lg[i].h.rotation.set(0.85-s1*0.3+lp*0.35,0,sg*0.28);R.lg[i].k.rotation.set(-1.25-lp*0.45,0,0);}}
+    if(z.clW){/* on the wall, facing it, hand over hand: one arm reaches high while the other pulls down to the shoulder, the opposite
+         knee comes up under it and the other leg pushes; the cycle runs on how far it has climbed or crawled (its position), so it
+         stops when it stops and matches on every screen. Hips bob with each pull, the torso twists toward the reaching arm. */
+      const cyc=(z.y||0)*7.2+(z.cnx?z.z:z.x)*4.2,mv=z.spd>0.1?1:0,c=Math.sin(cyc),c2=Math.cos(cyc),idle=0.04*Math.sin(ck*2.4+z.seed);
+      R.model.rotation.x=-0.08;R.hips.position.y=0.95+Math.abs(c2)*0.05*mv-lp*0.18;R.hips.rotation.set(0,-c*0.12,0);
+      R.spine.rotation.set(-0.18-lp*0.35+idle,c*0.16,c*0.05);R.head.rotation.set(lp?-0.1:0.45+0.1*c2,mv?0:0.55*Math.sin(z.seed*3),0);
+      for(let i=0;i<2;i++){const sg=i?1:-1,u=i?c:-c,reach=lp?0:0.5+0.5*u;/* 1 = this arm at full reach, 0 = pulled in */
+        R.sh[i].s.rotation.set(1.55+1.35*reach-lp*0.4,0,sg*(0.28+0.18*(1-reach)));R.sh[i].e.rotation.set(1.65*(1-reach)+0.15+lp*0.6,0,0);
+        const kneeUp=lp?1:0.5-0.5*u;/* opposite leg to the reaching arm comes up */
+        R.lg[i].h.rotation.set(0.6+0.95*kneeUp,0,sg*(0.42+0.12*kneeUp));R.lg[i].k.rotation.set(-0.95-1.05*kneeUp,0,0);}}
     else if(lp>0){/* crouching to leap down from a top */R.hips.position.y-=0.3*lp;R.spine.rotation.x+=0.55*lp;R.head.rotation.x-=0.4*lp;
       for(let i=0;i<2;i++){R.sh[i].s.rotation.set(-0.5*lp,0,(i?1:-1)*0.4);R.sh[i].e.rotation.set(0.6*lp,0,0);R.lg[i].h.rotation.set(0.8*lp,0,0);R.lg[i].k.rotation.set(-1.4*lp,0,0);}}}
   if(z.st!=='dead'&&!chg&&!stun&&!chW&&lb.arms>0&&(z.wind>0||z.atkK>0)&&!(T.climb&&(z.lp||z.clW||z.clA)))zAtkPose(z,R,T,lb,crawl,s);
