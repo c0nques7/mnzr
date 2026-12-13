@@ -217,6 +217,8 @@ body:not(.zrmode) #zrsb{display:none}
 #zclaw svg{width:min(78vw,120vh);height:auto;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,40,30,.55))}
 #zclaw path{fill:none;stroke:rgba(150,8,12,.88);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
 #zclaw path.c{stroke:rgba(255,120,90,.5);stroke-width:.6}
+/* slowed (a Cantor's shriek, a Climber's landing): violet at the edges while it lasts */
+#zslow{inset:0;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 48%,rgba(120,40,190,.38) 78%,rgba(150,60,230,.7));transition:opacity .12s}
 #blastfl{inset:0;background:radial-gradient(ellipse at center,rgba(255,240,215,.95),rgba(255,160,70,.55) 55%,rgba(255,110,40,.25));opacity:0;mix-blend-mode:screen}
 #dmgdir{inset:0;width:100%;height:100%;z-index:6}
 /* while the opening weapon wheel is up, only the wheel shows (it already names the mode, side and countdown) */
@@ -927,7 +929,7 @@ body:has(.overlay:not([hidden])) #fps{visibility:hidden}
 <div class="hud" id="hitmark"></div>
 <canvas class="hud" id="ring" width="120" height="120" style="width:60px;height:60px" hidden></canvas>
 <div class="hud" id="prompt" hidden></div>
-<canvas class="hud" id="dmgdir" aria-hidden="true"></canvas><div class="hud" id="flash"></div><div class="hud" id="blastfl"></div><div class="hud" id="zclaw" aria-hidden="true"><svg viewBox="0 0 100 60"><path pathLength="1" stroke-width="4.2" d="M20 12 Q50 22 80 38"/><path pathLength="1" stroke-width="5" d="M16 22 Q50 31 84 48"/><path pathLength="1" stroke-width="3.8" d="M22 33 Q50 41 78 56"/><path class="c" pathLength="1" d="M23 12.6 Q50 22.4 77 37.6"/><path class="c" pathLength="1" d="M19 22.6 Q50 31.4 81 47.6"/><path class="c" pathLength="1" d="M25 33.6 Q50 41.4 75 55.6"/></svg></div><div class="hud" id="vhsover" aria-hidden="true"></div>
+<canvas class="hud" id="dmgdir" aria-hidden="true"></canvas><div class="hud" id="flash"></div><div class="hud" id="blastfl"></div><div class="hud" id="zslow" aria-hidden="true"></div><div class="hud" id="zclaw" aria-hidden="true"><svg viewBox="0 0 100 60"><path pathLength="1" stroke-width="4.2" d="M20 12 Q50 22 80 38"/><path pathLength="1" stroke-width="5" d="M16 22 Q50 31 84 48"/><path pathLength="1" stroke-width="3.8" d="M22 33 Q50 41 78 56"/><path class="c" pathLength="1" d="M23 12.6 Q50 22.4 77 37.6"/><path class="c" pathLength="1" d="M19 22.6 Q50 31.4 81 47.6"/><path class="c" pathLength="1" d="M25 33.6 Q50 41.4 75 55.6"/></svg></div><div class="hud" id="vhsover" aria-hidden="true"></div>
 <div class="hud" id="zrcap" aria-live="polite"></div><div class="hud" id="vosub" aria-live="polite"></div>
 <div class="hud" id="zrwcard" hidden></div>
 <div class="hud" id="zrboss" hidden><b>The Juggernaut</b><div class="zbb"><i id="zrbossF"></i></div><span>Plating turns bullets from the front. Hit it in the back</span></div>
@@ -1279,7 +1281,7 @@ const TEAMN=['Blue','Orange'];
 const BOTN=['Bot Ash','Bot Rook','Bot Vex','Bot Juno','Bot Kade','Bot Nyx','Bot Orin','Bot Sable'];
 const CFG={roundTime:75,buy:3,post:6,overT:10,multiT:5,fuse:25,arm:5,defuse:7,revive:2.5,bleed:8,respawn:4,tickets:4,downHP:30,winScore:4,killHeal:25,block:15,dmg:25,head:50,fireCd:0.12,mag:24,reload:1.8,buy1:8,speed:6,sprint:9.5,crawl:1.8,jump:5,grav:13.5,wallRun:1.5,wallGrav:0.22,wallKick:7,grab:2.3,dash:22,dashT:0.16,dashN:2,dashCd:3.5,regenMin:5,regenMax:10,spawnProt:3,dmTime:600,dmRespawn:3,dmKills1:15,dmKills2:30,dmKills4:50};
 /* Revenant stats (Zombie Rumble): health, walking speed (m/s) and damage per swing for each type, and how close they swing from */
-Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zrGo:3,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zClHp:70,zClSpd:3.4,zClDmg:12,zClDrop:25,zClUp:2.6,zClCrawl:1.4,zClHang:3.2,zClPR:4.5,zClWind:0.55,zClWall:0.5,zClStag:0.6,zClWinded:1,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
+Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zrGo:3,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zClHp:70,zClSpd:3.4,zClDmg:12,zClDrop:25,zClUp:2.6,zClCrawl:1.4,zClHang:3.2,zClPR:4.5,zClWind:0.55,zClWall:0.5,zClStag:0.6,zClWinded:1,zCaHp:90,zCaSpd:1.5,zCaDmg:10,zCaCd:9,zCaWind:0.7,zCaR:13,zCaCone:50,zCaSlow:0.45,zCaSlowT:1.6,zCaBufR:8,zCaBufSpd:0.25,zCaBufDmg:0.25,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
 Object.assign(CFG,{radIn:12,radOut:5,radDecon:45,radHurt:5,radBoost:1.25,radMut:8,scHurt:2,scFloor:10});/* scHurt/scFloor: the gentler sickness a Supercritical wave gives (Joe 2026-12-12) */
 Object.assign(CFG,{ehPullP:1.8,ehPullZ:2.6,ehPullG:9,ehBossDps:120});/* Event Horizon: the black hole's pull at its core (m/s, falling off to nothing at 14 m) on players and on Revenants, its pull on acid globs (m/s per s), and what it does a second to a headliner that won't go in whole *//* Fallout radiation: meter fill per s in a hot zone, drain outside / in a decon shower, burn per s when full, damage boost over half, Revenant mutation time */
 Object.assign(CFG,{chSlow:0.4,chDrift:1});/* Chronofield: speed multiplier inside time-dilation bubbles and their drift speed across the map (0 = still) */
@@ -6967,6 +6969,7 @@ const ZTYPES={
   spit:{name:'Spitter',hp:'zSpiHp',spd:'zSpiSpd',dmg:'zSpiDmg',wind:0.5,cd:1.2,lean:-0.12,tint:0x86a07e,eye:0x9dff3c,size:1.02,spit:1},
   /* Week 3: lean and long-armed; climbs tall cover and the arena walls and leaps down on you (zClTick) */
   climb:{name:'Climber',hp:'zClHp',spd:'zClSpd',dmg:'zClDmg',wind:0.4,cd:0.9,lean:-0.38,tint:0x8a9490,eye:0xc8ff6a,size:1.04,climb:1},
+  cant:{name:'Cantor',hp:'zCaHp',spd:'zCaSpd',dmg:'zCaDmg',wind:0.55,cd:1.2,lean:0.04,tint:0x9a92a8,eye:0xc77dff,size:1.06,sing:1},
   /* the Week 1 headliner: twice a person's height in riot plating; charges in straight lines (see zBossTick) */
   jugg:{name:'The Juggernaut',hp:'zJgHp',spd:'zJgSpd',dmg:'zJgDmg',wind:0.7,cd:1.6,lean:0.05,tint:0x59606a,eye:0xff3030,size:1.9,boss:1},
   /* the Week 2 headliner: a swollen Spitter queen (zMatriTick); splits into two daughters at 66% and again at half a daughter's health (z.gen 0-2, z.gs scales her) */
@@ -6984,7 +6987,7 @@ function zDif(){return ZDIFF[zDifI()];}
 function zSize(z){return ZTYPES[z.t].size*(z.elite?1.12:1)*(z.gs||1);}
 function zEye(z){return z.elite?(ZMOD[z.mod]||{eye:0xffd040}).eye:ZTYPES[z.t].eye;}
 function zA(z){const T=ZTYPES[z.t];return T.boss?T.name:'a '+T.name;}
-function zStat(z,k){const v=CFG[ZTYPES[z.t][k]]*(k==='spd'?zDif().spd:1);return k==='spd'&&zrAct('fast')?v*1.2:v;}
+function zStat(z,k){const v=CFG[ZTYPES[z.t][k]]*(k==='spd'?zDif().spd*(1+CFG.zCaBufSpd*(z.bufK||0)):1);return k==='spd'&&zrAct('fast')?v*1.2:v;}
 const ZV=0.07;/* the old body voxel size; loose debris that isn't from a body part still uses it */
 const ZREG={head:{name:'head',f:0.75,kill:1},torso:{name:'body',f:1,kill:1},armL:{name:'left arm',f:0.45},armR:{name:'right arm',f:0.45},legL:{name:'left leg',f:0.6},legR:{name:'right leg',f:0.6}};
 /* how each type looks: skin, clothes (one of each list per Revenant), how far the sleeves and trousers reach */
@@ -6995,6 +6998,7 @@ const ZLOOK={
   bloat:{shirt:null,pants:[0x5c5640,0x4a5668],shoe:[0x3a3230],sleeve:0,shin:0.7,belly:1},
   spit:{shirt:[0x5a6a58,0x4a4e5c,0x6a5a4a],pants:[0x3a4038,0x4a4440],shoe:[0x2e2a28],sleeve:0.3,shin:0.6,hair:0},
   climb:{shirt:[0x3c4648,0x4e4238,0x34404c],pants:[0x30343a,0x3e3a34],shoe:[0x26262a],sleeve:0,tank:1,shin:0.9,hair:0,ridge:1},
+  cant:{shirt:[0x3a3446,0x2e2a3a,0x4a3e52],pants:[0x2c2834,0x36303c],shoe:[0x222026],sleeve:1,shin:1,hair:0},
   jugg:{shirt:[0x30353e],pants:[0x2c3038],shoe:[0x1e2024],sleeve:1,shin:1,armor:0x7c8592,stripe:0xf07a22},
   matri:{shirt:null,pants:[0x3a4636,0x46403a],shoe:[0x2a2622],sleeve:0,shin:0.5,hair:0}};
 /* the body: a scratch rig of joints, each body part a little box of voxels ("pixels") carved to a shape: rounded limbs, a skull with
@@ -7084,7 +7088,7 @@ const ZR=(function(){
   for(let i=0;i<2;i++){const s=sh[i],l=lg[i],n=i?'R':'L',sx=i?1:-1;
     P('pad'+n,s.s,0.21,0.16,0.23,sx*0.025,0.01,0,'metal','arm'+n,{s:SH.pad,r:0.045,only:['jugg'],soft:1});
     P('greave'+n,l.k,0.17,0.24,0.18,0,-0.12,-0.005,'metal','leg'+n,{s:SH.shell,r:0.045,only:['jugg'],soft:1});}
-  P('sac',spine,0.16,0.13,0.1,0,0.5,-0.125,'glow','head',{s:SH.bulb,r:0.032,only:['spit','matri'],soft:1});/* the Spitter's throat sac (counts as head) */
+  P('sac',spine,0.16,0.13,0.1,0,0.5,-0.125,'glow','head',{s:SH.bulb,r:0.032,only:['spit','matri','cant'],soft:1});/* the Spitter's throat sac (counts as head); the Cantor sings through one */
   P('bsac',belly,0.42,0.42,0.24,0,0.28,0.2,'glow','torso',{s:SH.bulb,r:0.04,only:['matri'],soft:1});/* the Matriarch's acid sac, her weak point (1.6x) */
   // silhouette parts (append only so online part indices remain stable)
   P('tendril',hips,0.22,0.12,0.26,0,-0.02,0.18,'skin','torso',{s:SH.tendril,r:0.045,only:['crawl'],soft:1});/* Crawler trailing spine/tendrils */
@@ -7298,7 +7302,7 @@ function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive'||zrCalm())return;if(SB.on&&S
   else if(p.hp<=0){p.hp=0;p.st='dead';p.deadT=S.mode==='dm'?CFG.dmRespawn:CFG.respawn;p.d=(p.d|0)+1;feed(`${p.name} was overrun by ${zA(z)}`);}}
 function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return;}if(!S||S.phase!=='live')return;
   const T=zsFocus(zTargets());/* a scan-marked player draws the whole horde */ZB.distT-=dt;if(ZB.distT<=0||ZB.grid!==ZB.gridSeen){ZB.distT=0.25;ZB.gridSeen=ZB.grid;zField(T);}
-  const L=ZB.list;
+  const L=ZB.list;zBufTick(dt);
   for(const z of L){
     if(z.st==='dead'){z.deadT+=dt;if((z.y||0)>0)zClFall(z,dt);continue;}
     if(z.st==='rise'){z.riseT-=dt;if(z.riseT<=0){z.st='walk';z.riseT=0;}continue;}
@@ -7311,13 +7315,14 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     if(z.kvx||z.kvz){const inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y)),sx=z.kvx*zdt,sz=z.kvz*zdt,ns=Math.max(1,Math.ceil(Math.hypot(sx,sz)/0.35));
       for(let i=0;i<ns;i++){const knx=z.x+sx/ns,knz=z.z+sz/ns;if(fr(knx,knz)){z.x=knx;z.z=knz;}else if(fr(knx,z.z)){z.x=knx;z.kvz*=0.25;}else if(fr(z.x,knz)){z.z=knz;z.kvx*=0.25;}else{z.kvx=0;z.kvz=0;break;}}
       z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);const kd=Math.exp(-7*zdt);z.kvx*=kd;z.kvz*=kd;if(Math.hypot(z.kvx,z.kvz)<0.25){z.kvx=0;z.kvz=0;}}
-    if(!ZTYPES[z.t].boss&&z.stun>0){z.stun=Math.max(0,z.stun-zdt);z.wind=0;z.sw=0;z.spd=0;z.vx=z.vz=0;z.atkK=Math.max(0,z.atkK-zdt*3);continue;}
+    if(!ZTYPES[z.t].boss&&z.stun>0){z.stun=Math.max(0,z.stun-zdt);z.wind=0;z.sw=0;z.sing=0;z.spd=0;z.vx=z.vz=0;z.atkK=Math.max(0,z.atkK-zdt*3);continue;}
     if(ZTYPES[z.t].climb&&zClTick(z,T,zdt))continue;/* Week 3 Climber: on a wall, a top or in the air it runs its own moves */
     // nearest target
     let tg=null,td=1e9;for(const p of T){const d=hyp(p.x,p.z,z.x,z.z);if(d<td){td=d;tg=p;}}
     if(z.t==='jugg'&&zBossTick(z,tg,td,zdt))continue;
     if(z.t==='matri'){if(zMatriTick(z,tg,td,zdt))continue;}
     else if(ZTYPES[z.t].spit&&zSpitTick(z,tg,td,zdt))continue;
+    else if(ZTYPES[z.t].sing&&zCantTick(z,tg,td,zdt))continue;
     const lb=zLimbs(z),ty=tg?(tg.y||0):0,rk=ZTYPES[z.t].boss?1.6:1,reach=tg&&td<CFG.zReach*rk+0.35&&ty<(lb.legs?1.1*rk:0.5);
     const pb=tg&&!reach&&!tg.echo&&ty>=(lb.legs?1.1*rk:0.5)?zPerch(tg):null,preach=!!pb&&zPropD(z,pb)<CFG.zReach*rk+0.5;/* target up on a prop out of reach: claw the prop */
     // the swing: wind up, then hit whoever is still in reach
@@ -7589,6 +7594,46 @@ function zClTick(z,T,dt){const cl=z.cl|0;z.clW=cl===1||cl===2;z.clA=cl===4||cl==
 function zClOnWall(){const sg=me.z>=0?1:-1,x=clamp(me.x+5,-45,45),o=zSpawn('climb',x,sg*18.5,0,ZB.as==='el'||ZB.as==='sh'||ZB.as==='sp',ZB.as==='sh'||ZB.as==='sp'?ZB.as:null);if(!o)return;
   o.st='walk';o.riseT=0;const b=BOXES.find(q=>q.outer&&q.x1-q.x0>50&&(q.z0+q.z1)*sg>0);if(!b)return;
   const f=zClFace(x,sg*18.5,b);zClStart(o,f,'wall');o.x=o.cax;o.z=o.caz;o.y=o.clTop;o.cl=2;}
+/* Week 3: the Cantor. A tall, robed Revenant that hangs back behind the horde and sings through a swollen violet throat. While it sings
+   (a target within 26 m and it has not just been shot in the head), every other Revenant within zCaBufR is buffed: zCaBufSpd faster
+   and zCaBufDmg less damage taken (z.bufK eases 0..1; their eyes turn violet). Every zCaCd s, with a clear line to its target inside
+   zCaR, it draws its head and chest back for zCaWind s (z.sw, the same windup bit as the Spitter, so a head or throat shot in the windup
+   kills it) and shrieks: everyone in a zCaCone-degree cone with a clear line is slowed to (1 - zCaSlow) for zCaSlowT s (p.slT/p.slK,
+   the Climber's stagger slot). A shot to its head quiets the song for 2.5 s (z.hush). Host-side; a guest sees z.sing and z.sw. */
+function zCantTick(z,tg,td,dt){z.scd=(z.scd==null?3+Math.random()*2:z.scd)-dt;z.hold=0;z.shK=Math.max(0,(z.shK||0)-dt*2.2);
+  if(!tg||!ZB.hunt){z.sw=0;z.sing=0;return false;}
+  z.sing=td<26&&!((z.hush||0)>zClk())?1:0;
+  if(z.sw>0){z.sw-=dt;z.vx*=0.8;z.vz*=0.8;z.spd*=0.8;const fy=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));let dy=fy-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-5*dt,5*dt);
+    if(z.sw<=0){z.sw=0;zCantShriek(z);z.scd=CFG.zCaCd*(0.85+Math.random()*0.3);}return true;}
+  if(td>CFG.zCaR+6||zLimbs(z).legs<1)return false;
+  z.losT=(z.losT||0)-dt;if(z.losT<=0){z.losT=0.25;z.los=losPts(z.x,1.6,z.z,tg.x,(tg.y||0)+1.2,tg.z);}
+  if(!z.los)return false;
+  z.hold=td<6?2:td<CFG.zCaR-1.5?1:0;/* close to shriek range, then hold there; back off if you rush it */
+  if(z.scd<=0&&td<CFG.zCaR-0.5){z.sw=CFG.zCaWind;zVoice(z,'zSnarl',0.8);return true;}
+  return false;}
+function zCantShriek(z){const R=CFG.zCaR,c=Math.cos(CFG.zCaCone*Math.PI/180),fx=-Math.sin(z.yaw),fz=-Math.cos(z.yaw),clk=zClk(),s=zSize(z);
+  z.shK=1;zCantFx(z);
+  for(const p of S.players){if(p.st!=='alive')continue;const dx=p.x-z.x,dz=p.z-z.z,d=Math.hypot(dx,dz);if(d>R)continue;
+    if(d>1.2&&(dx*fx+dz*fz)/d<c)continue;if(!losPts(z.x,1.6*s,z.z,p.x,(p.y||0)+1.2,p.z))continue;
+    const k=1-CFG.zCaSlow,on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+CFG.zCaSlowT);p.slC=clk;
+    if(p.s===mySlot())ZB.shrF=1;}}
+/* the shriek: a violet cone of sound rings from its mouth (both sides; a guest calls this when the windup bit drops) */
+function zCantFx(z){const s=zSize(z),hx=z.x-Math.sin(z.yaw)*0.3*s,hy=1.7*s,hz=z.z-Math.cos(z.yaw)*0.3*s;zVoice(z,'zCall',1.5);
+  for(let i=0;i<46;i++){const a=z.yaw+Math.PI+(Math.random()-0.5)*2*CFG.zCaCone*Math.PI/180,sp=7+Math.random()*7,up=(Math.random()-0.35)*2.2;
+    zPix(hx,hy,hz,Math.sin(a)*sp,up,Math.cos(a)*sp,0.06+Math.random()*0.05,0.95,0.42,1.7,true,0.45+Math.random()*0.4);}
+  if(hyp(z.x,z.z,me.x,me.z)<CFG.zCaR+4)ZB.shrS=Math.max(ZB.shrS||0,0.35);}
+/* who is buffed: every frame on both sides (a guest knows who sings from the packets) */
+function zBufTick(dt){const L=ZB.list;let C=null;for(const z of L)if(z.sing&&z.st==='walk'&&ZTYPES[z.t].sing)(C||(C=[])).push(z);
+  const R2=CFG.zCaBufR*CFG.zCaBufR,vis=dt>0;
+  for(const z of L){if(z.st==='dead'){z.bufK=0;continue;}const T=ZTYPES[z.t];
+    if(T.sing){if(z.sing&&z.st==='walk'&&vis&&Math.random()<dt*7){const s=zSize(z),a=z.yaw+Math.PI+(Math.random()-0.5)*1.4;
+      zPix(z.x-Math.sin(z.yaw)*0.25*s,1.72*s,z.z-Math.cos(z.yaw)*0.25*s,Math.sin(a)*0.8,0.9+Math.random()*0.6,Math.cos(a)*0.8,0.05,0.85,0.4,1.6,true,0.9+Math.random()*0.5);}continue;}
+    let on=0;if(C&&!T.boss)for(const c of C)if((c.x-z.x)**2+(c.z-z.z)**2<R2){on=1;break;}
+    z.bufK=clamp((z.bufK||0)+(on?dt*3:-dt*1.5),0,1);
+    if(z.bufK>0.5&&vis&&Math.random()<dt*2.5){const s=zSize(z);zPix(z.x+(Math.random()-0.5)*0.5*s,1.2*s+Math.random()*0.6*s,z.z+(Math.random()-0.5)*0.5*s,0,0.7+Math.random()*0.5,0,0.045,0.8,0.38,1.5,true,0.7);}}}
+/* the Sandbox: a Cantor with four Shamblers in front of it, to see the buff */
+function zCantPack(){const c=zSpawnAhead('cant');if(!c)return;const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);
+  for(let i=0;i<4;i++){const o=(i-1.5)*1.3,x=c.x-fx*2.4+fz*o,zz=c.z-fz*2.4-fx*o;if(freeAt(x,zz))zSpawn('sham',x,zz,c.yaw);}}
 function zSpitTick(z,tg,td,dt){z.scd=(z.scd==null?1+Math.random()*1.5:z.scd)-dt;z.hold=0;
   if(!tg||!ZB.hunt){z.sw=0;return false;}
   if(z.sw>0){z.sw-=dt;z.vx*=0.8;z.vz*=0.8;const fy=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));let dy=fy-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-6*dt,6*dt);
@@ -7770,6 +7815,8 @@ function zApply(z,e,by,pred){if(z.st==='dead')return false;if(ZTYPES[z.t].climb&
       if(mine&&rgOn()){RG.hits++;RG.read=`${ZTYPES[z.t].name} · armor ${Math.round(a)} at ${e.dist.toFixed(1)} m`+(broke?' · armor broken':` (${Math.round(z.shield)} left)`);}
       return false;}
     if(boss&&!(S&&S.mode==='zr')){const f=ux*-Math.sin(z.yaw)+uz*-Math.cos(z.yaw),pl=z.t==='matri'?(f>0.35?1.6:1):f<-0.2?0.3:f>0.35?1.6:0.7;if(pl!==1){e.dmg=0;for(const h of e.hits){h.dmg*=pl;e.dmg+=h.dmg;}}e.plate=pl;}/* the same plating and weak spots at the range */
+    if(z.bufK>0.05&&e.dmg>0){const q=1-CFG.zCaBufDmg*z.bufK;e.dmg=0;for(const h of e.hits){h.dmg*=q;e.dmg+=h.dmg;}e.buf=1;}/* a Cantor's song: less damage taken */
+    if(ZTYPES[z.t].sing&&!pred&&!zGuest()&&e.hits.some(h=>ZR.parts[h.p].reg==='head'))z.hush=zClk()+2.5;/* a head shot breaks its song */
     const mine=by&&by.s===mySlot();if(mine)dmgNum(e.x,e.y,e.z,e.dmg,e.head);
     {const bw=by&&wOf(by.w);if(!pred&&!zGuest()&&bw&&bw.burn){const bm=S&&S.mode==='zr'?(1+zrV(by,'hv'))*[1,1.05,1.15][zrSet(by,'arm')]*zrSwDmg(by)*(zrHas(by,'ex')?1.4:1):1;z.burnT=bw.burnT||4;z.burnDps=bw.burn*bm;z.burnBy=by;}}
     z.flash=1;if(!boss){z.flinch=1;z.slow=Math.max(z.slow,z.t==='sprint'?0.28:0.2);
@@ -7809,7 +7856,7 @@ function zHeadPop(z){const sp=spat(z.x,z.z),v=clamp(1-sp.d/45,0.1,1);snd({f:900,
    a snarl as a swing starts and a death cry. At most one voice starts every 0.3 s so a horde murmurs instead of roaring at once;
    distance lowers and dulls them like the footsteps. The swing whoosh and the head pop are synthesized. */
 function zVoice(z,set,k){sfxInit();const sp=spat(z.x,z.z);if(sp.d>45)return;const now=performance.now();if(set!=='zDie'&&now-(ZB.voiceT||0)<300)return;ZB.voiceT=now;
-  const v=clamp(1-sp.d/45,0,1)**1.6*(k||1);if(SFXB&&SFXB[set])playBuf(pick(SFXB[set]),{bus:'fx',tk:'zomb',pan:sp.pan,vol:0.55*v,rate:(z.t==='sprint'?1.08:z.t==='spit'?1.2:0.94)+Math.random()*0.1,lp:clamp(14000-sp.d*260,1500,14000),at:sp.d/343,wet:0.12});}
+  const v=clamp(1-sp.d/45,0,1)**1.6*(k||1);if(SFXB&&SFXB[set])playBuf(pick(SFXB[set]),{bus:'fx',tk:'zomb',pan:sp.pan,vol:0.55*v,rate:(z.t==='sprint'?1.08:z.t==='spit'?1.2:z.t==='cant'?1.32:0.94)+Math.random()*0.1,lp:clamp(14000-sp.d*260,1500,14000),at:sp.d/343,wet:0.12});}
 function zGroan(z){if(SFXB)zVoice(z,z.t==='sprint'?'zCall':'zGroan',z.t==='sprint'?0.8:1);else{const sp=spat(z.x,z.z);if(sp.d>40)return;const v=clamp(1-sp.d/40,0,1)**1.5,f=(z.t==='sprint'?150:88)+Math.random()*25;
   snd({f,f1:f*0.7,dur:0.9,atk:0.12,vol:0.03*v,wave:'sawtooth',lp:800,bus:'fx',pan:sp.pan,tk:'zomb'});}}
 function zSwipeSound(z,hit){const sp=spat(z.x,z.z),v=clamp(1-sp.d/30,0.1,1);snd({f:1800,f1:500,dur:0.18,vol:0.05*v,noise:true,type:'bandpass',q:1.2,bus:'fx',pan:sp.pan,tk:'zomb'});
@@ -7939,6 +7986,14 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
         R.lg[i].h.rotation.set(0.6+0.95*kneeUp,0,sg*(0.42+0.12*kneeUp));R.lg[i].k.rotation.set(-0.95-1.05*kneeUp,0,0);}}
     else if(lp>0){/* crouching to leap down from a top */R.hips.position.y-=0.3*lp;R.spine.rotation.x+=0.55*lp;R.head.rotation.x-=0.4*lp;
       for(let i=0;i<2;i++){R.sh[i].s.rotation.set(-0.5*lp,0,(i?1:-1)*0.4);R.sh[i].e.rotation.set(0.6*lp,0,0);R.lg[i].h.rotation.set(0.8*lp,0,0);R.lg[i].k.rotation.set(-1.4*lp,0,0);}}}
+  if(T.sing&&z.st!=='dead'&&!crawl&&!stun){/* the Cantor: stands tall and sings, head tipped back, jaw working, arms held out and open; the
+       shriek windup draws chest, head and arms far back, then it lurches forward with the jaw wide as the cone goes out (z.shK) */
+    const sh=z.sw>0?(zGuest()?0.8:clamp(1-z.sw/CFG.zCaWind,0,1)):0,ly=clamp(z.shK||0,0,1),sg=z.sing&&!sh&&!ly?1:0,br=Math.sin(ck*2.2+z.seed),vb=Math.sin(ck*13+z.seed*3);
+    R.head.position.y+=0.06;R.spine.rotation.x+=-0.12*sg-0.45*sh+0.55*ly;R.head.rotation.x+=-0.5*sg+0.04*vb*sg-0.55*sh+0.35*ly;R.head.rotation.y*=1-0.7*Math.max(sg,sh,ly);
+    R.jaw.rotation.x=Math.max(R.jaw.rotation.x,sg*(0.5+0.18*Math.abs(Math.sin(ck*3.1+z.seed))+0.05*vb),0.75*sh,1.0*ly);
+    if(!(z.wind>0||z.atkK>0))for(let i=0;i<2;i++){const A=R.sh[i],q=i?1:-1;
+      if(sh||ly){A.s.rotation.set(-0.35*sh+1.1*ly,0,q*(0.95+0.35*sh-0.2*ly));A.e.rotation.set(0.25+0.3*sh,0,0);}
+      else if(sg){A.s.rotation.set(0.95+0.08*br,0,q*(0.95+0.06*Math.sin(ck*2.2+z.seed+i)));A.e.rotation.set(0.5+0.06*br,0,0);}}}
   if(z.st!=='dead'&&!chg&&!stun&&!chW&&lb.arms>0&&(z.wind>0||z.atkK>0)&&!(T.climb&&(z.lp||z.clW||z.clA)))zAtkPose(z,R,T,lb,crawl,s);
   if(z.st==='dead'){const k=Math.min(1,z.deadT/0.45),e=k*k,bnc=z.deadT>0.42&&z.deadT<0.62?Math.sin((z.deadT-0.42)/0.2*Math.PI)*0.05:0;
     if(crawl){R.model.rotation.x=-1.32-e*0.22;R.head.rotation.x=0.85*(1-e);}
@@ -7966,7 +8021,7 @@ function zRender(dt){
   const piSac=R.PI.sac,piBsac=R.PI.bsac,piBoil=R.PI.boils,piBoilB=R.PI.boilsB,piCore=R.PI.jcore,piVis=R.PI.visor,piSpust=R.PI.spust,piEyes=R.PI.eyes;
   let nb=0,nm=0,ng=0,bi=0;
   for(const z of L){zPose(z,dt*chronoAt(z.x,z.z));z.flash=Math.max(0,z.flash-dt*6);z.shF=Math.max(0,(z.shF||0)-dt*5);const f=z.flash,sf=z.shF,e=z.pm,s=zSize(z),eyeHex=zEye(z);
-    const dis=z.st==='dead'&&z.deadT>ZDIS0?(z.deadT-ZDIS0)/ZDIS:-1,eyeK=z.st==='dead'?Math.max(0,1-z.deadT*1.5):1;
+    const dis=z.st==='dead'&&z.deadT>ZDIS0?(z.deadT-ZDIS0)/ZDIS:-1,eyeK=z.st==='dead'?Math.max(0,1-z.deadT*1.5):1,bk=(z.bufK||0)*0.85;
     const vis=!useCull||_zFrust.intersectsSphere(_zSph.set(R.v.set(z.x,(z.y||0)+0.95*s,z.z),2.4*s));
     const brn=z.st!=='dead'&&((z.burnT||0)>0||z.burn),bf=brn?0.24+0.14*Math.sin(ck*19+z.seed):0;
     if(vis&&brn&&dt>0&&Math.random()<dt*18){const a=Math.random()*6.283,rr=(0.12+Math.random()*0.28)*s;zPix(z.x+Math.cos(a)*rr,(z.y||0)+(0.35+Math.random()*1.25)*s,z.z+Math.sin(a)*rr,(Math.random()-.5)*0.6,1.1+Math.random()*1.4,(Math.random()-.5)*0.6,0.045*s,1.5,0.42+Math.random()*0.42,0.06,true,0.35+Math.random()*0.3);}
@@ -7986,7 +8041,7 @@ function zRender(dt){
       // per-part glow modulation (Spitter sac, Matriarch bsac, Bloater boils, Juggernaut visor & back core)
       let gk=eyeK;
       if(P.glow){
-        if(p===piSac)gk*=z.sw>0?1.8+0.5*Math.sin(ck*30):0.45;
+        if(p===piSac)gk*=z.t==='cant'?(z.sw>0?2.1+0.6*Math.sin(ck*36):(z.shK||0)>0.2?2.4:z.sing?0.95+0.45*Math.sin(ck*5+z.seed):0.4):z.sw>0?1.8+0.5*Math.sin(ck*30):0.45;
         else if(p===piBsac)gk*=0.8+0.35*Math.sin(ck*3+z.seed)+(z.sw>0?0.65:0)+(z.cryA>0?0.5:0);
         else if(p===piBoil||p===piBoilB)gk*=z.wind>0?1.35+0.65*Math.sin(ck*28):0.75+0.25*Math.sin(ck*3.5+z.seed);
         else if(p===piCore)gk*=z.stun>0?1.7+0.65*Math.sin(ck*26):z.chW>0||z.chg>0?1.65:0.85+0.25*Math.sin(ck*4);
@@ -8010,7 +8065,7 @@ function zRender(dt){
         const A=em?GA:pMet?MA:BA,C=em?GC:pMet?MC:BC,j=em?ng++:pMet?nm++:nb++,m=j*16;
         A[m]=ax;A[m+1]=ay;A[m+2]=az;A[m+3]=0;A[m+4]=bx;A[m+5]=by;A[m+6]=bz;A[m+7]=0;A[m+8]=cx;A[m+9]=cy;A[m+10]=cz;A[m+11]=0;A[m+12]=tx;A[m+13]=ty;A[m+14]=tz;A[m+15]=1;
         let r=col[i*3],g=col[i*3+1],b=col[i*3+2];
-        if(em){const k0=pGlow?gk:eyeK*(1.05+0.12*Math.sin(ck*5+i)+(pSh?sf*0.8:0));r*=k0;g*=k0;b*=k0;}
+        if(em){const k0=pGlow?gk:eyeK*(1.05+0.12*Math.sin(ck*5+i)+(pSh?sf*0.8:0));r*=k0;g*=k0;b*=k0;if(bk>0&&p===piEyes){r+=(1.1*k0-r)*bk;g+=(0.5*k0-g)*bk;b+=(1.7*k0-b)*bk;}}
         else if(pSh&&sf>0){const q=sf*0.75;r+=(0.7-r)*q;g+=(1.35-g)*q;b+=(1.8-b)*q;}
         else if(f>0){const q=f*0.6;r+=(1.6-r)*q;g+=(1.6-g)*q;b+=(1.6-b)*q;}
         else if(bf>0){r+=(1.5-r)*bf;g+=(0.48-g)*bf;b+=(0.08-b)*bf;}
@@ -8026,7 +8081,7 @@ function zRender(dt){
 function zSpawnAhead(t){const sp=rgSpot();const yaw=Math.atan2(-(me.x-sp.x),-(me.z-sp.z));const a=ZB.as||'';return zSpawn(t,sp.x,sp.z,yaw,a==='el',a==='sh'||a==='sp'?a:null);}
 /* spawn one of each Revenant type (plus a Shielded armored elite) in a neat gallery facing the firing line for testing */
 function zLineup(){const X=RG_START.x,Z=RG_START.z,a=ZB.as||'',el=a==='el',mod=a==='sh'||a==='sp'?a:null;
-  const rows=[['crawl',X+11,-8],['sham',X+12,-5],['sprint',X+12,-2],['spit',X+12,1],['climb',X+11,7],['bloat',X+12,4],['sham',X+17,-9,'sh'],['jugg',X+17,-4],['matri',X+17,1.5]];
+  const rows=[['crawl',X+11,-8],['sham',X+12,-5],['sprint',X+12,-2],['spit',X+12,1],['climb',X+11,7],['cant',X+15,9],['bloat',X+12,4],['sham',X+17,-9,'sh'],['jugg',X+17,-4],['matri',X+17,1.5]];
   for(const [t,x,z,fm] of rows){const boss=!!ZTYPES[t].boss,yaw=Math.atan2(-(X-x),-(Z-z)),m=fm||(boss?null:mod),o=zSpawn(t,x,z,yaw,boss?false:el||!!m,m);
     if(o&&t==='matri'){o.gen=0;o.gs=1;}}
   ZB.rbMax=0;rgUI();}
@@ -8034,7 +8089,7 @@ function zHorde(){for(let i=0;i<ZB.horde;i++)zHordeOne();}
 function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
   const alive=ZB.list.filter(z=>z.st!=='dead').length;
   el.append(mk('div','note',`Spawned where props go (Place and Distance above), or as a horde rising at the far end. ${alive} up, ${ZB.kills} dropped.`));
-  const b=mk('div','btns');ab('Shambler',()=>zSpawnAhead('sham'),b);ab('Sprinter',()=>zSpawnAhead('sprint'),b);ab('Crawler',()=>zSpawnAhead('crawl'),b);ab('Bloater',()=>zSpawnAhead('bloat'),b);ab('Spitter',()=>zSpawnAhead('spit'),b);ab('Climber',()=>zSpawnAhead('climb'),b);ab('Climber on the wall',()=>{zClOnWall();rgUI();},b);
+  const b=mk('div','btns');ab('Shambler',()=>zSpawnAhead('sham'),b);ab('Sprinter',()=>zSpawnAhead('sprint'),b);ab('Crawler',()=>zSpawnAhead('crawl'),b);ab('Bloater',()=>zSpawnAhead('bloat'),b);ab('Spitter',()=>zSpawnAhead('spit'),b);ab('Climber',()=>zSpawnAhead('climb'),b);ab('Climber on the wall',()=>{zClOnWall();rgUI();},b);ab('Cantor',()=>zSpawnAhead('cant'),b);ab('Cantor with four Shamblers',()=>{zCantPack();rgUI();},b);
   ab('The Juggernaut',()=>{const a=ZB.as;ZB.as='';zSpawnAhead('jugg');ZB.as=a;ZB.rbMax=0;rgUI();},b);
   ab('The Matriarch',()=>{const a=ZB.as;ZB.as='';const m=zSpawnAhead('matri');ZB.as=a;if(m){m.gen=0;m.gs=1;ZB.rbMax=0;}rgUI();},b);
   ab('All types',()=>{zClear();zLineup();},b);ab(`Horde of ${ZB.horde}`,()=>{zHorde();rgUI();},b);
@@ -8050,7 +8105,7 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
     ds.value=String(zDifI());ds.addEventListener('change',()=>{ZB.dif=+ds.value;});dl.append(ds);el.append(dl);}
   devKnob(el,'Horde size',1,ZB.cap,1,()=>ZB.horde,v=>{ZB.horde=v;},10);
   for(const [k,t,lo,hi,st] of [['zShHp','Shambler health',1,500,1],['zShSpd','Shambler speed (m/s)',0.3,6,0.1],['zShDmg','Shambler hit damage',0,100,1],
-    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zClHp','Climber health',1,500,1],['zClSpd','Climber speed on the floor (m/s)',0.5,10,0.1],['zClDrop','Climber leap damage',0,100,1],['zClPR','Climber leaps from (m away)',1,10,0.1],['zClHang','Climber clings this high on walls (m)',1.6,6,0.1],['zClUp','Climber climbing speed (m/s)',0.5,8,0.1],['zClWall','Climber goes up a wall or cover near you (0 never, 1 often)',0,1,0.05],['zClStag','Climber landing stagger (s)',0,3,0.1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zPropK','Prop clawing (x hit damage) when you stand out of reach on cover',0,5,0.1],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
+    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zClHp','Climber health',1,500,1],['zClSpd','Climber speed on the floor (m/s)',0.5,10,0.1],['zClDrop','Climber leap damage',0,100,1],['zClPR','Climber leaps from (m away)',1,10,0.1],['zClHang','Climber clings this high on walls (m)',1.6,6,0.1],['zClUp','Climber climbing speed (m/s)',0.5,8,0.1],['zClWall','Climber goes up a wall or cover near you (0 never, 1 often)',0,1,0.05],['zClStag','Climber landing stagger (s)',0,3,0.1],['zCaHp','Cantor health',1,500,1],['zCaSpd','Cantor speed (m/s)',0.3,6,0.1],['zCaCd','Cantor seconds between shrieks',2,30,0.5],['zCaWind','Cantor shriek windup (s)',0.2,2,0.05],['zCaR','Cantor shriek reach (m)',3,30,0.5],['zCaCone','Cantor shriek cone (degrees each side)',10,90,1],['zCaSlow','Cantor shriek slow (0 none, 0.8 near stop)',0,0.8,0.05],['zCaSlowT','Cantor shriek slow lasts (s)',0,5,0.1],['zCaBufR','Cantor song reach (m)',1,20,0.5],['zCaBufSpd','Cantor song: others faster by',0,1,0.05],['zCaBufDmg','Cantor song: others take less damage by',0,0.8,0.05],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zPropK','Prop clawing (x hit damage) when you stand out of reach on cover',0,5,0.1],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
     devKnob(el,t,lo,hi,st,()=>CFG[k],v=>{CFG[k]=v;sbSave();},CFG0[k]);
   el.append(mk('div','note','Health is split over head (75%), body (100%), arms (45% each) and legs (60% each); a head or body at zero kills, a limb at zero falls off. Health and damage apply to the next ones spawned; speed and reach apply at once. "You take no damage" on the Rules tab keeps them from dropping you.'));}
 
@@ -8263,7 +8318,7 @@ function zrAct(k){return !!S&&S.mode==='zr'&&!!S.zr&&S.zr.act===k;}
 function zrSet(p,h){let n=0;if(p&&p.cards)for(const id of new Set(p.cards))if(ZCARDS[id]&&ZCARDS[id].h===h)n++;return n>=3?2:n>=2?1:0;}/* distinct cards: levels don't count twice */
 function zrMySet(h){if(!S||S.mode!=='zr')return 0;const s=mySlot();return s>=0?zrSet(S.players[s],h):0;}
 const ZFV={kill:1,head:1,multi:3,rev:15,revHot:10,wave:15,surge:30,boss:100};
-const ZTK=['sham','sprint','crawl','bloat','jugg','spit','matri','climb'];/* append only: online packets name types by index */
+const ZTK=['sham','sprint','crawl','bloat','jugg','spit','matri','climb','cant'];/* append only: online packets name types by index */
 function zOn(){return rgOn()||!!(S&&S.mode==='zr')||!!(!S&&DIO.on&&DIO.zr);}
 function zClk(){return S?S.clock:DIO.t;}
 function zrHas(p,k){return !!(p&&p.cards&&p.cards.includes(k));}
@@ -8582,7 +8637,7 @@ function zBossTick(z,tg,td,dt){if(!ZB.hunt){z.chW=0;z.chg=0;z.stun=Math.max(0,(z
 /* the Revenant it should shoot: the nearest one it can see, Bloaters first while they are still far enough away to pop safely */
 function zrBotTgt(b){let best=null,bs=1e9;const ey=b.y+1.5;
   for(const z of ZB.list){if(z.st!=='walk')continue;const d=hyp(b.x,b.z,z.x,z.z);if(d>42)continue;const low=!zLimbs(z).legs;
-    const sc=d-(ZTYPES[z.t].bloat&&d>CFG.zBlR+2?10:0)-(z.t==='sprint'?3:0)-(z.t==='spit'?5:0)-((z.y||0)>0.5?4:0);if(sc>=bs)continue;/* it watches the walls: a Climber up high goes first */
+    const sc=d-(ZTYPES[z.t].bloat&&d>CFG.zBlR+2?10:0)-(z.t==='sprint'?3:0)-(z.t==='spit'?5:0)-(z.t==='cant'?6:0)-((z.y||0)>0.5?4:0);if(sc>=bs)continue;/* it watches the walls: a Climber up high goes first */
     if(!losPts(b.x,ey,b.z,z.x,(z.y||0)+(low?0.3:1.2),z.z))continue;bs=sc;best=z;}
   if(!best)return null;const m=botMem[b.s],o=m.zt||(m.zt={});o.x=best.x;o.z=best.z;o.y=zLimbs(best).legs?(best.y||0):-1;o.st='alive';o.s='z'+best.id;o.zr=best;return o;}
 /* where it walks: to a downed partner (unless a Revenant is right on top of it), back to a partner it has drifted from,
@@ -8617,7 +8672,7 @@ const ZLOST=['head','armL','armR','legL','legR'];
 function zGuest(){return net.mode==='online'&&!net.host;}
 function zHitLog(z,h,by){if(!(net.mode==='online'&&net.host))return;const L=ZB.hlog||(ZB.hlog=[]);if(L.length<48)L.push([z.id,h.p,+h.lx.toFixed(2),+h.ly.toFixed(2),+h.lz.toFixed(2),Math.round(h.dmg),by?by.s:-1]);}
 function zPack(withHits){const out=[];
-  for(const z of ZB.list){if(z.st==='dead'&&z.deadT>1.5)continue;let b=z.st==='rise'?0:z.st==='dead'?2:1;if(z.wind>0)b|=4;if(z.headKill)b|=8;if(z.fallBack)b|=16;if(z.elite)b|=1024;if(z.chg>0)b|=2048;if(z.chW>0)b|=4096;if(z.sw>0)b|=8192;if(z.shield>0)b|=16384;if(z.mod==='sp')b|=32768;if(z.mod==='sh')b|=65536;if(z.gen)b|=131072*z.gen;if(z.stun>0)b|=524288;if(z.cryA>0)b|=1048576;if(z.wallA>0)b|=2097152;if((z.y||0)>0.25)b|=4194304;if(z.burnT>0)b|=8388608;if(ZTYPES[z.t].climb){if(z.clW)b|=16777216;if(z.clA)b|=33554432;b+=Math.min(31,Math.max(0,Math.round((z.y||0)*4)))*67108864;}
+  for(const z of ZB.list){if(z.st==='dead'&&z.deadT>1.5)continue;let b=z.st==='rise'?0:z.st==='dead'?2:1;if(z.wind>0)b|=4;if(z.headKill)b|=8;if(z.fallBack)b|=16;if(z.elite)b|=1024;if(z.chg>0)b|=2048;if(z.chW>0)b|=4096;if(z.sw>0)b|=8192;if(z.shield>0)b|=16384;if(z.mod==='sp')b|=32768;if(z.mod==='sh')b|=65536;if(z.gen)b|=131072*z.gen;if(z.stun>0)b|=524288;if(z.cryA>0)b|=1048576;if(z.wallA>0)b|=2097152;if((z.y||0)>0.25)b|=4194304;if(z.burnT>0)b|=8388608;if(ZTYPES[z.t].sing&&z.sing)b|=16777216;if(ZTYPES[z.t].climb){if(z.clW)b|=16777216;if(z.clA)b|=33554432;b+=Math.min(31,Math.max(0,Math.round((z.y||0)*4)))*67108864;}
     ZLOST.forEach((r,i)=>{if(z.reg[r].gone)b|=32<<i;});const e=[z.id,ZTK.indexOf(z.t),Math.round(z.x*10),Math.round(z.z*10),Math.round(z.yaw*100),b];if(b&2&&z.ks>=0)e.push(z.ks);out.push(e);}
   return out;}
 /* a guest: bring the local copies in line with the host's list */
@@ -8626,7 +8681,7 @@ function zSync(zv,zh){ZB.zacAt=performance.now();if(!Array.isArray(zv))return;co
     const x=xi/10,zz=zi/10,yaw=yi/100,st=b&3;
     if(!z){if(st===2)continue;/* never saw it alive: nothing to show */z=zSpawn(t,x,zz,yaw,!!(b&1024),b&32768?'sp':b&65536?'sh':null,id);if(!z)continue;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldStrip(z);}if(t==='matri'){z.gen=(b>>17)&3;z.gs=ZMGS[z.gen];if(z.gen>=2&&ZR.PI.crown!=null){const q=ZR.PI.crown;z.cnt[q]=0;z.vox[q].fill(0);z.vd[q]=1;}}z.x=x;z.z=zz;byId.set(id,z);if(st===1){z.st='walk';z.riseT=0;}}
     if((b&1024)&&!z.elite&&z.st!=='dead')zMutate(z,true);
-    z.tx=x;z.tz=zz;z.tyaw=yaw;z.netT=0;z.chg=b&2048?1:0;z.chW=b&4096?1:0;z.sw=b&8192?1:0;z.stun=b&524288?1:0;z.airG=!!(b&4194304);z.burn=!!(b&8388608);if(ZTYPES[t].climb){z.ty=(Math.floor(b/67108864)&31)/4;z.clW=!!(b&16777216);z.clA=!!(b&33554432);if(z.netY==null){z.netY=1;z.y=z.ty;}}if(b&1048576&&!(z.cryA>0))z.cryA=0.7;if(b&2097152&&!(z.wallA>0))z.wallA=0.6;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldBreak(z);}
+    z.tx=x;z.tz=zz;z.tyaw=yaw;z.netT=0;z.chg=b&2048?1:0;z.chW=b&4096?1:0;{const sw0=z.sw;z.sw=b&8192?1:0;if(ZTYPES[t].sing){z.sing=!!(b&16777216)&&st===1;if(sw0>0&&!z.sw&&st===1&&!(b&524288)&&z.st!=='dead')zCantFx(z);}}z.stun=b&524288?1:0;z.airG=!!(b&4194304);z.burn=!!(b&8388608);if(ZTYPES[t].climb){z.ty=(Math.floor(b/67108864)&31)/4;z.clW=!!(b&16777216);z.clA=!!(b&33554432);if(z.netY==null){z.netY=1;z.y=z.ty;}}if(b&1048576&&!(z.cryA>0))z.cryA=0.7;if(b&2097152&&!(z.wallA>0))z.wallA=0.6;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldBreak(z);}
     if(st===1&&z.st==='rise'){z.st='walk';z.riseT=0;}
     if(z.st!=='dead'){const w=!!(b&4);if(w&&!(z.wind>0)){z.lp=ZTYPES[z.t].climb&&(z.clW||(z.ty||0)>0.3)?1:0;z.wind=z.lp?CFG.zClWind:ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;}if(!w&&z.wind>0){z.wind=0;z.atkK=1;}}
     if(z.posed)ZLOST.forEach((r,i)=>{if(b&(32<<i)&&!z.reg[r].gone)zSever(z,r,0,0);});
@@ -8638,7 +8693,7 @@ function zSync(zv,zh){ZB.zacAt=performance.now();if(!Array.isArray(zv))return;co
     const a=S.players[h[6]];let dx=0,dz=1;if(a){const l=Math.hypot(z.x-a.x,z.z-a.z)||1;dx=(z.x-a.x)/l;dz=(z.z-a.z)/l;}
     const head=ZR.parts[h[1]].reg==='head';zApply(z,{dmg:h[5],head,x:z.x,y:1,z:z.z,dist:0,dx,dz,hits:[{p:h[1],lx:h[2],ly:h[3],lz:h[4],dmg:h[5],dx,dy:0,dz}]},a,true);}}}
 /* a guest, every frame: glide toward the last packet, rise, wind down, and let corpses dissolve */
-function zGuestTick(dt){const L=ZB.list,k=Math.min(1,dt*10);
+function zGuestTick(dt){const L=ZB.list,k=Math.min(1,dt*10);zBufTick(dt);
   for(let i=L.length-1;i>=0;i--){const z=L[i];
     if(z.st==='dead'){z.deadT+=dt;if((z.y||0)>0)zClFall(z,dt);if(z.deadT>ZDIS0+ZDIS+0.1)L.splice(i,1);continue;}
     if(z.st==='rise'){z.riseT=Math.max(0.05,z.riseT-dt);}
@@ -9142,6 +9197,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.4',d:'2026-12-13',t:'Week 3 preview: the Cantor',n:[
+    'A second Week 3 Revenant in the Sandbox Range tab (Cantor, Cantor with four Shamblers). It is tall and robed, hangs back behind the horde and sings through a glowing violet throat.',
+    'While it sings, Revenants near it move faster and take less damage, and their eyes turn violet. A head shot breaks the song for a few seconds.',
+    'Every few seconds it rears back and shrieks: if you are in front of it with a clear line, you are slowed for a moment and the screen edges go violet. Shoot it in the head or throat during the windup and it dies on the spot. Bot partners go for Cantors first; sliders are on the Range tab.']},
   {v:'0.19.3',d:'2026-12-13',t:'Week 3 preview: the Climber',n:[
     'A new Revenant for Week 3, in the Sandbox Range tab for now (Climber, Climber on the wall). It is lean and long-armed, climbs tall cover and the arena walls, crawls along a wall toward you, then crouches and leaps down on you: 25 damage and a short stagger.',
     'Stand up on tall cover and Climbers come up after you instead of clawing it down. Shoot one while it climbs or clings and it falls and lands winded for a second.',
@@ -10767,7 +10826,7 @@ function hud(dt){
   xpTick();wbuildsTick();
   document.body.classList.toggle('prematch',WH.open&&WH.mode==='start');
   dmgDirTick(dt);
-  hitT-=dt;flashT-=dt;zClawTick(dt);$('hitmark').style.opacity=hitT>0?1:0;$('flash').style.opacity=flashT>0?Math.min(1,flashT*2.5):0;
+  hitT-=dt;flashT-=dt;zClawTick(dt);{const k=mySlowK(),el=$('zslow');ZB.shrF=Math.max(0,(ZB.shrF||0)-dt*2.5);const o=k<1?clamp((1-k)*1.5+ZB.shrF*0.4,0,0.95):0;if(el&&el._o!==o){el._o=o;el.style.opacity=o.toFixed(2);}}$('hitmark').style.opacity=hitT>0?1:0;$('flash').style.opacity=flashT>0?Math.min(1,flashT*2.5):0;
   for(const p of sparks){if(p.t<=0)continue;p.t-=dt;if(p.t<=0){p.m.visible=false;continue;}p.vy-=14*dt;p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(0.02,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;p.m.material.opacity=Math.min(1,p.t*5);}
   feelHud(dt);
   for(const t of tracers){if(t.t<=0)continue;t.t-=dt;t.l.material.opacity=Math.max(0,t.t/0.09);if(t.t<=0)t.l.visible=false;}
@@ -11519,6 +11578,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zClOnWall:()=>zClOnWall(),zClStart:(z,f,m)=>zClStart(z,f,m),zClFace:(x,q,b)=>zClFace(x,q,b),zClNear:(z,r,w)=>zClNear(z,r,w),zPerch:p=>zPerch(p),mySlowK:()=>mySlowK(),BOXES:()=>BOXES,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zClOnWall:()=>zClOnWall(),zCantPack:()=>zCantPack(),zCantShriek:z=>zCantShriek(z),zBufTick:dt=>zBufTick(dt),zClStart:(z,f,m)=>zClStart(z,f,m),zClFace:(x,q,b)=>zClFace(x,q,b),zClNear:(z,r,w)=>zClNear(z,r,w),zPerch:p=>zPerch(p),mySlowK:()=>mySlowK(),BOXES:()=>BOXES,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>
