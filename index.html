@@ -1279,7 +1279,7 @@ const TEAMN=['Blue','Orange'];
 const BOTN=['Bot Ash','Bot Rook','Bot Vex','Bot Juno','Bot Kade','Bot Nyx','Bot Orin','Bot Sable'];
 const CFG={roundTime:75,buy:3,post:6,overT:10,multiT:5,fuse:25,arm:5,defuse:7,revive:2.5,bleed:8,respawn:4,tickets:4,downHP:30,winScore:4,killHeal:25,block:15,dmg:25,head:50,fireCd:0.12,mag:24,reload:1.8,buy1:8,speed:6,sprint:9.5,crawl:1.8,jump:5,grav:13.5,wallRun:1.5,wallGrav:0.22,wallKick:7,grab:2.3,dash:22,dashT:0.16,dashN:2,dashCd:3.5,regenMin:5,regenMax:10,spawnProt:3,dmTime:600,dmRespawn:3,dmKills1:15,dmKills2:30,dmKills4:50};
 /* Revenant stats (Zombie Rumble): health, walking speed (m/s) and damage per swing for each type, and how close they swing from */
-Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zrGo:3,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
+Object.assign(CFG,{zPropK:1.5,zShHp:60,zShSpd:1.6,zShDmg:20,zSpHp:40,zSpSpd:6.2,zSpDmg:12,zReach:1.25,zCrHp:35,zCrSpd:1.5,zCrDmg:10,zBlHp:150,zBlSpd:1.25,zBlDmg:45,zBlR:3.6,zrBreak:10,zrGo:3,zJgHp:2400,zJgSpd:1.5,zJgDmg:40,zJgChg:11,zJgChgDmg:50,zSpiHp:80,zSpiSpd:1.9,zSpiDmg:12,zSpiGlob:15,zSpiCd:3.4,zShieldHp:100,zMaHp:2600,zMaSpd:1.7,zMaDmg:30,zMaRegrow:12,zMaWallCd:9,zMaWallT:7,zMaWallDps:25,zMaWallHit:15,zSpiWind:0.75,zClHp:70,zClSpd:3.4,zClDmg:12,zClDrop:25,zClUp:2.6,zClCrawl:1.4,zClHang:3.2,zClPR:4.5,zClWind:0.55,zClWall:0.5,zClStag:0.6,zClWinded:1,zAcidDps:12,zAcidT:4,zAcidR:1.5,zrRevHP:50,zrBleed:15});
 Object.assign(CFG,{radIn:12,radOut:5,radDecon:45,radHurt:5,radBoost:1.25,radMut:8,scHurt:2,scFloor:10});/* scHurt/scFloor: the gentler sickness a Supercritical wave gives (Joe 2026-12-12) */
 Object.assign(CFG,{ehPullP:1.8,ehPullZ:2.6,ehPullG:9,ehBossDps:120});/* Event Horizon: the black hole's pull at its core (m/s, falling off to nothing at 14 m) on players and on Revenants, its pull on acid globs (m/s per s), and what it does a second to a headliner that won't go in whole *//* Fallout radiation: meter fill per s in a hot zone, drain outside / in a decon shower, burn per s when full, damage boost over half, Revenant mutation time */
 Object.assign(CFG,{chSlow:0.4,chDrift:1});/* Chronofield: speed multiplier inside time-dilation bubbles and their drift speed across the map (0 = still) */
@@ -1786,7 +1786,7 @@ function orbHost(dt){const O=MF.orbit;if(!O||!S||S.phase!=='live')return;
       if(Math.hypot(m.kvx||0,m.kvz||0)<1.8){m.kvx=-Math.sin(p.yaw||0)*4.2;m.kvz=-Math.cos(p.yaw||0)*4.2;}}
     if(pullOn){const q=breachPull(p.x,p.z,br.side,CFG.orbPullP);const pos={x:p.x,z:p.z};moveCircle(pos,q.x*dt,q.z*dt,0.4,p.y||0);p.x=pos.x;p.z=clamp(pos.z,-19.1,19.1);}}
   const T=zTargets();
-  for(const o of ZB.list){if(o.st==='dead'||o.st==='rise')continue;const boss=!!ZTYPES[o.t].boss,whole=!boss||(o.t==='matri'&&(o.gen|0)>=1);
+  for(const o of ZB.list){if(o.st==='dead'||o.st==='rise'||o.cl)continue;/* a Climber off the floor runs its own physics */const boss=!!ZTYPES[o.t].boss,whole=!boss||(o.t==='matri'&&(o.gen|0)>=1);
     o.padCd=Math.max(0,(o.padCd||0)-dt);o.leapCd=Math.max(0,(o.leapCd||0)-dt);
     const inNull=nlOn&&nullLaneAt(o.x,o.z);o.zg=inNull&&!boss?1:0;
     if(o.zg){/* Revenants drift helplessly through Null Lanes */
@@ -2566,7 +2566,7 @@ function packState(){
   const xsPack=x=>{if(!x)return null;const o={w:{}};for(const f in x)if(f!=='w'&&x[f])o[f]=x[f];for(const k in x.w||{})if(x.w[k])o.w[k]=x.w[k];return o;};
   const pl=(p,xs)=>{const o={s:p.s,team:p.team,bot:p.bot?1:0,name:p.name,hp:r(p.hp),st:p.st,x:r(p.x),y:r(p.y),z:r(p.z),yaw:r(p.yaw),pitch:r(p.pitch),w:p.w,sp:p.sp,spx:p.spx,spz:p.spz,spyaw:r(p.spyaw),sh:p.sh};
     if(!p.bot)o.peer=p.peer;if(!dm)o.lastZ=p.lastZ;if(p.st==='down'){o.dhp=r(p.dhp);o.downT=r(p.downT);}if(p.st==='dead')o.deadT=r(p.deadT);
-    if(p.ak){o.ak=p.ak;o.at=p.at;o.ap=r(p.ap);}if(p.wr)o.wr=p.wr|0;if(p.prot>0)o.prot=r(p.prot);if(dm){o.k=p.k|0;o.d=p.d|0;}if(p.sx)o.sx=1;if(p.ds)o.ds=p.ds|0;if(p.rad>0.5)o.rad=Math.round(p.rad);if(p.rsk)o.rsk=1;if(zr){o.fv=p.fv|0;if(p.dropW)o.dropW=p.dropW;if(p.sw)o.sw=p.sw;if(p.cards&&p.cards.length)o.cards=p.cards;if(p.shT>S.clock){o.shT=r(p.shT);o.shV=p.shV;}if(p.vtT>S.clock)o.vtT=r(p.vtT);if(p.vtN)o.vtN=p.vtN|0;}{const hf=dmgFrom(p);if(hf.length)o.hf=hf;}
+    if(p.ak){o.ak=p.ak;o.at=p.at;o.ap=r(p.ap);}if(p.wr)o.wr=p.wr|0;if(p.prot>0)o.prot=r(p.prot);if(dm){o.k=p.k|0;o.d=p.d|0;}if(p.sx)o.sx=1;if(p.ds)o.ds=p.ds|0;if(p.rad>0.5)o.rad=Math.round(p.rad);if(p.rsk)o.rsk=1;if(p.slT>S.clock){o.slT=r(p.slT);o.slK=p.slK;}if(zr){o.fv=p.fv|0;if(p.dropW)o.dropW=p.dropW;if(p.sw)o.sw=p.sw;if(p.cards&&p.cards.length)o.cards=p.cards;if(p.shT>S.clock){o.shT=r(p.shT);o.shV=p.shV;}if(p.vtT>S.clock)o.vtT=r(p.vtT);if(p.vtN)o.vtN=p.vtN|0;}{const hf=dmgFrom(p);if(hf.length)o.hf=hf;}
     if(xs(p)&&!p.bot)o.xs=xsPack(p.xs);return o;};
   const r1=v=>typeof v==='number'?Math.round(v*10)/10:v;
   const packDrops=L=>L&&L.length?L.map(d=>d.t==='w'?['w',d.i,r1(d.x),r1(d.z),d.e,d.sw.k,d.sw.r,d.sw.s,d.m==null?3:d.m]:d.t==='c'?['c',d.i,r1(d.x),r1(d.z),d.e,d.v]:d.m!=null?[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o,d.m]:[d.t,d.i,r1(d.x),r1(d.z),d.e,d.o]):null;
@@ -6188,8 +6188,8 @@ function zsTick(dt){const Z=MF.zs;if(!Z)return;const ZZ=zsZ(),live=!!S&&S.phase=
       const m=magAt(t,j),pull=m.ph===2,ch=m.ph===1?(m.u-(ZS.MAG_P-3.5))/1.5:0;V.g.position.set(m.x,3.7,m.z);V.ring.position.set(m.x,0.04,m.z);if(pull)pulls.push(m);
       V.coilM.color.copy(lin(THEME.a)).multiplyScalar(pull?2.4:1+ch*1.4*(0.5+0.5*Math.sin(now*22)));V.beamM.opacity=pull?0.16+0.06*Math.sin(now*30):ch*0.05;V.ring.material.opacity=pull?0.85:m.ph===1?0.3+0.3*Math.sin(now*14):0.1;
       if(edge('mag'+j,m.n*4+m.ph)){if(m.ph===1)mfSfx('alarm',m.x,m.z,0.3,{rate:1.3});else if(m.ph===2)mfSfx('clank',m.x,m.z,0.45,{rate:0.6});else{mfSfx('clank',m.x,m.z,0.8,{rate:0.75});spawnSparks(m.x,0.2,m.z,THEME.a,14,0,1,0);}}}
-    if(on)for(const o of ZB.list){if(o.st==='dead')continue;const want=!ZTYPES[o.t].boss&&pulls.some(m=>hyp(o.x,o.z,m.x,m.z)<ZS.MAG_R)?ZS.MAG_Y:0,y=o.y||0;o.y=y+(want-y)*Math.min(1,dt*(want>y?3:10));}
-    else for(const o of ZB.list)if(o.y)o.y=Math.max(0,o.y-dt*10);}
+    if(on)for(const o of ZB.list){if(o.st==='dead'||o.cl)continue;const want=!ZTYPES[o.t].boss&&pulls.some(m=>hyp(o.x,o.z,m.x,m.z)<ZS.MAG_R)?ZS.MAG_Y:0,y=o.y||0;o.y=y+(want-y)*Math.min(1,dt*(want>y?3:10));}
+    else for(const o of ZB.list)if(o.y&&!o.cl&&o.st!=='dead')o.y=Math.max(0,o.y-dt*10);}
   // Steam Vents
   if(ZSV.vents.length){const on=zsOn('vent'),v=on?ventAt(t):null;
     for(const V of ZSV.vents){V.g.visible=on;if(!on)continue;const hiss=v.ph===1,blast=v.ph===2;V.plate.material.emissiveIntensity=blast?1:hiss?0.25+0.25*Math.sin(now*25):0.05;
@@ -6965,6 +6965,8 @@ const ZTYPES={
   bloat:{name:'Bloater',hp:'zBlHp',spd:'zBlSpd',dmg:'zBlDmg',wind:0.95,cd:2,lean:0.12,tint:0xa49c64,eye:0xffa03c,size:1.24,bloat:1},
   /* Week 2: keeps its distance and lobs acid that pools on the floor (zSpitTick); its throat sac glows on the windup, and a head shot then kills it outright */
   spit:{name:'Spitter',hp:'zSpiHp',spd:'zSpiSpd',dmg:'zSpiDmg',wind:0.5,cd:1.2,lean:-0.12,tint:0x86a07e,eye:0x9dff3c,size:1.02,spit:1},
+  /* Week 3: lean and long-armed; climbs tall cover and the arena walls and leaps down on you (zClTick) */
+  climb:{name:'Climber',hp:'zClHp',spd:'zClSpd',dmg:'zClDmg',wind:0.4,cd:0.9,lean:-0.38,tint:0x8a9490,eye:0xc8ff6a,size:1.04,climb:1},
   /* the Week 1 headliner: twice a person's height in riot plating; charges in straight lines (see zBossTick) */
   jugg:{name:'The Juggernaut',hp:'zJgHp',spd:'zJgSpd',dmg:'zJgDmg',wind:0.7,cd:1.6,lean:0.05,tint:0x59606a,eye:0xff3030,size:1.9,boss:1},
   /* the Week 2 headliner: a swollen Spitter queen (zMatriTick); splits into two daughters at 66% and again at half a daughter's health (z.gen 0-2, z.gs scales her) */
@@ -6992,6 +6994,7 @@ const ZLOOK={
   crawl:{shirt:[0xa09884,0x66758a,0x84684e],pants:[0x40454a],shoe:[0x3a3230],sleeve:0.7,shin:0.8,hair:1},
   bloat:{shirt:null,pants:[0x5c5640,0x4a5668],shoe:[0x3a3230],sleeve:0,shin:0.7,belly:1},
   spit:{shirt:[0x5a6a58,0x4a4e5c,0x6a5a4a],pants:[0x3a4038,0x4a4440],shoe:[0x2e2a28],sleeve:0.3,shin:0.6,hair:0},
+  climb:{shirt:[0x3c4648,0x4e4238,0x34404c],pants:[0x30343a,0x3e3a34],shoe:[0x26262a],sleeve:0,tank:1,shin:0.9,hair:0,ridge:1},
   jugg:{shirt:[0x30353e],pants:[0x2c3038],shoe:[0x1e2024],sleeve:1,shin:1,armor:0x7c8592,stripe:0xf07a22},
   matri:{shirt:null,pants:[0x3a4636,0x46403a],shoe:[0x2a2622],sleeve:0,shin:0.5,hair:0}};
 /* the body: a scratch rig of joints, each body part a little box of voxels ("pixels") carved to a shape: rounded limbs, a skull with
@@ -7297,7 +7300,7 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
   const T=zsFocus(zTargets());/* a scan-marked player draws the whole horde */ZB.distT-=dt;if(ZB.distT<=0||ZB.grid!==ZB.gridSeen){ZB.distT=0.25;ZB.gridSeen=ZB.grid;zField(T);}
   const L=ZB.list;
   for(const z of L){
-    if(z.st==='dead'){z.deadT+=dt;continue;}
+    if(z.st==='dead'){z.deadT+=dt;if((z.y||0)>0)zClFall(z,dt);continue;}
     if(z.st==='rise'){z.riseT-=dt;if(z.riseT<=0){z.st='walk';z.riseT=0;}continue;}
     const zdt=dt*chronoAt(z.x,z.z);
     if(z.zg){z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}continue;}
@@ -7309,6 +7312,7 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
       for(let i=0;i<ns;i++){const knx=z.x+sx/ns,knz=z.z+sz/ns;if(fr(knx,knz)){z.x=knx;z.z=knz;}else if(fr(knx,z.z)){z.x=knx;z.kvz*=0.25;}else if(fr(z.x,knz)){z.z=knz;z.kvx*=0.25;}else{z.kvx=0;z.kvz=0;break;}}
       z.x=clamp(z.x,-49,49);z.z=clamp(z.z,-19,19);const kd=Math.exp(-7*zdt);z.kvx*=kd;z.kvz*=kd;if(Math.hypot(z.kvx,z.kvz)<0.25){z.kvx=0;z.kvz=0;}}
     if(!ZTYPES[z.t].boss&&z.stun>0){z.stun=Math.max(0,z.stun-zdt);z.wind=0;z.sw=0;z.spd=0;z.vx=z.vz=0;z.atkK=Math.max(0,z.atkK-zdt*3);continue;}
+    if(ZTYPES[z.t].climb&&zClTick(z,T,zdt))continue;/* Week 3 Climber: on a wall, a top or in the air it runs its own moves */
     // nearest target
     let tg=null,td=1e9;for(const p of T){const d=hyp(p.x,p.z,z.x,z.z);if(d<td){td=d;tg=p;}}
     if(z.t==='jugg'&&zBossTick(z,tg,td,zdt))continue;
@@ -7341,7 +7345,7 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     const wl=Math.hypot(wx,wz);let dvx=0,dvz=0;if(want&&wl>0.01){dvx=wx/wl*spd;dvz=wz/wl*spd;}
     const acc=(z.y||0)>0.25&&z.t==='sprint'?1.5:z.t==='sprint'&&lb.legs===2?18:8;z.vx+=clamp(dvx-z.vx,-acc*zdt,acc*zdt);z.vz+=clamp(dvz-z.vz,-acc*zdt,acc*zdt);
     // keep apart from each other
-    for(const o of L){if(o===z||o.st==='dead')continue;const dx=z.x-o.x,dz=z.z-o.z,d=dx*dx+dz*dz;if(d<0.49&&d>1e-6){const k=(0.7-Math.sqrt(d))*4;z.vx+=dx*k*zdt*6;z.vz+=dz*k*zdt*6;}}
+    for(const o of L){if(o===z||o.st==='dead'||Math.abs((o.y||0)-(z.y||0))>0.8)continue;const dx=z.x-o.x,dz=z.z-o.z,d=dx*dx+dz*dz;if(d<0.49&&d>1e-6){const k=(0.7-Math.sqrt(d))*4;z.vx+=dx*k*zdt*6;z.vz+=dz*k*zdt*6;}}
     // and out of the players they are clawing at (stop inward motion and gently ease overlap without adding knockback velocity)
     if(tg&&td<0.75&&td>1e-3){const ux=(z.x-tg.x)/td,uz=(z.z-tg.z)/td,vn=z.vx*ux+z.vz*uz;if(vn<0){z.vx-=ux*vn;z.vz-=uz*vn;}}
     const nx=z.x+z.vx*zdt,nz=z.z+z.vz*zdt,inP=pourCell(z.x,z.z),inM=!inP&&!freeAt(z.x,z.z),fr=(x,y)=>freeAt(x,y)||(inP&&pourCell(x,y))||(inM&&!zPropAt(x,y,0.3,z.y));/* inM: on the margin round a prop (it closed on them): free to walk off it *//* caught on the channel floor when it closes: still free to walk out */
@@ -7363,7 +7367,7 @@ function zTick(dt){if(S&&S.phase==='over'&&ZB.list.length){zOverClear(dt);return
     else z.prog={x:z.x,z:z.z,t:0};
     z.groanT-=dt;if(z.groanT<=0){z.groanT=3+Math.random()*6;zGroan(z);}}
   // a hard pass so a crowd never stacks inside itself
-  for(let i=0;i<L.length;i++){const a=L[i];if(a.st==='dead')continue;for(let j=i+1;j<L.length;j++){const b=L[j];if(b.st==='dead')continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);
+  for(let i=0;i<L.length;i++){const a=L[i];if(a.st==='dead')continue;for(let j=i+1;j<L.length;j++){const b=L[j];if(b.st==='dead'||Math.abs((a.y||0)-(b.y||0))>0.8)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);
     if(d<0.55){const ux=d>1e-4?dx/d:Math.cos(a.seed),uz=d>1e-4?dz/d:Math.sin(a.seed),k=(0.55-d)/2;const ax=a.x+ux*k,az=a.z+uz*k,bx=b.x-ux*k,bz=b.z-uz*k;if(freeAt(ax,az)){a.x=ax;a.z=az;}if(freeAt(bx,bz)){b.x=bx;b.z=bz;}}}}
   // corpses go once they have dissolved
   for(let i=L.length-1;i>=0;i--)if(L[i].st==='dead'&&L[i].deadT>ZDIS0+ZDIS+0.1)L.splice(i,1);
@@ -7469,6 +7473,122 @@ function zSplit(z){for(let i=0;i<2;i++){const a=z.yaw+(i?1.3:-1.3),x=z.x-Math.si
    guests draw S.zac, moving globs on from the last packet. */
 const ZAC_G=14,ZAC_MAXP=16,ZAC_MAXG=12;
 function zSolidAt(x,y,z){for(const b of BOXES){if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&y>=(b.y0||0)&&y<=b.y1)return true;}return false;}
+/* ---------- Week 3: the Climber (Joe picked it 2026-12-13) ----------
+   Lean and long-armed. On the floor it hunts like a quick Shambler, but it goes up: at tall cover (1.4-3.6 m) or a spawn-room wall it
+   climbs onto the top and hunts along it, which is how it answers a player camping up on cover; near the arena's outer walls it
+   sometimes takes the wall route, climbing to CFG.zClHang and crawling along the wall toward you. From a wall or a top within
+   CFG.zClPR (1.5 m more from a wall) it crouches (CFG.zClWind) and leaps onto you: CFG.zClDrop damage and a short stagger (p.slT / p.slK slow your movement)
+   if it lands within 1.3 m. Any hit while it climbs or clings knocks it off; it lands winded (stun CFG.zClWinded). Host side.
+   z.cl: 0 floor, 1 climbing a face, 2 clinging to a wall, 3 on a top, 4 leaping, 5 falling. z.cb the box, z.cnx/z.cnz the face's
+   outward normal, z.cax/z.caz the anchor on the face, z.vy vertical speed. z.clW (cl 1-2) and z.clA (cl 4-5) drive the pose and ride
+   to guests in zPack (bits 24, 25; height in bits 26-30 at 0.25 m). */
+const ZCL_G=18;
+function zClOk(b,wall){if(!b||b.dyn||b.pane!=null||b.reactor||b.cage||b.kh||b.y1<=0.2)return false;
+  if(b.ci!=null&&S&&S.cover&&!(S.cover[b.ci]>0))return false;if(b.rgc&&!(b.rgc.hp>0))return false;
+  if(wall)return !!b.outer||b.y1>3.6;
+  return !b.outer&&b.y1>=1.4&&b.y1<=3.6&&Math.min(b.x1-b.x0,b.z1-b.z0)>=0.8;}
+/* the point on box b's side nearest (x,z), its outward normal (one axis) and the distance to it */
+function zClFace(x,z,b){const cx=clamp(x,b.x0,b.x1),cz=clamp(z,b.z0,b.z1),ox=x-cx,oz=z-cz;let nx=0,nz=0;
+  if(ox||oz){if(Math.abs(ox)>=Math.abs(oz))nx=ox>0?1:-1;else nz=oz>0?1:-1;}
+  else{const d=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],i=d.indexOf(Math.min(...d));nx=i===0?-1:i===1?1:0;nz=i===2?-1:i===3?1:0;}
+  return{x:nx?(nx>0?b.x1:b.x0):cx,z:nz?(nz>0?b.z1:b.z0):cz,nx,nz,d:Math.hypot(ox,oz),b};}
+function zClNear(z,r,wall){let best=null,bd=r;for(const b of BOXES){if(!zClOk(b,wall))continue;const f=zClFace(z.x,z.z,b);if(f.d<bd){bd=f.d;best=f;}}return best;}
+/* the floor or box top under (x,z) that a falling body at height y lands on */
+function zClGround(x,z,y){let g=0;for(const b of BOXES){if(b.outer||b.y1<=0.2||b.y1>y+0.05)continue;if(x>b.x0-0.05&&x<b.x1+0.05&&z>b.z0-0.05&&z<b.z1+0.05&&b.y1>g)g=b.y1;}return g;}
+function zClBoxUnder(x,z,y){for(const b of BOXES){if(b.outer||Math.abs(b.y1-y)>0.06)continue;if(x>b.x0-0.05&&x<b.x1+0.05&&z>b.z0-0.05&&z<b.z1+0.05)return b;}return null;}
+function zClTurn(z,x,q,dt,k){const fy=Math.atan2(-(x-z.x),-(q-z.z));let dy=fy-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=dt>0?clamp(dy,-k*dt,k*dt):dy;}
+function zClStart(z,f,mode){const b=f.b;z.cl=1;z.cb=b;z.cnx=f.nx;z.cnz=f.nz;z.cmode=mode;z.cax=f.x+f.nx*0.35;z.caz=f.z+f.nz*0.35;
+  z.vx=z.vz=z.vy=0;z.clT=0;z.wind=0;z.lp=0;z.wp=null;z.esc=null;z.clGo=null;
+  z.clTop=mode==='top'?b.y1:Math.max(1.6,Math.min(CFG.zClHang,b.y1-1.2));z.clW=true;z.clA=false;z.yaw=Math.atan2(f.nx,f.nz);zVoice(z,'zSnarl',1.25);}
+/* off the wall: knocked (a hit) or letting go */
+function zClDrop(z,knock){z.cl=5;z.vy=0;z.vx=(z.cnx||0)*1.4;z.vz=(z.cnz||0)*1.4;z.knock=!!knock;z.wind=0;z.lp=0;z.clW=false;z.clA=true;}
+function zClFall(z,dt){z.vy=(z.vy||0)-ZCL_G*dt;const ny=(z.y||0)+z.vy*dt,g=zClGround(z.x,z.z,z.y||0);z.y=ny<=g?g:ny;if(z.y<=g)z.vy=0;}
+/* a leap: ballistic onto the target's feet (a little ahead of where they move), or onto a floor point (hop off a top) */
+function zClLeap(z,tg,fx,fz){let tx,tz,ty;
+  if(tg){tx=tg.x+(tg.vx||0)*0.25;tz=tg.z+(tg.vz||0)*0.25;ty=tg.y||0;}else{tx=fx;tz=fz;ty=zClGround(fx,fz,z.y||0);}
+  const d=hyp(tx,tz,z.x,z.z),T=clamp(d/7,0.35,0.75);z.vx=(tx-z.x)/T;z.vz=(tz-z.z)/T;z.vy=(ty-(z.y||0)+0.5*ZCL_G*T*T)/T;
+  z.cl=4;z.lpHit=0;z.lp=0;z.wind=0;zClTurn(z,tx,tz,0,0);zVoice(z,'zSnarl',1.4);}
+function zClHit(z,p){z.lpHit=1;z.atkK=1;zHurt(p,Math.max(1,Math.round(CFG.zClDrop*[0.35,0.6,1][zLimbs(z).arms])),z);
+  if(p.st==='alive'){p.slT=zClk()+CFG.zClStag;p.slK=0.45;}zSwipeSound(z,true);}
+function zClLand(z,T){const gy=z.y||0;
+  if(z.cl===4&&!z.lpHit)for(const p of T){if(p.echo||p.st!=='alive')continue;if(hyp(p.x,p.z,z.x,z.z)<1.3&&Math.abs((p.y||0)-gy)<1){zClHit(z,p);break;}}
+  for(let i=0;i<8;i++){const a=Math.random()*6.283;zPix(z.x+Math.cos(a)*0.3,gy+0.05,z.z+Math.sin(a)*0.3,Math.cos(a)*1.6,0.6+Math.random(),Math.sin(a)*1.6,0.45,0.42,0.38,0.25,false,0.4);}
+  const b=gy>0.2?zClBoxUnder(z.x,z.z,gy):null;
+  if(b&&zClOk(b,false)){z.cl=3;z.cb=b;z.clT=0;z.y=b.y1;}
+  else{z.cl=0;z.y=0;z.cb=null;if(!freeAt(z.x,z.z)){const c=nearestFree(...cellOf(z.x,z.z));z.x=c[0]-50+0.5;z.z=c[1]-20+0.5;}}
+  if(z.knock){z.knock=0;z.stun=CFG.zClWinded;}
+  z.vx=z.vz=z.vy=0;z.clCd=z.clHop?6:3;z.clHop=0;z.prog={x:z.x,z:z.z,t:0};z.wp=null;}
+/* where to go up: a wall or a top close enough to you to leap from (its side nearest you within CFG.zClPR), on the way, and
+   reachable in a straight line; the nearest such spot to the Climber, or null */
+function zClPick(z,tg,td){let best=null,bd=td+2;
+  for(const b of BOXES){const wall=zClOk(b,true),top=!wall&&zClOk(b,false);if(!wall&&!top)continue;
+    if(b===z.clNo&&zClk()<(z.clNoT||0))continue;const ft=zClFace(tg.x,tg.z,b);if(ft.d<1.2||ft.d>CFG.zClPR)continue;
+    const f=zClFace(z.x,z.z,b),c=hyp(ft.x,ft.z,z.x,z.z);if(c>=bd)continue;
+    const p=ft.nx===f.nx&&ft.nz===f.nz?ft:f,cc=nearestFree(...cellOf(p.x+p.nx*0.9,p.z+p.nz*0.9)),wx=cc[0]-50+0.5,wz=cc[1]-20+0.5;
+    if(hyp(wx,wz,p.x,p.z)>1.6||!segClear(z.x,z.z,wx,wz))continue;bd=c;best={b,wx,wz,t:5,mode:wall?'wall':'top'};}
+  return best;}
+/* walk to the wall it picked (the wall route), then climb */
+function zClWalk(z,dt){const g=z.clGo;g.t-=dt;const dx=g.wx-z.x,dz=g.wz-z.z,d=Math.hypot(dx,dz);
+  if(d<0.45){z.clGo=null;const f=zClFace(z.x,z.z,g.b);zClStart(z,f,g.mode);return true;}
+  if(g.t<=0){z.clGo=null;z.clCd=2;return false;}
+  const s=zStat(z,'spd')*(z.slow>0?0.35:1),nx=z.x+dx/d*s*dt,nz=z.z+dz/d*s*dt;
+  if(!freeAt(nx,nz)){z.clGo=null;z.clCd=2;return false;}
+  z.x=nx;z.z=nz;z.vx=dx/d*s;z.vz=dz/d*s;z.spd=s;zClTurn(z,g.wx,g.wz,dt,8);return true;}
+function zClTick(z,T,dt){const cl=z.cl|0;z.clW=cl===1||cl===2;z.clA=cl===4||cl===5;z.atkK=Math.max(0,z.atkK-dt*3);
+  let tg=null,td=1e9;for(const p of T){if(p.echo)continue;const d=hyp(p.x,p.z,z.x,z.z);if(d<td){td=d;tg=p;}}
+  z.clCd=Math.max(0,(z.clCd||0)-dt);
+  if(!cl){/* on the floor: go up? */
+    if(!tg||!ZB.hunt||zLimbs(z).legs<2)return false;
+    const pb=zPerch(tg);/* you're camping up on cover: climb it rather than claw it */
+    if(pb&&zClOk(pb,false)){const f=zClFace(z.x,z.z,pb);if(f.d<1.9){zClStart(z,f,'top');return true;}return false;}
+    if(z.clGo)return zClWalk(z,dt);
+    if(z.wind>0||z.clCd>0)return false;
+    z.clCd=0.8+Math.random()*0.8;if(td<4||td>20||Math.random()>CFG.zClWall)return false;
+    const f=zClPick(z,tg,td);if(f){z.clGo=f;return zClWalk(z,dt);}
+    return false;}
+  z.spd=0;
+  const b=z.cb,live=b&&(cl>=4||zClOk(b,z.cmode==='wall'&&cl!==3));
+  if(cl<=3&&!live){zClDrop(z,false);return true;}
+  if(cl===1){/* climbing the face */const k=Math.min(1,dt*10);z.x+=(z.cax-z.x)*k;z.z+=(z.caz-z.z)*k;
+    if(z.cmode==='top')z.clTop=b.y1;z.y=Math.min(z.clTop,(z.y||0)+CFG.zClUp*dt);z.spd=CFG.zClUp;z.yaw=Math.atan2(z.cnx,z.cnz);
+    if(z.y>=z.clTop-1e-3){if(z.cmode==='top'){z.cl=3;z.x=clamp(z.x-z.cnx*0.75,b.x0+0.2,b.x1-0.2);z.z=clamp(z.z-z.cnz*0.75,b.z0+0.2,b.z1-0.2);z.y=b.y1;z.clT=0;}else{z.cl=2;z.clT=0;}}
+    return true;}
+  if(cl===2){/* on the wall: crawl along it toward you, then leap */z.clT+=dt;z.yaw=Math.atan2(z.cnx,z.cnz);
+    if(z.wind>0){z.wind-=dt;if(z.wind<=0){if(tg)zClLeap(z,tg);else zClDrop(z,false);}return true;}
+    if(!tg||!ZB.hunt){if(z.clT>3)zClDrop(z,false);return true;}
+    const tx=-z.cnz,tz=z.cnx,s=(tg.x-z.x)*tx+(tg.z-z.z)*tz,mv=clamp(s,-1,1)*CFG.zClCrawl*dt;
+    const lo=z.cnx?Math.max(b.z0+0.4,-19.2):Math.max(b.x0+0.4,-49.2),hi=z.cnx?Math.min(b.z1-0.4,19.2):Math.min(b.x1-0.4,49.2);
+    if(z.cnx)z.z=clamp(z.z+tz*mv,lo,hi);else z.x=clamp(z.x+tx*mv,lo,hi);z.spd=Math.abs(mv)/Math.max(dt,1e-4);
+    if(td<CFG.zClPR+1.5&&losPts(z.x,z.y+0.9,z.z,tg.x,(tg.y||0)+1.2,tg.z)){z.wind=CFG.zClWind;z.lp=1;z.atkN=(z.atkN|0)+1;zVoice(z,'zSnarl',1.3);}
+    else{z.clFar=td>22?(z.clFar||0)+dt:0;if(z.clT>12||z.clFar>2)zClDrop(z,false);}
+    return true;}
+  if(cl===3){/* on a top: hunt along it, swing at you up here, leap down at you, or hop off */
+    z.y=b.y1;
+    if(z.wind>0){z.wind-=dt;if(z.wind<=0){if(z.lp){if(tg)zClLeap(z,tg);}else{z.atkK=1;z.cd=ZTYPES[z.t].cd;let hit=false;
+      if(tg&&td<CFG.zReach+0.6&&Math.abs((tg.y||0)-z.y)<1.2){zHurt(tg,Math.round(zStat(z,'dmg')*[0.35,0.6,1][zLimbs(z).arms]),z);hit=true;}zSwipeSound(z,hit);}}
+      return true;}
+    if(!tg||!ZB.hunt)return true;
+    const ty=tg.y||0,up=Math.abs(ty-b.y1)<0.4&&tg.x>b.x0-0.4&&tg.x<b.x1+0.4&&tg.z>b.z0-0.4&&tg.z<b.z1+0.4;
+    if(up){if(td<CFG.zReach+0.3){if(z.cd<=0){z.wind=ZTYPES[z.t].wind;z.lp=0;z.atkN=(z.atkN|0)+1;zVoice(z,'zSnarl',0.9);}zClTurn(z,tg.x,tg.z,dt,8);return true;}}
+    else if(td<CFG.zClPR+1&&ty<b.y1-0.5&&losPts(z.x,z.y+1,z.z,tg.x,ty+1.2,tg.z)){z.wind=CFG.zClWind;z.lp=1;z.atkN=(z.atkN|0)+1;zVoice(z,'zSnarl',1.3);zClTurn(z,tg.x,tg.z,0,0);return true;}
+    else{z.clT+=dt;if(z.clT>2.5){/* nobody up here: hop off toward you */const l=td||1,ux=(tg.x-z.x)/l,uz=(tg.z-z.z)/l;let k=0.3;
+      while(k<8&&z.x+ux*k>b.x0-0.05&&z.x+ux*k<b.x1+0.05&&z.z+uz*k>b.z0-0.05&&z.z+uz*k<b.z1+0.05)k+=0.25;k+=1.1;
+      let fx=clamp(z.x+ux*k,-48.5,48.5),fz=clamp(z.z+uz*k,-18.5,18.5);if(!freeAt(fx,fz)){const c=nearestFree(...cellOf(fx,fz));fx=c[0]-50+0.5;fz=c[1]-20+0.5;}
+      zClLeap(z,null,fx,fz);z.clHop=1;z.clNo=b;z.clNoT=zClk()+12;return true;}}
+    const s=zStat(z,'spd')*(z.slow>0?0.35:1),dx=tg.x-z.x,dz=tg.z-z.z,l=Math.hypot(dx,dz)||1;
+    z.x=clamp(z.x+dx/l*s*dt,b.x0+0.2,b.x1-0.2);z.z=clamp(z.z+dz/l*s*dt,b.z0+0.2,b.z1-0.2);z.spd=s;zClTurn(z,tg.x,tg.z,dt,8);
+    return true;}
+  /* in the air: a leap (cl 4) or a fall (cl 5) */
+  z.vy-=ZCL_G*dt;const y0=z.y||0,ny=y0+z.vy*dt;let nx=z.x+z.vx*dt,nz=z.z+z.vz*dt;
+  if(zSolidAt(nx,Math.max(ny,y0)+0.5,nz)){nx=z.x;nz=z.z;z.vx=0;z.vz=0;}
+  z.x=clamp(nx,-49.6,49.6);z.z=clamp(nz,-19.6,19.6);z.spd=0;
+  if(cl===4&&!z.lpHit&&z.vy<2)for(const p of T){if(p.echo||p.st!=='alive')continue;if(hyp(p.x,p.z,z.x,z.z)<0.9&&Math.abs((p.y||0)+0.9-(ny+0.8))<1.1){zClHit(z,p);break;}}
+  const g=zClGround(z.x,z.z,y0);if(ny<=g&&z.vy<=0){z.y=g;zClLand(z,T);}else z.y=ny;
+  return true;}
+/* Sandbox: one already up on the arena wall nearest you, a few metres along */
+function zClOnWall(){const sg=me.z>=0?1:-1,x=clamp(me.x+5,-45,45),o=zSpawn('climb',x,sg*18.5,0,ZB.as==='el'||ZB.as==='sh'||ZB.as==='sp',ZB.as==='sh'||ZB.as==='sp'?ZB.as:null);if(!o)return;
+  o.st='walk';o.riseT=0;const b=BOXES.find(q=>q.outer&&q.x1-q.x0>50&&(q.z0+q.z1)*sg>0);if(!b)return;
+  const f=zClFace(x,sg*18.5,b);zClStart(o,f,'wall');o.x=o.cax;o.z=o.caz;o.y=o.clTop;o.cl=2;}
 function zSpitTick(z,tg,td,dt){z.scd=(z.scd==null?1+Math.random()*1.5:z.scd)-dt;z.hold=0;
   if(!tg||!ZB.hunt){z.sw=0;return false;}
   if(z.sw>0){z.sw-=dt;z.vx*=0.8;z.vz*=0.8;const fy=Math.atan2(-(tg.x-z.x),-(tg.z-z.z));let dy=fy-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=clamp(dy,-6*dt,6*dt);
@@ -7631,7 +7751,7 @@ function zKill(z,head,by,remote){z.hp=0;z.st='dead';z.deadT=0;z.wind=0;z.fallDir
   if(z.t==='matri'&&(z.gen|0)<2&&!remote&&!zGuest())zMatriSplit(z);
   if(ZTYPES[z.t].bloat)zBurst(z,by);else if(head)zHeadPop(z);else zVoice(z,'zDie',0.9);}/* no "X down" text for Revenants (Joe): the kill cue and hitmarker say it */
 /* one shooter's hits on one Revenant this shot (by: the player who fired; numbers and the kill call only show for your own) */
-function zApply(z,e,by,pred){if(z.st==='dead')return false;const boss=!!ZTYPES[z.t].boss,l=Math.hypot(e.dx,e.dz)||1,ux=e.dx/l,uz=e.dz/l;
+function zApply(z,e,by,pred){if(z.st==='dead')return false;if(ZTYPES[z.t].climb&&!pred&&!zGuest()&&(z.cl===1||z.cl===2))zClDrop(z,true);const boss=!!ZTYPES[z.t].boss,l=Math.hypot(e.dx,e.dz)||1,ux=e.dx/l,uz=e.dz/l;
     // run cards (Heavy Rounds, Hollow Points) and the Juggernaut's plating: 30% from the front, 160% in the back
     if(S&&S.mode==='zr'){const hv=(by&&by.st==='down'?zrV(by,'lb')||1:1)*(1+zrV(by,'hv'))*[1,1.05,1.15][zrSet(by,'arm')]*zrSwDmg(by)*(zrHas(by,'ex')?1.4:1)*(z.elite?1+zrV(by,'os'):1)*(z.reg.torso.hp<z.reg.torso.max?1+zrV(by,'wp'):1)*((z.mk||0)>zClk()?1.4:1),hp=1+zrV(by,'hp');let pl=1;
       // Overwatch: every 8 s your next hit marks the Revenant (host side)
@@ -7712,7 +7832,7 @@ const ZATK={
   swell:{a:{sx:1.25,sz:1.1,ex:0.4,sp:0.22,hd:0.25,ln:-0.08},h:{sx:2.5,sz:1.3,ex:0.2,sp:0.3,hd:0.5,ln:0}},
   pounce:{a:{sx:3.35,ex:0.9,ox:2.3,oe:0.2,rx:0.38,ln:-0.12,ry:0.08},h:{sx:2.55,ex:0.1,ox:2.6,oe:0.3,rx:-0.08,ln:0.45,ry:0}}};
 function zAtkStyle(z,crawl){const t=z.t,n=z.atkN|0;if(crawl)return 'pounce';
-  return t==='sham'?(n%2?'maul':'rake'):t==='sprint'?'slash':t==='bloat'?'swell':t==='jugg'?'hammer':t==='matri'?'sweep':'rake';}
+  return t==='sham'?(n%2?'maul':'rake'):t==='sprint'||t==='climb'?'slash':t==='bloat'?'swell':t==='jugg'?'hammer':t==='matri'?'sweep':'rake';}
 function zAtkArm(z,st){const n=z.atkN|0,alt=st==='slash'?n%2:st==='rake'?(n>>1)%2:0;return z.reg.armR.gone?0:z.reg.armL.gone?1:alt?0:1;}/* 1 = right arm */
 /* your screen when a swing lands: claw strokes along the swing (the Revenant's right arm sweeps left to right across your view) */
 const ZCLAW={rake:[32,0,1],slash:[10,0,1],maul:[72,0,1.05],hammer:[84,0,1.35],sweep:[4,0,1.15],pounce:[-48,22,0.9],swell:null};
@@ -7760,7 +7880,7 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
   R.root.position.set(z.x,z.y||0,z.z);R.root.rotation.set(0,z.yaw,0);R.root.scale.setScalar(s);
   R.model.position.set(0,0,0);/* rising: built bottom-up under a scan line in zRender (same look as cover rebuilding) */R.model.rotation.set(0,0,0);
   const sprint=(z.t==='sprint'||z.chg>0)&&!limp,fl=z.flinch,flH=z.flReg==='head'?fl:0,flA=z.flReg&&z.flReg.startsWith('arm')?fl*(z.flSide||1):0,flL=z.flReg&&z.flReg.startsWith('leg')?fl:0;
-  const stun=z.stun>0?1:0,chW=z.chW>0?1:0,chg=z.chg>0?1:0,cry=clamp((z.cryA||0)/0.7,0,1),wall=clamp((z.wallA||0)/0.6,0,1),air=(z.y||0)>0.15&&z.st!=='dead';
+  const stun=z.stun>0?1:0,chW=z.chW>0?1:0,chg=z.chg>0?1:0,cry=clamp((z.cryA||0)/0.7,0,1),wall=clamp((z.wallA||0)/0.6,0,1),air=(T.climb?!!z.clA:(z.y||0)>0.15)&&z.st!=='dead';
   const wind=z.wind>0?1-z.wind/T.wind:0,armless=lb.arms===0&&(z.wind>0||z.atkK>0)&&!T.bloat;
   R.hips.rotation.set(0,Math.sin(ph)*0.12*sw,Math.sin(ph)*0.07*sw+Math.sin(z.seed)*0.05);
   R.hips.position.y=0.95-Math.abs(Math.sin(ph))*0.04*sw-(sprint?0.06:0)-chW*0.14-stun*0.16-flL*0.1;
@@ -7805,7 +7925,15 @@ function zPose(z,dt){const R=ZR,T=ZTYPES[z.t],s=zSize(z),lb=zLimbs(z),crawl=lb.l
   // no legs: face down, dragging itself along with its arms
   if(crawl){R.model.rotation.x=-1.32;R.model.position.z+=1.05;R.model.position.y+=-0.05;R.spine.rotation.set(0.15+fl*0.2,Math.sin(ph)*0.15,0);R.head.rotation.set(0.85,Math.sin(z.seed*3+ck)*0.2,0);
     for(let i=0;i<2;i++){const A=R.sh[i],p=ph+(i?Math.PI:0);A.s.rotation.set(2.75+Math.sin(p)*0.45,0,(i?1:-1)*0.25);A.e.rotation.set(0.35-Math.cos(p)*0.3,0,0);}}
-  if(z.st!=='dead'&&!chg&&!stun&&!chW&&lb.arms>0&&(z.wind>0||z.atkK>0))zAtkPose(z,R,T,lb,crawl,s);
+  for(const A of R.sh)A.s.scale.set(1,T.climb?1.22:1,1);/* the Climber's long arms */
+  if(T.climb&&z.st!=='dead'&&!crawl){const lp=z.lp&&z.wind>0?clamp(1-z.wind/CFG.zClWind,0,1):0;
+    if(z.clW){/* on the wall, facing it: arms reaching up the face, knees tucked, climbing hand over hand while it moves */
+      const mv=z.spd>0.1?1:0.2,cp=ck*5.5+z.seed;R.spine.rotation.x=0.3-lp*0.35;R.hips.position.y=0.95-lp*0.12;R.head.rotation.x=-0.5;
+      for(let i=0;i<2;i++){const sg=i?1:-1,s1=Math.sin(cp+(i?Math.PI:0))*mv;R.sh[i].s.rotation.set(2.7+s1*0.35-lp*0.5,0,sg*0.32);R.sh[i].e.rotation.set(0.45+lp*0.7,0,0);
+        R.lg[i].h.rotation.set(0.85-s1*0.3+lp*0.35,0,sg*0.28);R.lg[i].k.rotation.set(-1.25-lp*0.45,0,0);}}
+    else if(lp>0){/* crouching to leap down from a top */R.hips.position.y-=0.3*lp;R.spine.rotation.x+=0.55*lp;R.head.rotation.x-=0.4*lp;
+      for(let i=0;i<2;i++){R.sh[i].s.rotation.set(-0.5*lp,0,(i?1:-1)*0.4);R.sh[i].e.rotation.set(0.6*lp,0,0);R.lg[i].h.rotation.set(0.8*lp,0,0);R.lg[i].k.rotation.set(-1.4*lp,0,0);}}}
+  if(z.st!=='dead'&&!chg&&!stun&&!chW&&lb.arms>0&&(z.wind>0||z.atkK>0)&&!(T.climb&&(z.lp||z.clW||z.clA)))zAtkPose(z,R,T,lb,crawl,s);
   if(z.st==='dead'){const k=Math.min(1,z.deadT/0.45),e=k*k,bnc=z.deadT>0.42&&z.deadT<0.62?Math.sin((z.deadT-0.42)/0.2*Math.PI)*0.05:0;
     if(crawl){R.model.rotation.x=-1.32-e*0.22;R.head.rotation.x=0.85*(1-e);}
     else{R.model.rotation.set((z.fallBack?1:-1)*(e*Math.PI/2-bnc),0,z.fallDir*e*0.3);R.model.position.y=e*0.12+bnc*0.4;
@@ -7892,7 +8020,7 @@ function zRender(dt){
 function zSpawnAhead(t){const sp=rgSpot();const yaw=Math.atan2(-(me.x-sp.x),-(me.z-sp.z));const a=ZB.as||'';return zSpawn(t,sp.x,sp.z,yaw,a==='el',a==='sh'||a==='sp'?a:null);}
 /* spawn one of each Revenant type (plus a Shielded armored elite) in a neat gallery facing the firing line for testing */
 function zLineup(){const X=RG_START.x,Z=RG_START.z,a=ZB.as||'',el=a==='el',mod=a==='sh'||a==='sp'?a:null;
-  const rows=[['crawl',X+11,-8],['sham',X+12,-5],['sprint',X+12,-2],['spit',X+12,1],['bloat',X+12,4],['sham',X+17,-9,'sh'],['jugg',X+17,-4],['matri',X+17,1.5]];
+  const rows=[['crawl',X+11,-8],['sham',X+12,-5],['sprint',X+12,-2],['spit',X+12,1],['climb',X+11,7],['bloat',X+12,4],['sham',X+17,-9,'sh'],['jugg',X+17,-4],['matri',X+17,1.5]];
   for(const [t,x,z,fm] of rows){const boss=!!ZTYPES[t].boss,yaw=Math.atan2(-(X-x),-(Z-z)),m=fm||(boss?null:mod),o=zSpawn(t,x,z,yaw,boss?false:el||!!m,m);
     if(o&&t==='matri'){o.gen=0;o.gs=1;}}
   ZB.rbMax=0;rgUI();}
@@ -7900,7 +8028,7 @@ function zHorde(){for(let i=0;i<ZB.horde;i++)zHordeOne();}
 function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
   const alive=ZB.list.filter(z=>z.st!=='dead').length;
   el.append(mk('div','note',`Spawned where props go (Place and Distance above), or as a horde rising at the far end. ${alive} up, ${ZB.kills} dropped.`));
-  const b=mk('div','btns');ab('Shambler',()=>zSpawnAhead('sham'),b);ab('Sprinter',()=>zSpawnAhead('sprint'),b);ab('Crawler',()=>zSpawnAhead('crawl'),b);ab('Bloater',()=>zSpawnAhead('bloat'),b);ab('Spitter',()=>zSpawnAhead('spit'),b);
+  const b=mk('div','btns');ab('Shambler',()=>zSpawnAhead('sham'),b);ab('Sprinter',()=>zSpawnAhead('sprint'),b);ab('Crawler',()=>zSpawnAhead('crawl'),b);ab('Bloater',()=>zSpawnAhead('bloat'),b);ab('Spitter',()=>zSpawnAhead('spit'),b);ab('Climber',()=>zSpawnAhead('climb'),b);ab('Climber on the wall',()=>{zClOnWall();rgUI();},b);
   ab('The Juggernaut',()=>{const a=ZB.as;ZB.as='';zSpawnAhead('jugg');ZB.as=a;ZB.rbMax=0;rgUI();},b);
   ab('The Matriarch',()=>{const a=ZB.as;ZB.as='';const m=zSpawnAhead('matri');ZB.as=a;if(m){m.gen=0;m.gs=1;ZB.rbMax=0;}rgUI();},b);
   ab('All types',()=>{zClear();zLineup();},b);ab(`Horde of ${ZB.horde}`,()=>{zHorde();rgUI();},b);
@@ -7916,7 +8044,7 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
     ds.value=String(zDifI());ds.addEventListener('change',()=>{ZB.dif=+ds.value;});dl.append(ds);el.append(dl);}
   devKnob(el,'Horde size',1,ZB.cap,1,()=>ZB.horde,v=>{ZB.horde=v;},10);
   for(const [k,t,lo,hi,st] of [['zShHp','Shambler health',1,500,1],['zShSpd','Shambler speed (m/s)',0.3,6,0.1],['zShDmg','Shambler hit damage',0,100,1],
-    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zPropK','Prop clawing (x hit damage) when you stand out of reach on cover',0,5,0.1],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
+    ['zSpHp','Sprinter health',1,500,1],['zSpSpd','Sprinter speed (m/s)',1,12,0.1],['zSpDmg','Sprinter hit damage',0,100,1],['zSpiHp','Spitter health',1,500,1],['zClHp','Climber health',1,500,1],['zClSpd','Climber speed on the floor (m/s)',0.5,10,0.1],['zClDrop','Climber leap damage',0,100,1],['zClPR','Climber leaps from (m away)',1,10,0.1],['zClHang','Climber clings this high on walls (m)',1.6,6,0.1],['zClUp','Climber climbing speed (m/s)',0.5,8,0.1],['zClWall','Climber goes up a wall or cover near you (0 never, 1 often)',0,1,0.05],['zClStag','Climber landing stagger (s)',0,3,0.1],['zSpiGlob','Spitter acid hit',0,100,1],['zAcidDps','Acid pool damage per second',0,60,1],['zSpiCd','Spitter seconds between throws',0.5,10,0.1],['zShieldHp','Shielded elite shell',0,500,5],['zPropK','Prop clawing (x hit damage) when you stand out of reach on cover',0,5,0.1],['zMaHp','Matriarch health (all copies)',100,8000,50],['zMaRegrow','Matriarch copy regrows after (s)',3,60,1],['zMaWallCd','Matriarch acid wall every (s)',2,60,0.5],['zMaWallT','Acid wall lasts (s)',1,30,0.5],['zMaWallDps','Acid wall burn (per s)',0,200,1],['zMaWallHit','Acid wall rising splash',0,100,1],['zReach','Reach (m)',0.6,3,0.05]])
     devKnob(el,t,lo,hi,st,()=>CFG[k],v=>{CFG[k]=v;sbSave();},CFG0[k]);
   el.append(mk('div','note','Health is split over head (75%), body (100%), arms (45% each) and legs (60% each); a head or body at zero kills, a limb at zero falls off. Health and damage apply to the next ones spawned; speed and reach apply at once. "You take no damage" on the Rules tab keeps them from dropping you.'));}
 
@@ -8129,7 +8257,7 @@ function zrAct(k){return !!S&&S.mode==='zr'&&!!S.zr&&S.zr.act===k;}
 function zrSet(p,h){let n=0;if(p&&p.cards)for(const id of new Set(p.cards))if(ZCARDS[id]&&ZCARDS[id].h===h)n++;return n>=3?2:n>=2?1:0;}/* distinct cards: levels don't count twice */
 function zrMySet(h){if(!S||S.mode!=='zr')return 0;const s=mySlot();return s>=0?zrSet(S.players[s],h):0;}
 const ZFV={kill:1,head:1,multi:3,rev:15,revHot:10,wave:15,surge:30,boss:100};
-const ZTK=['sham','sprint','crawl','bloat','jugg','spit','matri'];/* append only: online packets name types by index */
+const ZTK=['sham','sprint','crawl','bloat','jugg','spit','matri','climb'];/* append only: online packets name types by index */
 function zOn(){return rgOn()||!!(S&&S.mode==='zr')||!!(!S&&DIO.on&&DIO.zr);}
 function zClk(){return S?S.clock:DIO.t;}
 function zrHas(p,k){return !!(p&&p.cards&&p.cards.includes(k));}
@@ -8448,9 +8576,9 @@ function zBossTick(z,tg,td,dt){if(!ZB.hunt){z.chW=0;z.chg=0;z.stun=Math.max(0,(z
 /* the Revenant it should shoot: the nearest one it can see, Bloaters first while they are still far enough away to pop safely */
 function zrBotTgt(b){let best=null,bs=1e9;const ey=b.y+1.5;
   for(const z of ZB.list){if(z.st!=='walk')continue;const d=hyp(b.x,b.z,z.x,z.z);if(d>42)continue;const low=!zLimbs(z).legs;
-    const sc=d-(ZTYPES[z.t].bloat&&d>CFG.zBlR+2?10:0)-(z.t==='sprint'?3:0)-(z.t==='spit'?5:0);if(sc>=bs)continue;
-    if(!losPts(b.x,ey,b.z,z.x,low?0.3:1.2,z.z))continue;bs=sc;best=z;}
-  if(!best)return null;const m=botMem[b.s],o=m.zt||(m.zt={});o.x=best.x;o.z=best.z;o.y=zLimbs(best).legs?0:-1;o.st='alive';o.s='z'+best.id;o.zr=best;return o;}
+    const sc=d-(ZTYPES[z.t].bloat&&d>CFG.zBlR+2?10:0)-(z.t==='sprint'?3:0)-(z.t==='spit'?5:0)-((z.y||0)>0.5?4:0);if(sc>=bs)continue;/* it watches the walls: a Climber up high goes first */
+    if(!losPts(b.x,ey,b.z,z.x,(z.y||0)+(low?0.3:1.2),z.z))continue;bs=sc;best=z;}
+  if(!best)return null;const m=botMem[b.s],o=m.zt||(m.zt={});o.x=best.x;o.z=best.z;o.y=zLimbs(best).legs?(best.y||0):-1;o.st='alive';o.s='z'+best.id;o.zr=best;return o;}
 /* where it walks: to a downed partner (unless a Revenant is right on top of it), back to a partner it has drifted from,
    or, alone, toward the horde while keeping its distance */
 function zrBotGoal(b,mate,tgt){
@@ -8483,7 +8611,7 @@ const ZLOST=['head','armL','armR','legL','legR'];
 function zGuest(){return net.mode==='online'&&!net.host;}
 function zHitLog(z,h,by){if(!(net.mode==='online'&&net.host))return;const L=ZB.hlog||(ZB.hlog=[]);if(L.length<48)L.push([z.id,h.p,+h.lx.toFixed(2),+h.ly.toFixed(2),+h.lz.toFixed(2),Math.round(h.dmg),by?by.s:-1]);}
 function zPack(withHits){const out=[];
-  for(const z of ZB.list){if(z.st==='dead'&&z.deadT>1.5)continue;let b=z.st==='rise'?0:z.st==='dead'?2:1;if(z.wind>0)b|=4;if(z.headKill)b|=8;if(z.fallBack)b|=16;if(z.elite)b|=1024;if(z.chg>0)b|=2048;if(z.chW>0)b|=4096;if(z.sw>0)b|=8192;if(z.shield>0)b|=16384;if(z.mod==='sp')b|=32768;if(z.mod==='sh')b|=65536;if(z.gen)b|=131072*z.gen;if(z.stun>0)b|=524288;if(z.cryA>0)b|=1048576;if(z.wallA>0)b|=2097152;if((z.y||0)>0.25)b|=4194304;if(z.burnT>0)b|=8388608;
+  for(const z of ZB.list){if(z.st==='dead'&&z.deadT>1.5)continue;let b=z.st==='rise'?0:z.st==='dead'?2:1;if(z.wind>0)b|=4;if(z.headKill)b|=8;if(z.fallBack)b|=16;if(z.elite)b|=1024;if(z.chg>0)b|=2048;if(z.chW>0)b|=4096;if(z.sw>0)b|=8192;if(z.shield>0)b|=16384;if(z.mod==='sp')b|=32768;if(z.mod==='sh')b|=65536;if(z.gen)b|=131072*z.gen;if(z.stun>0)b|=524288;if(z.cryA>0)b|=1048576;if(z.wallA>0)b|=2097152;if((z.y||0)>0.25)b|=4194304;if(z.burnT>0)b|=8388608;if(ZTYPES[z.t].climb){if(z.clW)b|=16777216;if(z.clA)b|=33554432;b+=Math.min(31,Math.max(0,Math.round((z.y||0)*4)))*67108864;}
     ZLOST.forEach((r,i)=>{if(z.reg[r].gone)b|=32<<i;});const e=[z.id,ZTK.indexOf(z.t),Math.round(z.x*10),Math.round(z.z*10),Math.round(z.yaw*100),b];if(b&2&&z.ks>=0)e.push(z.ks);out.push(e);}
   return out;}
 /* a guest: bring the local copies in line with the host's list */
@@ -8492,9 +8620,9 @@ function zSync(zv,zh){ZB.zacAt=performance.now();if(!Array.isArray(zv))return;co
     const x=xi/10,zz=zi/10,yaw=yi/100,st=b&3;
     if(!z){if(st===2)continue;/* never saw it alive: nothing to show */z=zSpawn(t,x,zz,yaw,!!(b&1024),b&32768?'sp':b&65536?'sh':null,id);if(!z)continue;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldStrip(z);}if(t==='matri'){z.gen=(b>>17)&3;z.gs=ZMGS[z.gen];if(z.gen>=2&&ZR.PI.crown!=null){const q=ZR.PI.crown;z.cnt[q]=0;z.vox[q].fill(0);z.vd[q]=1;}}z.x=x;z.z=zz;byId.set(id,z);if(st===1){z.st='walk';z.riseT=0;}}
     if((b&1024)&&!z.elite&&z.st!=='dead')zMutate(z,true);
-    z.tx=x;z.tz=zz;z.tyaw=yaw;z.netT=0;z.chg=b&2048?1:0;z.chW=b&4096?1:0;z.sw=b&8192?1:0;z.stun=b&524288?1:0;z.airG=!!(b&4194304);z.burn=!!(b&8388608);if(b&1048576&&!(z.cryA>0))z.cryA=0.7;if(b&2097152&&!(z.wallA>0))z.wallA=0.6;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldBreak(z);}
+    z.tx=x;z.tz=zz;z.tyaw=yaw;z.netT=0;z.chg=b&2048?1:0;z.chW=b&4096?1:0;z.sw=b&8192?1:0;z.stun=b&524288?1:0;z.airG=!!(b&4194304);z.burn=!!(b&8388608);if(ZTYPES[t].climb){z.ty=(Math.floor(b/67108864)&31)/4;z.clW=!!(b&16777216);z.clA=!!(b&33554432);if(z.netY==null){z.netY=1;z.y=z.ty;}}if(b&1048576&&!(z.cryA>0))z.cryA=0.7;if(b&2097152&&!(z.wallA>0))z.wallA=0.6;if(!(b&16384)&&z.shield>0){z.shield=0;zShieldBreak(z);}
     if(st===1&&z.st==='rise'){z.st='walk';z.riseT=0;}
-    if(z.st!=='dead'){const w=!!(b&4);if(w&&!(z.wind>0)){z.wind=ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;}if(!w&&z.wind>0){z.wind=0;z.atkK=1;}}
+    if(z.st!=='dead'){const w=!!(b&4);if(w&&!(z.wind>0)){z.lp=ZTYPES[z.t].climb&&(z.clW||(z.ty||0)>0.3)?1:0;z.wind=z.lp?CFG.zClWind:ZTYPES[z.t].wind;z.atkN=(z.atkN|0)+1;}if(!w&&z.wind>0){z.wind=0;z.atkK=1;}}
     if(z.posed)ZLOST.forEach((r,i)=>{if(b&(32<<i)&&!z.reg[r].gone)zSever(z,r,0,0);});
     if(st===2&&z.st!=='dead'){z.fallBack=!!(b&16);zKill(z,!!(b&8),e.length>6?S.players[e[6]]:null,true);}}
   // gone from the host's list without a death we saw: let it dissolve now
@@ -8506,11 +8634,12 @@ function zSync(zv,zh){ZB.zacAt=performance.now();if(!Array.isArray(zv))return;co
 /* a guest, every frame: glide toward the last packet, rise, wind down, and let corpses dissolve */
 function zGuestTick(dt){const L=ZB.list,k=Math.min(1,dt*10);
   for(let i=L.length-1;i>=0;i--){const z=L[i];
-    if(z.st==='dead'){z.deadT+=dt;if(z.deadT>ZDIS0+ZDIS+0.1)L.splice(i,1);continue;}
+    if(z.st==='dead'){z.deadT+=dt;if((z.y||0)>0)zClFall(z,dt);if(z.deadT>ZDIS0+ZDIS+0.1)L.splice(i,1);continue;}
     if(z.st==='rise'){z.riseT=Math.max(0.05,z.riseT-dt);}
+    if(z.ty!=null&&ZTYPES[z.t].climb){z.y=(z.y||0)+(z.ty-(z.y||0))*k;if(!(z.wind>0))z.lp=0;}
     z.flinch=Math.max(0,z.flinch-dt*4);z.atkK=Math.max(0,z.atkK-dt*3);z.cryA=Math.max(0,(z.cryA||0)-dt);z.wallA=Math.max(0,(z.wallA||0)-dt);if(z.wind>0)z.wind=Math.max(0.01,z.wind-dt);
     if(z.tx==null)continue;if(hyp(z.tx,z.tz,z.x,z.z)>6){z.x=z.tx;z.z=z.tz;}/* came through a portal */const ox=z.x,oz=z.z;z.x+=(z.tx-z.x)*k;z.z+=(z.tz-z.z)*k;let dy=z.tyaw-z.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;z.yaw+=dy*k;
-    if(MF.orbit){const wy=z.airG?(nullLaneAt(z.x,z.z)?1.6:1.25):0;z.y=(z.y||0)+(wy-(z.y||0))*Math.min(1,dt*6);}
+    if(MF.orbit&&!ZTYPES[z.t].climb){const wy=z.airG?(nullLaneAt(z.x,z.z)?1.6:1.25):0;z.y=(z.y||0)+(wy-(z.y||0))*Math.min(1,dt*6);}
     const sp=Math.hypot(z.x-ox,z.z-oz)/Math.max(dt,1e-3);z.spd+=(sp-z.spd)*Math.min(1,dt*6);}
   // the arcs: losing health with a Revenant on you points at it
   const s=mySlot(),P=s>=0?S.players[s]:null;if(P){if(ZB.lastHp!=null&&P.hp<ZB.lastHp-0.5&&OPT.dmgDir!=='off'){let n=null,nd=3.5;for(const z of L){if(z.st==='dead')continue;const d=hyp(z.x,z.z,P.x,P.z);if(d<nd){nd=d;n=z;}}
@@ -8754,6 +8883,8 @@ function modW(k,parts){const w=wOf(k);const m={move:1,recoil:1,spread:1,ads:1,ra
     burst:w.burst||0,bgap:w.bgap||0,akimbo:!!w.akimbo,las:!!fl.las,duck:!!fl.duck,tap:w.tap||0,chg:w.chg||0,chgMax:w.chg?(fl.qc?1.2:(w.chgMax||2)+(fl.hold?1.5:0)):0,cmove:w.cmove||1,
     beamR:(w.beamR||0)*m.beam,heat:!!w.heat,range:w.range||0,chain:w.chain||0,chainR:w.chainR||0,proj:!!w.proj,splash:w.splash||0,zr:!!w.zr};}
 /* the local player's gun with its equipped build */
+/* a short stagger or slow from the host (p.slT until, p.slK factor): the Climber's landing, later the Cantor's shriek */
+function mySlowK(){const P=S&&S.players&&S.players[mySlot()];return P&&P.slT>zClk()?clamp(P.slK||1,0.2,1):1;}
 function myW(k){if(!W[k])k='rifle';return zrWMod(modW(k,effParts(k)),k);}
 function freeTree(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();});}
 function gunModel(parent,k,parts,glowId,shadow){const gl=GLOWS.find(q=>q.id===glowId);
@@ -9005,6 +9136,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.3',d:'2026-12-13',t:'Week 3 preview: the Climber',n:[
+    'A new Revenant for Week 3, in the Sandbox Range tab for now (Climber, Climber on the wall). It is lean and long-armed, climbs tall cover and the arena walls, crawls along a wall toward you, then crouches and leaps down on you: 25 damage and a short stagger.',
+    'Stand up on tall cover and Climbers come up after you instead of clawing it down. Shoot one while it climbs or clings and it falls and lands winded for a second.',
+    'Bot partners shoot Climbers on the walls first. Sliders for its health, speed, leap damage and range, cling height, climbing speed and how often it goes up are on the Range tab.']},
   {v:'0.19.2',d:'2026-12-12',t:'Next match when you are ready',n:[
     'Zombie Rumble: the intermission after the surge no longer moves on after 40 seconds. It waits until every player presses Next match (bot partners do it at once), then counts 3 and goes to the next map.',
     'The reward cards stay closed so you can walk the floor, try your gun and pick up dropped weapons. Press Tab (Y on a controller, or tap Reward cards) to open them and take your free pick; Tab or Esc (B) closes them again.',
@@ -10165,7 +10300,7 @@ function localTick(dt){
       let dx=wx,dz=wz;const Ld=Math.hypot(dx,dz);if(Ld<0.2){dx=-sy;dz=-cy;}else{dx/=Ld;dz/=Ld;}
       me.dashN--;me.dashAt=performance.now();me.dashBuf=0;me.dashT=CFG.dashT;me.dashX=dx;me.dashZ=dz;me.slideT=0;me.wr=0;me.wrCd=0.2;me.dashSeq=(me.dashSeq|0)+1;me.dashK=1;
       if(!me.ground&&me.vy<0)me.vy=0;sndFade(me.slideSnd);me.slideSnd=null;dashSound();}}
-  const maxSpd=downed?CFG.crawl:(sprinting?CFG.sprint:me.crouch?3.2:adsWant&&!myW(me.w).akimbo?4.2:CFG.speed)*myW(me.w).move*(me.chgT>0?myW(me.w).cmove:1);
+  const maxSpd=downed?CFG.crawl:(sprinting?CFG.sprint:me.crouch?3.2:adsWant&&!myW(me.w).akimbo?4.2:CFG.speed)*myW(me.w).move*(me.chgT>0?myW(me.w).cmove:1)*mySlowK();
   const cdt=dt*chronoAt(me.x,me.z);
   if(!alive||frozen)me.mantle=null;
   me.dashAct=false;
@@ -11378,6 +11513,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt)},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zClOnWall:()=>zClOnWall(),zClStart:(z,f,m)=>zClStart(z,f,m),zClFace:(x,q,b)=>zClFace(x,q,b),zClNear:(z,r,w)=>zClNear(z,r,w),zPerch:p=>zPerch(p),mySlowK:()=>mySlowK(),BOXES:()=>BOXES,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>
