@@ -8158,7 +8158,7 @@ function zRangeUI(el,mk,ab){el.append(mk('h3','','Revenants (Zombie Rumble)'));
    go for whoever is still standing). The run ends when nobody is standing, or when the last wave is cleared. In solo play the
    partner is a bot that fights the Revenants and comes to revive you. */
 /* the campaign: four weeks, each unlocked by clearing the one before. Progress is per browser ('za-zr'): cleared weeks and best times. */
-const ZWEEKS=[null,{n:'Draft Night',boss:'The Juggernaut',built:1},{n:'Containment Week',boss:'The Matriarch',built:1},{n:'Glass Cathedral',boss:'The Hive Choir'},{n:'Championship',boss:'The Champion'}];
+const ZWEEKS=[null,{n:'Draft Night',boss:'The Juggernaut',built:1},{n:'Containment Week',boss:'The Matriarch',built:1},{n:'Glass Cathedral',boss:'The Hive Choir',built:1,pre:1}/* pre: playable preview (Week 2 maps, the Matriarch stands in) until its own maps and the Choir are built */,{n:'Championship',boss:'The Champion'}];
 const ZCAMP=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('za-zr')||'{}')||{};}catch(e){}if(!d.w||typeof d.w!=='object')d.w={};if(!(d.sel>=1&&d.sel<=4))d.sel=1;return d;})();
 function zcSave(){try{localStorage.setItem('za-zr',JSON.stringify(ZCAMP));}catch(e){}}
 function zcWeek(n){return ZCAMP.w[n]||(ZCAMP.w[n]={c:0,runs:0,best:{}});}
@@ -8208,7 +8208,7 @@ function zcRecord(Z,secs){if(Z.endless){const E=ZCAMP.e&&typeof ZCAMP.e==='objec
     zcSave();zcUI();lockUI();modeCap();return false;}
   const w=zcWeek(Z.week||1),was=!!w.c;w.runs=(w.runs|0)+1;if(Z.won){w.c=1;{const d=Z.dif==null?1:Z.dif|0;if(!(w.hd>=d))w.hd=d;}zcCarrySave(Z);const k=Z.len==='short'?'short':'full';if(!(w.best[k]>0)||secs<w.best[k])w.best[k]=Math.round(secs);}
   // Credits: 12 per wave or surge cleared, 1 per 4 Revenants you dropped, and a bonus for the week (Full 250, Short 120)
-  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=2?1.2:1)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
+  const s=mySlot(),P=s>=0&&S?S.players[s]:null;ZW.cr=Math.round(((Z.cleared|0)*12+((P&&P.k)|0)/4+(Z.won?(Z.len==='short'?120:250):0))*((Z.week|0)>=3?1.4:(Z.week|0)>=2?1.2:1)*(ZDIFF[Z.dif]||ZDIFF[1]).rw);ZCAMP.cr=(ZCAMP.cr|0)+ZW.cr;
   zcSave();zcUI();lockUI();return Z.won&&!was;}
 /* the Locker: Credits buy permanent upgrades for Zombie Rumble only (never PvP). Levels live in ZCAMP.lk; the host reads each
    human's levels from their presence ('lk', one digit per upgrade in ZLOCKK order), so a guest's upgrades work online too. */
@@ -8259,7 +8259,7 @@ function zcUI(){const el=$('zrweeks');if(!el)return;const mk=(t,c,x)=>{const n=d
   el.replaceChildren(...[1,2,3,4].map(n=>{const W0=ZWEEKS[n],w=ZCAMP.w[n]||{},open=zcOpen(n),play=zcPlayable(n),b=mk('button','zwk'+(n===sel?' on':''));b.type='button';
     b.setAttribute('role','radio');b.setAttribute('aria-checked',n===sel);b.disabled=!play;
     const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.hd!=null&&w.hd!==1&&ZDIFF[w.hd]?' on '+ZDIFF[w.hd].n:''}${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
-    b.title=`Week ${n}: ${W0.n} · ${st}`;b.append(mk('b','',`${n} · ${W0.n}`),mk('span','',st));
+    b.title=`Week ${n}: ${W0.n} · ${st}`;b.append(mk('b','',`${n} · ${W0.n}`),mk('span','',(W0.pre&&open?'Preview · ':'')+st));
     b.addEventListener('click',()=>{if(!play)return;ZCAMP.sel=n;zcSave();zcUI();modeCap();blip(980,0.022,0.012,false,'ui');});return b;}),
     (()=>{const b=mk('button','zwk zwintro');b.type='button';const w2=sel===2;b.append(mk('b','',w2?'Watch Week 2 intro':'Watch the intro'),mk('span','',w2?'Containment Week · cold open':'Draft Night · the broadcast opens'));b.addEventListener('click',()=>introStart(null,w2?2:1));return b;})());}
 /* The run (phase 3: Week 1, Draft Night). A Full broadcast is four segments (home, home, away, home); a Short one is three
@@ -8478,7 +8478,7 @@ function zrStart(){S.center={own:-1,cap:-1,p:0};S.armed=null;S.tickets=[0,0];S.s
   S.timer=0;S.phase='buy';S.t=OPT.skipIntro?(net.mode!=='online'?4:Math.max(CFG.buy,CFG.buy1)):end?Math.max(CFG.buy,CFG.buy1):wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1; the host's Skip intros cuts the hold to a beat and the countdown (solo) or the normal 8 s (online, so everyone has loaded) */
   /* Week 2 (Containment Week) tours all four new stadiums: Full = Fallout -> Chronofield -> Low Orbit (away) -> Event Horizon; Short = Fallout -> Chronofield or Low Orbit -> Event Horizon */
   /* Week 1 (Draft Night) tours the first four stadiums the same way: Full = Yard -> Foundry -> Atrium (away) -> Warren; Short = Yard -> Foundry or Atrium -> Warren */
-  const maps=end?null:wk===2?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
+  const maps=end?null:wk===2||wk===3?(short?['fallout',Math.random()<0.5?'chrono':'orbit','horizon']:['fallout','chrono','orbit','horizon']):wk===1?(short?['yard',Math.random()<0.5?'foundry':'atrium','warren']:['yard','foundry','atrium','warren']):null;
   const home=end?zeMap(plan,1,null):maps?maps[0]:MAP.id,others=MAP_IDS.filter(m=>m!==home&&!((MAPS[m].week|0)>wk));/* a later week's maps never show up as an earlier week's away broadcast */
   const awaySeg=end?-1:short?2:3,away=end?home:maps?maps[awaySeg-1]:others[(Math.random()*others.length)|0]||home;
   S.zr={c0:S.clock||0,len:short?'short':'full',week:wk,seg:0,segs:end?0:short?3:4,awaySeg,home,away,maps,endless:end?1:0,plan,bn:0,
@@ -8490,7 +8490,7 @@ function zeMap(P,n,cur){P=P||{m:0};const L=(Array.isArray(P.list)?P.list:[]).fil
   if(P.m===2&&L.length)return L[(n-1)%L.length];if(P.m===1&&n===1&&MAPS[P.start])return P.start;
   const o=MAP_IDS.filter(m=>m!==cur);return o[(Math.random()*o.length)|0]||MAP_IDS[0];}
 /* the headliner: the week's own boss; in Endless every third stage, the Juggernaut and the Matriarch taking turns */
-function zrBossT(Z){if(Z&&Z.endless)return Z.bt||(Math.round(Z.seg/3)%2===0?'matri':'jugg');return Z&&(Z.week|0)===2?'matri':'jugg';}
+function zrBossT(Z){if(Z&&Z.endless)return Z.bt||(Math.round(Z.seg/3)%2===0?'matri':'jugg');return Z&&(Z.week|0)>=2?'matri':'jugg';}/* Week 3 preview: the Matriarch stands in for the Hive Choir */
 function zrBossName(Z){return (ZTYPES[zrBossT(Z)]||{}).name||'the headliner';}
 /* a segment starts: its map (switching for the away broadcast or tour stop), everyone up, healed and home */
 function zrSeg(n){const Z=S.zr;Z.act=n>1&&Z.dirOn&&Z.dir?Z.dir:null;Z.dir=null;Z.dirOn=0;Z.seg=n;Z.w=0;Z.nw=Z.len==='short'?2:3;Z.ph='pre';Z.t=S.phase==='buy'?0:5;Z.q=[];Z.boss=null;Z.offers={};Z.picked={};Z.ready={};Z.mine={A:0,B:0};Z.drops=[];
@@ -8500,11 +8500,13 @@ function zrSeg(n){const Z=S.zr;Z.act=n>1&&Z.dirOn&&Z.dir?Z.dir:null;Z.dir=null;Z
   for(const p of S.players){p.swUsed=0;p.edUsed=0;p.rcUsed=0;p.lfUsed=0;p.ak=null;p.ap=0;zrHome(p);}
 }
 /* how many of each kind a wave sends, growing through the run */
-function zrWaveDef(seg,w,short,week){const w2=(week|0)>=2,k=seg-1+(w-1)*0.5+(w2?1:0),n=Math.round(((short?11:14)+k*(short?4:3.5))*(w2?1.1:1));
+function zrWaveDef(seg,w,short,week){const w2=(week|0)>=2,w3=(week|0)>=3,k=seg-1+(w-1)*0.5+(w2?1:0),n=Math.round(((short?11:14)+k*(short?4:3.5))*(w2?1.1:1)*(w3?1.1:1));
   const sp=Math.round(n*Math.min(0.35,0.12+k*0.05)),cr=Math.round(n*0.12),bl=w2||seg>=2||w>=3?Math.min(4,1+Math.floor(k/1.5)):0;
   // Week 2 brings Spitters from the second wave on: one or two at first, up to five by the last segment
   const spi=w2&&!(seg===1&&w===1)?Math.min(short?4:5,1+Math.floor((seg-1)*1.2+(w-1)*0.5)):0;
-  return{sham:Math.max(4,n-sp-cr-bl-spi),sprint:sp,crawl:cr,bloat:bl,spit:spi};}
+  // Week 3: Climbers from the second wave (one or two, up to four), Cantors from segment 2 (one, two in the last segment)
+  const cl=w3&&!(seg===1&&w===1)?Math.min(4,1+Math.floor((seg-1)*0.8+(w-1)*0.5)):0,ca=w3&&seg>=2?(seg>=(short?3:4)?2:1):0;
+  return{sham:Math.max(4,n-sp-cr-bl-spi-cl-ca),sprint:sp,crawl:cr,bloat:bl,spit:spi,climb:cl,cant:ca};}
 function zrQueue(c){const q=[];for(const t in c)for(let i=0;i<c[t];i++)q.push(t);
   for(let i=q.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const k=q[i];q[i]=q[j];q[j]=k;}
   {const hd=q.slice(0,6),bl=hd.filter(t=>t==='bloat');if(bl.length){q.splice(0,6,...hd.filter(t=>t!=='bloat'));q.push(...bl);}}/* Bloaters never lead */
@@ -8522,7 +8524,7 @@ function zrRise(t,elite,far){const Z=S.zr,boss=ZTYPES[t]&&ZTYPES[t].boss;if(!eli
   // Week 2: from segment 2 about one in twelve rises elite on its own, and most Week 2 elites carry a modifier (Shielded or Splitter)
   if(!elite&&!boss&&zDif().el&&Math.random()<zDif().el)elite=true;
   if(Z.endless&&!elite&&!boss&&Math.random()<Math.min(0.25,0.025*(Z.seg-2)))elite=true;/* Endless: more elites the deeper you go */
-  let mod=null;if((Z.week|0)>=2&&!boss){if(!elite&&Z.seg>=2&&Math.random()<0.08)elite=true;if(elite&&Math.random()<0.75)mod=(Z.week|0)>=3?['sh','sp','ch','mg'][(Math.random()*4)|0]:Math.random()<0.5?'sh':'sp';}const c=(!far&&zsHatchSpot())||zrSpot(far);if(!c)return null;const P=S.players.filter(p=>p.st==='alive');let n=P[0]||S.players[0];for(const p of P)if(hyp(p.x,p.z,c.x,c.z)<hyp(n.x,n.z,c.x,c.z))n=p;
+  let mod=null;if((Z.week|0)>=2&&!boss){if(!elite&&(Z.seg>=2||(Z.week|0)>=3)&&Math.random()<((Z.week|0)>=3&&Z.seg>=3?0.12:0.08))elite=true;/* Week 3: elites from segment 1, more from segment 3 */if(elite&&Math.random()<0.75)mod=(Z.week|0)>=3?['sh','sp','ch','mg'][(Math.random()*4)|0]:Math.random()<0.5?'sh':'sp';}const c=(!far&&zsHatchSpot())||zrSpot(far);if(!c)return null;const P=S.players.filter(p=>p.st==='alive');let n=P[0]||S.players[0];for(const p of P)if(hyp(p.x,p.z,c.x,c.z)<hyp(n.x,n.z,c.x,c.z))n=p;
   return zSpawn(t,c.x,c.z,Math.atan2(-(n.x-c.x),-(n.z-c.z)),elite,mod);}
 /* everyone back up and healed (between waves and segments); anyone out of the fight comes back beside a partner */
 function zrRegroup(){const up=S.players.find(p=>p.st==='alive');
@@ -8552,7 +8554,7 @@ function zrTick(dt){const Z=S.zr;if(!Z)return;S.timer+=dt;zrDropTick();const sho
       else{Z.ph='boss';Z.sp=4;zrRegroup();Z.bt=null;const bt=zrBossT(Z),m=bt==='matri';Z.bt=bt;const b=zrRise(bt,false,true);if(b){b.hp=b.max=Math.round((m?CFG.zMaHp:CFG.zJgHp)*(short?0.6:1)*zDif().boss*(Z.endless?1+0.3*Math.floor((Z.seg-1)/3):1));zBossHp(b);Z.bossMax=b.max;}}}}
   else if(Z.ph==='break'){Z.t-=dt;if(Z.t<=0)zrWave(Z.w+1);}
   else if(Z.ph==='surge'){Z.t=Math.max(0,Z.t-dt);Z.sp-=dt;
-    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':'sham';if(zrRise(t,Math.random()<0.35*zDif().elM))alive++;Z.sp=(short?0.55:0.4)/zDif().cnt;}
+    if(Z.t>0&&Z.sp<=0&&alive<cap+4){const r=Math.random(),t=r<0.12?'bloat':r<0.45?'sprint':r<0.55?'crawl':(Z.week|0)>=2&&r<0.68?'spit':(Z.week|0)>=3&&r<0.76?'climb':'sham';if(zrRise(t,Math.random()<0.35*zDif().elM))alive++;Z.sp=(short?0.55:0.4)/zDif().cnt;}
     if(Z.t<=0&&!alive){Z.cleared++;for(const p of S.players){xsAdd(p,'wv');zrFavor(p,ZFV.surge*(zrV(p,'sp')||1));}zrInter();}}
   else if(Z.ph==='boss'){const fam=ZB.list.filter(o=>ZTYPES[o.t].boss&&o.st!=='dead'),b=fam[0]||ZB.list.find(o=>ZTYPES[o.t].boss);
     if(fam.length){Z.boss={hp:zBossLeft(fam),max:Math.round(Z.bossMax||b.reg.torso.max),n:fam.length};Z.sp-=dt;
@@ -8790,7 +8792,7 @@ function zrBanner(){const Z=S.zr,bn=$('banner');bn.hidden=S.phase==='buy';/* the
     $('bannerS').textContent=`Draftee. You are awake, in the tunnel under the ${(MAPS[Z.home]||MAPS.yard).name}. Survive the week and you will be retained. Fall and you will be reprinted. · ${Z.segs} segments, about ${Z.len==='short'?10:25} min · Weapon: ${myW(me.w).name}${Z.carry&&zcMyCarried()?` · Build carried from Week ${(Z.week|0)-1}`:''}`;return;}
   $('bannerT').textContent=Z.won?'Week complete':'Broadcast terminated';
   if(Z.endless){const E=ZCAMP.e||{};$('bannerS').textContent=`${Z.why} in stage ${Z.seg}${Z.ph==='boss'?', against '+zrBossName(Z):Z.w?', wave '+Z.w:''} · reached stage ${Z.seg}${ZW.eNew?' · new best':E.best?' · best: stage '+E.best:''} · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}${overIn('run')}`;return;}
-  $('bannerS').textContent=(Z.won?'You have been retained'+(ZW.unl===3?' · Week 2 Locker shelf unlocked':'')+(ZW.unl&&ZWEEKS[ZW.unl]?` · Week ${ZW.unl}: ${ZWEEKS[ZW.unl].n} unlocked${ZWEEKS[ZW.unl].built?'':' (coming soon)'}`:''):`${Z.why} in segment ${Z.seg}${Z.ph==='boss'?', against '+((ZWEEKS[Z.week||1]||{}).boss||'the headliner'):Z.w?', wave '+Z.w:''}`)+` · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}`+`${overIn('run')}`;}
+  $('bannerS').textContent=(Z.won?'You have been retained'+(ZW.unl===3?' · Week 2 Locker shelf unlocked':'')+(ZW.unl&&ZWEEKS[ZW.unl]?` · Week ${ZW.unl}: ${ZWEEKS[ZW.unl].n} unlocked${ZWEEKS[ZW.unl].built?'':' (coming soon)'}`:''):`${Z.why} in segment ${Z.seg}${Z.ph==='boss'?', against '+(ZWEEKS[Z.week||1]&&!ZWEEKS[Z.week||1].pre?ZWEEKS[Z.week||1].boss:zrBossName(Z)):Z.w?', wave '+Z.w:''}`)+` · ${Z.kills|0} Revenants dropped · ${fmt(S.timer)}`+`${overIn('run')}`;}
 /* the Circuit's announcer, as captions until the lines are recorded, and the crowd (on every client, from the shared state) */
 const ZW={k:'',st:{},fv:0,fvK:-1};
 function zrCap(t,sub,v){if(v)announce(v);const el=$('zrcap'),d=document.createElement('div');d.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;d.append(s);}
@@ -9012,7 +9014,7 @@ function unlocksBetween(L0,L1,wl0,wl1){const out=[];
   return out;}
 function xpAward(rec,fin){rec.done=rec.key;const xs=rec.xs;if(!xs)return null;const lines=[];
   for(const f in XPL)if(xs[f])lines.push([XPL[f],xs[f],xs[f]*XPV[f]]);
-  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
+  if(fin){if(fin.rounds)lines.push(['Rounds won',fin.rounds,fin.rounds*XPM.round]);const wkXp=Math.round(XPM.week*((fin.week|0)>=3?1.4:(fin.week|0)>=2?1.2:1));lines.push([fin.zr?(fin.won?'Week complete':'Run played'):fin.won?'Match won':fin.draw?'Draw':'Match played','',fin.zr&&fin.won?wkXp:fin.won?XPM.win:fin.draw?XPM.draw:XPM.played]);
     if(fin.zr&&fin.dif!=null&&ZDIFF[fin.dif]&&ZDIFF[fin.dif].rw!==1){const D=ZDIFF[fin.dif],sub=lines.reduce((a,l)=>a+l[2],0),pc=Math.round((D.rw-1)*100);lines.push([`${D.n} difficulty ${pc>0?'+':'−'}${Math.abs(pc)}%`,'',Math.round(sub*(D.rw-1))]);}}
   const total=lines.reduce((a,l)=>a+l[2],0);if(!total)return null;
   const b=lvlOf(PROG.xp),wl0={},wl1={},wg={};for(const k of WKEYS)wl0[k]=wlvlOf(PROG.wxp[k]);
@@ -9206,7 +9208,7 @@ const MODECAP={zone:'Attack and defend sites A and B',
   dm2:()=>`First team to ${CFG.dmKills2} kills · ${CFG.dmTime/60} min`,
   dm4:()=>`First team to ${CFG.dmKills4} kills · ${CFG.dmTime/60} min`,
   zre:()=>{const E=ZCAMP.e||{};return `Stage after stage, map after map, until you fall${E.best?' · best: stage '+E.best:''}`;},
-  zr:()=>{const n=zcSel(),W0=ZWEEKS[n],sh=$('zrlen').value==='0';if(n===2)return `Week 2: ${W0.n} · ${sh?'Fallout → Chronofield/Low Orbit → Event Horizon':'Fallout → Chronofield → Low Orbit → Event Horizon'} and ${W0.boss} · about ${sh?10:25} min`;return `Week ${n}: ${W0.n} · ${sh?'three':'four'} segments and ${W0.boss} · about ${sh?10:25} min`;}};
+  zr:()=>{const n=zcSel(),W0=ZWEEKS[n],sh=$('zrlen').value==='0';if(n===3)return `Week 3: ${W0.n} (preview) · Week 2's stadiums with Climbers, Cantors and the new elites; the Matriarch stands in for ${W0.boss} · about ${sh?10:25} min`;if(n===2)return `Week 2: ${W0.n} · ${sh?'Fallout → Chronofield/Low Orbit → Event Horizon':'Fallout → Chronofield → Low Orbit → Event Horizon'} and ${W0.boss} · about ${sh?10:25} min`;return `Week ${n}: ${W0.n} · ${sh?'three':'four'} segments and ${W0.boss} · about ${sh?10:25} min`;}};
 const capOf=v=>{const c=MODECAP[v]||MODECAP.zone;return typeof c==='function'?c():c;};
 const MCARDS=[...document.querySelectorAll('#mcards .mcd')];
 /* mode screen: the cards and the Team / Bots buttons drive the hidden selects, so readMenu and saved settings work as before */
@@ -9239,6 +9241,10 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.6',d:'2026-12-16',t:'Week 3 preview run',n:[
+    'Week 3: Glass Cathedral is playable as a preview once you have cleared Week 2. It runs on the Week 2 stadiums for now, and the Matriarch stands in until the Hive Choir and the four new maps are built.',
+    'Waves are about 10% bigger than Week 2. Climbers join from the second wave, Cantors from segment 2, and elites rise from segment 1 with all four modifiers (Shielded, Splitter, Charged, Magnet).',
+    'A clear pays 350 Credits on Full (170 on Short) and 1,400 XP before the difficulty bonus. Continue to Week 3 from a Week 2 clear brings your cards and weapon.']},
   {v:'0.19.5',d:'2026-12-15',t:'Week 3 preview: Charged and Magnet elites',n:[
     'Two new elite modifiers, in the Sandbox Range tab\'s Spawn as list for now. Like Shielded and Splitter, you can tell them by their eyes and glowing seams.',
     'Charged (cyan, crackling): 30% faster. When its swing lands on you, an arc jumps 8 damage to anyone within 3 m of you. When it dies it bursts, shocking and stunning the Revenants around it (and you, if you are right beside it).',
