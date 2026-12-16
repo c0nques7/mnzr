@@ -7029,6 +7029,12 @@ function rgSiteTick(dt){for(const p of S.players){if(p.bot||p.st!=='alive')conti
   if(S.armed){S.armed.t-=dt;if(S.armed.t<=0){const k=S.armed.site;S.armed=null;feed(`Charge detonated at ${k}`);blastGo(k);}}khTick(dt);}
 function rgArm(k){if(!rgOn()||S.armed)return;S.armed={site:k,t:CFG.fuse};feed(`Charge armed at ${k} (sandbox)`);}
 function rgGoSite(k){const P=sbMe();if(!P||P.st!=='alive')return;const st=SITES[k];me.x=st.x-2;me.z=st.z;me.y=0;me.vy=me.vx=me.vz=0;P.x=me.x;P.z=me.z;me.yaw=-Math.PI/2;me.pitch=-0.25;}
+/* the Range: hold the Week 3 hazard cards yourself (each press levels it I, II, III, then off) */
+function rgCardUI(el,mk){el.append(mk('h3','','Week 3 hazard cards'));el.append(mk('div','note','Hold a card to try it here. Each press takes it up a level, then off. Standing Ovation shows the Favor it would pay.'));
+  const b=mk('div','btns');for(const id of ['ng','spl','gs','so']){const c=ZCARDS[id],P=S&&S.players&&S.players[mySlot()],n=zrLv(P,id);
+    const x=mk('button','btn',`${c.n}: ${n?['I','II','III'][n-1]:'off'}`);x.type='button';x.title=c.d.replace('#',c.t[Math.max(0,n-1)]);
+    x.addEventListener('click',()=>{const P=S&&S.players&&S.players[mySlot()];if(!P)return;P.cards=(P.cards||[]).filter(k=>k!==id);const m=(n+1)%4;for(let i=0;i<m;i++)P.cards.push(id);buildSB();});b.append(x);}
+  el.append(b);}
 function rgMapUI(el,mk){el.append(mk('h3','','Map and its hazards'));
   const ml=mk('label','');ml.append(document.createTextNode('Map'));const ms=document.createElement('select');for(const id of MAP_IDS){const o=document.createElement('option');o.value=id;o.textContent=MAPS[id].name;ms.append(o);}ms.value=MAP.id;
   ms.addEventListener('change',()=>{mapPick(ms.value,true);if(S&&net.mode==='solo'){readMenu();restartMatch();toggleSB(true);}buildSB();});ml.append(ms);el.append(ml);
@@ -7345,7 +7351,7 @@ function buildRange(el,mk){
   devKnob(el,'Dummy HP (next spawn)',1,500,1,()=>RG.dhp,v=>{RG.dhp=v;},100);
   devKnob(el,'Dummy back up after (s)',0.5,10,0.5,()=>RG.respawn,v=>{RG.respawn=v;},2);
   zRangeUI(el,mk,ab);
-  rgMapUI(el,mk);sbMusicUI(el,mk,false);rgSiteUI(el,mk);
+  rgMapUI(el,mk);rgCardUI(el,mk);sbMusicUI(el,mk,false);rgSiteUI(el,mk);
   const RGL=RG.list.filter(it=>it.kh==null);el.append(mk('h3','',`On the range (${RGL.length})`));
   if(RGL.length){const ul=mk('div','rglist');for(const it of RGL){const row=mk('div','rgrow');const d=Math.hypot(it.x-me.x,it.z-me.z);
       const desc=it.kind==='bot'?(it.pass?'Bot, standing still':'Bot, fights back'):it.kind==='cover'?`${COVER_SKIN_NAMES[it.skin]||'Cover'} (${it.h>=1.5?'high':'low'})`:`${RG_KN[it.kind]}, ${RG_MOVES.find(m=>m[0]===it.move)[1].toLowerCase()}`;
@@ -7702,8 +7708,8 @@ function zOverClear(dt){const L=ZB.list;for(const z of L)if(z.st!=='dead'){z.st=
   for(const z of L)z.deadT+=dt;for(let i=L.length-1;i>=0;i--)if(L[i].deadT>ZDIS0+ZDIS+0.1)L.splice(i,1);
   ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S.zac)S.zac=undefined;if(S.zr&&S.zr.drops&&S.zr.drops.length)S.zr.drops.length=0;}
 function zRemove(z){const i=ZB.list.indexOf(z);if(i>=0)ZB.list.splice(i,1);}
-function zClear(){ZB.list.length=0;ZB.cho=null;ZB.rings.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S)S.zac=undefined;}
-function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive'||zrCalm())return;if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
+function zClear(){for(const e of ZSPOT.el)e.style.display='none';ZB.list.length=0;ZB.cho=null;ZB.rings.length=0;ZB.acc=null;ZB.globs.length=0;ZB.pools.length=0;ZB.walls.length=0;if(S)S.zac=undefined;}
+function zHurt(p,dmg,z,burst){if(!p||p.st!=='alive'||zrCalm())return;if(z&&z.id==='arc'&&zrHas(p,'gs'))return;/* Ground Soles */if(SB.on&&SB.god&&!p.bot)return;if(p.prot>0)return;
   {const m=zDif().dmg;if(m!==1)dmg=Math.max(1,Math.round(dmg*m));}
   if(S.mode==='zr'){dmg*=1-zrV(p,'ts');if(zrHas(p,'ex'))dmg*=1.25;if(p.rcN)dmg*=1+0.1*p.rcN;dmg*=1-0.04*zlv(p,'t');if(zrAct('glass'))dmg*=1.25;if(zrSet(p,'med'))dmg*=0.9;if(burst)dmg*=1-zrV(p,'bp');if(burst&&zrSet(p,'ark'))dmg*=0.75;dmg=Math.round(dmg);}
   {const k=zsMarkK(p);if(k!==1)dmg=Math.round(dmg*k);}/* Atrium scan: exposed players take more */
@@ -7901,11 +7907,11 @@ function zMagPull(x,zz){if(ZB.mgFree>zClk())return null;let fx=0,fz=0,on=false;
   return on?{x:fx,z:fz}:null;}
 /* your own player, every frame (host and guest): the pull, broken by a dash */
 function zMagLocal(dt,P){if(!ZB.list.length||!P||P.st!=='alive'||me.mantle)return;if(me.dashT>0&&zMagPull(me.x,me.z)){ZB.mgFree=zClk()+2;spawnSparks(me.x,1,me.z,0xff5ad0,6,0,1,0);return;}
-  const q=zMagPull(me.x,me.z);if(!q)return;const pos={x:me.x,z:me.z};moveCircle(pos,q.x*dt,q.z*dt,0.38,me.y);me.x=pos.x;me.z=pos.z;ZB.mgK=1;}
+  const q=zMagPull(me.x,me.z);if(!q)return;const gk=1-zrV(P,'gs'),pos={x:me.x,z:me.z};moveCircle(pos,q.x*dt*gk,q.z*dt*gk,0.38,me.y);me.x=pos.x;me.z=pos.z;ZB.mgK=1;}
 /* host: bot players feel it too (a bot dashes out about half the time) */
 function zMagBots(dt){if(!ZB.list.some(z=>z.mod==='mg'&&z.mgT>0))return;for(const p of S.players){if(!p.bot||p.st!=='alive')continue;if((p.mgFree||0)>zClk())continue;
   const q=zMagPull(p.x,p.z);if(!q)continue;if(p.mgRoll!==Math.floor(zClk()/CFG.zMgCd)){p.mgRoll=Math.floor(zClk()/CFG.zMgCd);if(Math.random()<0.5){p.mgFree=zClk()+2;continue;}}
-  const pos={x:p.x,z:p.z};moveCircle(pos,q.x*dt,q.z*dt,0.4,p.y||0);p.x=pos.x;p.z=pos.z;}}
+  const gk=1-zrV(p,'gs'),pos={x:p.x,z:p.z};moveCircle(pos,q.x*dt*gk,q.z*dt*gk,0.4,p.y||0);p.x=pos.x;p.z=pos.z;}}
 /* Week 3 headliner: the Hive Choir (Joe 2026-12-13: all on the walls, no Requiem, only one can be damaged at a time). Five Choristers,
    giant robed Climbers, hang with their backs to the long walls (slots from zChoSlots, CFG.zChoY up) and sing. They share one pool
    (each holds an equal share in reg.torso, so the boss bar sums it). One is the Conductor (ZB.cho.cond, z.cond): gold throat and eyes,
@@ -7948,7 +7954,7 @@ function zChoRings(dt,host){const R=ZB.rings,clk=zClk();
     if(!host)continue;
     for(const p of S.players){if(p.st!=='alive'||g.hit[p.s])continue;const d=hyp(p.x,p.z,g.x,g.z);if(Math.abs(d-g.r)>0.45)continue;
       const dashing=clk-(p.choDsAt||-99)<CFG.dashT+0.15||(p.s===mySlot()&&me.dashT>0);if((p.y||0)>0.45||dashing){g.hit[p.s]=2;continue;}
-      g.hit[p.s]=1;zHurt(p,CFG.zChoRingDmg,{id:'chord',x:g.x,z:g.z,t:'choir'});const k=1-CFG.zChoRingSlow,on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+1.2);}}}
+      g.hit[p.s]=1;zHurt(p,CFG.zChoRingDmg,{id:'chord',x:g.x,z:g.z,t:'choir'});const k=1-CFG.zChoRingSlow*(1-zrV(p,'ng')),on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+1.2);}}}
 /* one Chorister, host side; true while it runs its own moves (on the wall, dropping, leaping back), false on the floor */
 function zChoirTick(z,T,dt){z.shK=Math.max(0,(z.shK||0)-dt*2);
   if(z.sw>0){z.sw-=dt;if(z.sw<=0){z.sw=0;z.shK=1;zChoRing(z);}}
@@ -7986,6 +7992,18 @@ function zChoMark(c){let el=ZCHO.mk;const on=!!(c&&SPEC.on&&c.st==='walk');if(!e
     el.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:5;font:700 12px/1 var(--mono,monospace);letter-spacing:.14em;color:#ffd060;text-shadow:0 0 8px rgba(255,190,60,.9),0 1px 2px #000;transform:translate(-50%,-100%);display:none';document.body.appendChild(el);}
   if(!on){el.style.display='none';return;}const v=new THREE.Vector3(c.x,(c.y||0)+2.9*zSize(c),c.z).project(camera);if(v.z>1){el.style.display='none';return;}
   el.style.display='block';el.style.left=((v.x+1)/2*innerWidth).toFixed(0)+'px';el.style.top=((1-v.y)/2*innerHeight).toFixed(0)+'px';}
+/* Week 3 hazard card Spotter Lens: a Revenant up on a wall or a cover top (a Climber, a hanging Chorister) counts as on the wall,
+   both sides (a guest reads the synced height and wall bit). Your own copy outlines them through cover with a cyan bracket. */
+function zOnWall(z){return !!z&&z.st==='walk'&&((z.y||0)>0.6||z.cl===1||z.cl===2||z.cl===3||!!z.clW||!!z.hang);}
+var ZSPOT={el:[]};
+function zSpotDraw(){const P=S&&S.players?S.players[mySlot()]:null,on=!!(P&&zrHas(P,'spl')&&!SPEC.on);let n=0;
+  if(on){const v=new THREE.Vector3();for(const z of ZB.list){if(n>=12||!zOnWall(z))continue;const s=zSize(z),y0=z.y||0;
+      v.set(z.x,y0+1.9*s,z.z).project(camera);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)continue;const tx=(v.x+1)/2*innerWidth,ty=(1-v.y)/2*innerHeight;
+      v.set(z.x,y0,z.z).project(camera);const by=(1-v.y)/2*innerHeight,h=Math.max(14,by-ty),w=Math.max(10,h*0.5);
+      let el=ZSPOT.el[n];if(!el){el=ZSPOT.el[n]=document.createElement('div');el.className='zspot';
+        el.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:5;border:2px solid rgba(95,242,255,.85);border-radius:3px;box-shadow:0 0 8px rgba(95,242,255,.7),inset 0 0 6px rgba(95,242,255,.35);display:none';document.body.appendChild(el);}
+      el.style.display='block';el.style.left=(tx-w/2).toFixed(0)+'px';el.style.top=ty.toFixed(0)+'px';el.style.width=w.toFixed(0)+'px';el.style.height=h.toFixed(0)+'px';n++;}}
+  for(let i=n;i<ZSPOT.el.length;i++)if(ZSPOT.el[i].style.display!=='none')ZSPOT.el[i].style.display='none';}
 /* the Sandbox: the whole Choir on the walls, Sandbox health */
 function zChoirRange(){for(const o of ZB.list.filter(o=>o.t==='choir'))zRemove(o);const L=zChoirSpawn(CFG.zChoHp*zDif().boss);for(const o of L){o.st='walk';o.riseT=0;}ZB.rbMax=0;}
 function zShieldStrip(z){for(const p of ZR.shParts){z.vox[p].fill(0);z.cnt[p]=0;z.vd[p]=1;}}
@@ -8153,7 +8171,7 @@ function zCantShriek(z){const R=CFG.zCaR,c=Math.cos(CFG.zCaCone*Math.PI/180),fx=
   z.shK=1;zCantFx(z);
   for(const p of S.players){if(p.st!=='alive')continue;const dx=p.x-z.x,dz=p.z-z.z,d=Math.hypot(dx,dz);if(d>R)continue;
     if(d>1.2&&(dx*fx+dz*fz)/d<c)continue;if(!losPts(z.x,1.6*s,z.z,p.x,(p.y||0)+1.2,p.z))continue;
-    const k=1-CFG.zCaSlow,on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+CFG.zCaSlowT);p.slC=clk;
+    const k=1-CFG.zCaSlow*(1-zrV(p,'ng')),on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+CFG.zCaSlowT);p.slC=clk;
     if(p.s===mySlot())ZB.shrF=1;}}
 /* the shriek: a violet cone of sound rings from its mouth (both sides; a guest calls this when the windup bit drops) */
 function zCantFx(z){const s=zSize(z),hx=z.x-Math.sin(z.yaw)*0.3*s,hy=1.7*s,hz=z.z-Math.cos(z.yaw)*0.3*s;zVoice(z,'zCall',1.5);
@@ -8333,15 +8351,16 @@ function zKill(z,head,by,remote){z.hp=0;z.st='dead';z.deadT=0;z.wind=0;z.fallDir
   else if(by&&by.s===mySlot())setTimeout(()=>{hitCue('kill');killMark();},0);
   if(z.mod==='sp'&&!remote&&!zGuest())zSplit(z);
   if(z.mod==='ch')zChBurst(z,by,remote);
+  if(!remote&&z.t==='cant'&&by&&!(S&&S.mode==='zr')&&zrV(by,'so'))zrSoPay(by,zrV(by,'so'));/* Standing Ovation at the range (in a run zrOnKill pays it) */
   if(z.t==='matri'&&(z.gen|0)<2&&!remote&&!zGuest())zMatriSplit(z);
   if(ZTYPES[z.t].bloat)zBurst(z,by);else if(head)zHeadPop(z);else zVoice(z,'zDie',0.9);}/* no "X down" text for Revenants (Joe): the kill cue and hitmarker say it */
 /* one shooter's hits on one Revenant this shot (by: the player who fired; numbers and the kill call only show for your own) */
 function zApply(z,e,by,pred){if(z.st==='dead')return false;
   if(!pred&&!zGuest()&&z.frz>S.clock&&!ZTYPES[z.t].boss){z.frz=0;spawnSparks(z.x,1,z.z,0xdff6ff,18,0,1,0);mfSfx(Math.random()<0.5?'glass1':'glass2',z.x,z.z,0.7,{rate:1.2});zKill(z,false,by);return true;}/* Flash Freeze: a frozen Revenant shatters from any hit */
   if(ZTYPES[z.t].choir&&!z.cond){spawnSparks(e.x,e.y,e.z,0xffd060,3,0,1,0);if(by&&by.s===mySlot()&&rgOn()){RG.hits++;RG.read='The Hive Choir · immune: only the Conductor (gold throat) can be hurt';}return false;}/* the Choir: only the Conductor */
-if(ZTYPES[z.t].climb&&!pred&&!zGuest()&&(z.cl===1||z.cl===2))zClDrop(z,true);const boss=!!ZTYPES[z.t].boss,l=Math.hypot(e.dx,e.dz)||1,ux=e.dx/l,uz=e.dz/l;
+const onW=zOnWall(z);if(ZTYPES[z.t].climb&&!pred&&!zGuest()&&(z.cl===1||z.cl===2))zClDrop(z,true);const boss=!!ZTYPES[z.t].boss,l=Math.hypot(e.dx,e.dz)||1,ux=e.dx/l,uz=e.dz/l;
     // run cards (Heavy Rounds, Hollow Points) and the Juggernaut's plating: 30% from the front, 160% in the back
-    if(S&&S.mode==='zr'){const hv=(by&&by.st==='down'?zrV(by,'lb')||1:1)*(1+zrV(by,'hv'))*[1,1.05,1.15][zrSet(by,'arm')]*zrSwDmg(by)*(zrHas(by,'ex')?1.4:1)*(z.elite?1+zrV(by,'os'):1)*(z.reg.torso.hp<z.reg.torso.max?1+zrV(by,'wp'):1)*((z.mk||0)>zClk()?1.4:1),hp=1+zrV(by,'hp');let pl=1;
+    if(S&&S.mode==='zr'){const hv=(by&&by.st==='down'?zrV(by,'lb')||1:1)*(1+zrV(by,'hv'))*[1,1.05,1.15][zrSet(by,'arm')]*zrSwDmg(by)*(zrHas(by,'ex')?1.4:1)*(z.elite?1+zrV(by,'os'):1)*(z.reg.torso.hp<z.reg.torso.max?1+zrV(by,'wp'):1)*((z.mk||0)>zClk()?1.4:1)*(onW?1+zrV(by,'spl'):1),hp=1+zrV(by,'hp');let pl=1;
       // Overwatch: every 8 s your next hit marks the Revenant (host side)
       if(!pred&&!zGuest()&&zrHas(by,'ow')&&zClk()-(by.owT||-99)>=8){by.owT=zClk();z.mk=zClk()+5;}
       if(boss){const f=ux*-Math.sin(z.yaw)+uz*-Math.cos(z.yaw);pl=z.t==='choir'?1:z.t==='matri'?(f>0.35?1.6:1):f<-0.2?0.3:f>0.35?1.6:0.7;e.plate=pl;}
@@ -8357,11 +8376,13 @@ if(ZTYPES[z.t].climb&&!pred&&!zGuest()&&(z.cl===1||z.cl===2))zClDrop(z,true);con
       const mine=by&&by.s===mySlot();if(mine)dmgNum(e.x,e.y,e.z,Math.round(a),false);
       if(mine&&rgOn()){RG.hits++;RG.read=`${ZTYPES[z.t].name} · armor ${Math.round(a)} at ${e.dist.toFixed(1)} m`+(broke?' · armor broken':` (${Math.round(z.shield)} left)`);}
       return false;}
+    if(onW&&!(S&&S.mode==='zr')){const k=1+zrV(by,'spl');if(k!==1){e.dmg=0;for(const h of e.hits){h.dmg*=k;e.dmg+=h.dmg;}}}/* Spotter Lens at the range */
     if(boss&&z.t!=='choir'&&!(S&&S.mode==='zr')){const f=ux*-Math.sin(z.yaw)+uz*-Math.cos(z.yaw),pl=z.t==='matri'?(f>0.35?1.6:1):f<-0.2?0.3:f>0.35?1.6:0.7;if(pl!==1){e.dmg=0;for(const h of e.hits){h.dmg*=pl;e.dmg+=h.dmg;}}e.plate=pl;}/* the same plating and weak spots at the range */
     if(ZTYPES[z.t].choir){let d=0;for(const h of e.hits)d+=h.dmg*(ZR.parts[h.p].reg==='head'?2:1);const R=z.reg.torso;R.hp-=d;z.hp=Math.max(0,Math.round(R.hp));z.flash=1;/* the Conductor: one share of the pool, throat and head x2 */
       const mn=by&&by.s===mySlot();if(mn)dmgNum(e.x,e.y,e.z,Math.round(d),e.head);if(mn&&rgOn()){RG.hits++;RG.read=`The Hive Choir · Conductor ${Math.round(d)}${e.head?' (throat x2)':''} · ${Math.max(0,Math.round(R.hp))} left in this one`;}
       for(const h of e.hits)zChip(z,h.p,h.lx,h.ly,h.lz,1,h.dx,h.dy,h.dz);
       if(pred||zGuest())return false;if(ZB.cho){ZB.cho.quiet=0;ZB.cho.taken+=d;}
+      {const soV=by?zrV(by,'so'):0;if(soV&&d>0&&zClk()-(by.soT||-99)>=0.4){by.soT=zClk();zrSoPay(by,soV);}}/* Standing Ovation */
       if(R.hp<=0){zKill(z,false,by);const left=ZB.list.filter(o=>o.t==='choir'&&o.st!=='dead').length;if(left)feed(`A Chorister falls silent · ${left} still singing`);if(ZB.cho)zChoHop(z);return true;}
       if(ZB.cho&&ZB.cho.taken>=CFG.zChoHop&&z.cho!==2)zChoHop(z);return false;}
     if(z.bufK>0.05&&e.dmg>0){const q=1-CFG.zCaBufDmg*z.bufK;e.dmg=0;for(const h of e.hits){h.dmg*=q;e.dmg+=h.dmg;}e.buf=1;}/* a Cantor's song: less damage taken */
@@ -8631,7 +8652,7 @@ function zRender(dt){
     if(vis&&(z.st!=='dead'||z.deadT<ZDIS0+ZDIS*0.6)){const df=z.st==='dead'?clamp(1-(z.deadT-ZDIS0)/(ZDIS*0.6),0,1):1,af=clamp(1-(z.y||0)*0.22,0.35,1),bs=s*(ZTYPES[z.t].bloat?1.25:1)*af*df;
       const flat=z.st==='dead'||!zLimbs(z).legs,shOff=z.st==='dead'?(z.fallBack?0.55:-0.55)*Math.min(1,z.deadT/0.45)*s:!zLimbs(z).legs?-0.22*s:0;
       R.q.setFromAxisAngle(ZUP,z.yaw);R.m.compose(R.v.set(z.x+Math.sin(z.yaw)*shOff,0.02,z.z+Math.cos(z.yaw)*shOff),R.q,ZWS.set(bs,1,bs*(flat?1.28:1)));R.blob.setMatrixAt(bi++,R.m);}}
-  bm.count=nb;mm.count=nm;gm.count=ng;zUpd(bm,nb);zUpd(mm,nm);zUpd(gm,ng);zAcidDraw(dt);zChoDraw(dt);zRangeBossBar();
+  bm.count=nb;mm.count=nm;gm.count=ng;zUpd(bm,nb);zUpd(mm,nm);zUpd(gm,ng);zAcidDraw(dt);zChoDraw(dt);zSpotDraw();zRangeBossBar();
   R.blob.count=bi;if(bi)R.blob.instanceMatrix.needsUpdate=true;
   zPixTick(dt);}
 /* ---------- the Range tab section ---------- */
@@ -8838,6 +8859,11 @@ const ZCARDS={
   th:{h:'arm',n:'Throat Cutter',r:1,w:2,d:'Spitter throat shots and Matriarch sac hits pay # Favor',v:[2,3,4],t:['+2','+3','+4']},
   hs:{h:'ark',n:'Hazard Shunt',r:2,w:2,d:'Revenants take # damage from arena hazards, and your rad meter fills half as fast',v:[2,2.5,3],t:['double','2.5×','triple']},
   ws:{h:'kin',n:'Splash Step',r:3,w:2,d:'Dashing through an acid pool clears it'},
+  // Week 3 hazard cards (offered from Week 3 onward)
+  ng:{h:'med',n:'Noise Gate',r:2,w:3,d:'Cantor shrieks and Choir Chords slow you # less',v:[0.5,0.65,0.8],t:['50%','65%','80%']},
+  spl:{h:'arm',b:'NOVA//OPTICS',n:'Spotter Lens',r:2,w:3,d:'Revenants on the walls are outlined through cover, and you deal # damage to them',v:[0.2,0.3,0.4],t:['+20%','+30%','+40%']},
+  gs:{h:'kin',n:'Ground Soles',r:2,w:3,d:'Charged arcs and water lanes can\'t hurt you, and Magnet pulls are # weaker',v:[0.4,0.6,0.8],t:['40%','60%','80%']},
+  so:{h:'brd',n:'Standing Ovation',r:1,w:3,d:'Conductor hits and Cantor kills pay # Favor',v:[2,3,4],t:['+2','+3','+4']},
   // the Benefactors: run-defining, with a price
   rc:{h:'bnf',n:'Reprint Clause',r:4,d:'Once a segment, when you go down you are reprinted at once with full health',x:'Each reprint: you take 10% more damage for the rest of the run'},
   ex:{h:'bnf',n:'Exclusive Contract',r:4,d:'+40% damage',x:'You take 25% more damage'},
@@ -9170,8 +9196,10 @@ function zrTripwire(b){if(!S||S.mode!=='zr'||!S.zr||!S.zr.drops)return;const o=S
 function zrTackle(p){const v=zrV(p,'st');if(!v||p.bot)return;const sl=p.s===mySlot()?me.slideT>0:!!((net.mode==='online'&&presenceOf(p.peer))||{}).sl;if(!sl)return;
   for(const o of ZB.list){if(o.st!=='walk'||ZTYPES[o.t].boss||hyp(o.x,o.z,p.x,p.z)>1.2||(o.stun||0)>=v-0.05)continue;o.stun=v;o.wind=0;o.sw=0;o.flinch=1;o.flash=0.6;}}
 /* kill bookkeeping for Favor: headshots, multi-kills (each within 1 s of the last), wallrun kills, Bloodletting, Crowd Roar */
+/* Standing Ovation: Favor in a run; at the range it just says what it would have paid */
+function zrSoPay(p,n){if(S&&S.mode==='zr')zrFavor(p,n);else if(p&&p.s===mySlot()&&rgOn())feed(`Standing Ovation · +${n} Favor`);}
 function zrOnKill(z,head,by){if(!by||!S||S.mode!=='zr')return;const c=S.clock;by.zmk=by.zmkT!=null&&c-by.zmkT<=1?(by.zmk|0)+1:1;by.zmkT=c;
-  zrFavor(by,ZFV.kill+(head?ZFV.head*(zrV(by,'sb')||1):0)+(by.zmk>1?ZFV.multi+zrV(by,'hr'):0)+(by.wr?2:0));
+  zrFavor(by,ZFV.kill+(head?ZFV.head*(zrV(by,'sb')||1):0)+(by.zmk>1?ZFV.multi+zrV(by,'hr'):0)+(by.wr?2:0)+(z.t==='cant'?zrV(by,'so'):0));
   if(zrHas(by,'kh')&&by.st==='alive')by.hp=Math.min(zrMaxHp(by),by.hp+zrV(by,'kh'));
   if(by.zmk===2&&zrHas(by,'cr'))for(const o of ZB.list)if(o.st==='walk'&&hyp(o.x,o.z,by.x,by.z)<10){o.slow=1.5;o.flinch=1;o.flash=0.6;}}
 /* ---------- the Juggernaut ----------
@@ -9760,6 +9788,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.10',d:'2026-12-16',t:'Week 3 hazard cards',n:[
+    'Four new patron cards turn up in Week 3 intermissions. Noise Gate (Medica): Cantor shrieks and Choir Chords slow you 50%, 65% or 80% less. Spotter Lens (NOVA//OPTICS, Armoury): Revenants up on walls and cover tops, Climbers and hanging Choristers, get a cyan outline you can see through cover, and you deal 20%, 30% or 40% more damage to them. Ground Soles (Kinetics): Charged arcs and water lanes can\'t hurt you, and Magnet pulls are 40%, 60% or 80% weaker. Standing Ovation (Broadcast): Conductor hits and Cantor kills pay 2, 3 or 4 extra Favor.',
+    'Sandbox: the Range tab has a Week 3 hazard cards section. Each press takes a card up a level, then off, so you can try them on a Climber, Cantor, Magnet or the Choir.']},
   {v:'0.19.9',d:'2026-12-16',t:'Week 3: all four stadiums',n:[
     'Week 3 now tours its own stadiums: Glass Cathedral, Hive Biome, Cryo Vault (away), then The Recital, where the Hive Choir sings. Short runs play Glass Cathedral, Hive Biome or Cryo Vault, then The Recital. The Preview tag is gone. All three new maps are in the Sandbox map list too.',
     'The Recital: half the cover is gold hologram that flickers, then blinks off for a second every 6 s on the beat. Stand on it then and you drop. Blackout Verse: the house lights go down and four spotlights roam; outside them you take 30% more damage. Organ Blast: a strip in front of a pipe wall lights up, then a column of sound does 20, throws you off the wall and knocks Choristers down.',
