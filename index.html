@@ -332,6 +332,9 @@ body.ended #zrgo{display:none}
 #intro .ieyes{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:none;gap:clamp(18px,4vmin,40px)}
 #intro.dark .ieyes{display:flex}
 #intro .ieyes i{width:clamp(16px,3vmin,28px);height:clamp(7px,1.2vmin,12px);border-radius:50%;background:#ff3030;box-shadow:0 0 18px 6px rgba(255,48,48,.7);opacity:0;animation:ieyes 4s 1.4s ease-in forwards}
+#intro.choir .ieyes i{background:#ffd060;box-shadow:0 0 22px 8px rgba(255,200,80,.85);animation:ieyes 3.2s 0.7s ease-in forwards}
+#intro .ireel .istamp.flip{color:#ffd060;border-color:#ffd060;background:rgba(255,200,80,.12);box-shadow:0 0 16px rgba(255,200,80,.5);animation:istampf .5s steps(2,jump-none) 3 both}
+@keyframes istampf{0%{opacity:.2;transform:rotate(-2deg) translateX(-3px)}50%{opacity:1;transform:rotate(-1deg) translateX(2px)}100%{opacity:1;transform:rotate(-2deg)}}
 #intro.acid .ieyes i{background:#9dff3c;box-shadow:0 0 22px 8px rgba(157,255,60,.85);animation:ieyes 3.2s 0.7s ease-in forwards}
 #intro .ireel{position:absolute;left:max(16px,6vw);bottom:calc(7vh + 92px);display:none;flex-direction:column;gap:4px;border-left:5px solid #ff4655;background:rgba(12,6,14,.84);padding:12px 20px;min-width:min(380px,84vw);text-transform:uppercase;animation:il3 .45s ease both}
 #intro.reel .ireel{display:flex}
@@ -7976,6 +7979,7 @@ function zChoHopFx(a,b){const s=zSize(a),y0=(a.y||0)+1.75*s,y1=(b.y||0)+1.75*zSi
   for(let i=0;i<40;i++){const d=Math.random()*0.25;zPix(a.x,y0,a.z,(b.x-a.x)/T+(Math.random()-.5),(y1-y0)/T+(Math.random()-.5),(b.z-a.z)/T+(Math.random()-.5),0.06,1.8,1.3,0.35,true,T+d);}}
 /* both sides, every frame: the gold thread, the rings on the floor */
 function zChoDraw(dt){const L=ZB.list.filter(o=>o.t==='choir'&&o.st!=='dead');
+  {const n=L.length,o=ZCHO.n|0;if(n>o)ZCHO.fell=0;else if(n<o&&S&&S.mode==='zr')for(let i=n;i<o;i++){const nm=CHOIR_SQUADS[(ZCHO.fell|0)%CHOIR_SQUADS.length];ZCHO.fell=(ZCHO.fell|0)+1;zrCap(nm,'Reassigned to the Choir · silenced');}ZCHO.n=n;}/* the squad each Chorister was printed from */
   if(!ZCHO.ringGeo){ZCHO.ringGeo=new THREE.RingGeometry(0.95,1,72);ZCHO.ringGeo.rotateX(-Math.PI/2);ZCHO.ringMat=new THREE.MeshBasicMaterial({color:0xffc848,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(8*6),3));ZCHO.line=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffd060,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));ZCHO.line.frustumCulled=false;scene.add(ZCHO.line);}
   const R=ZB.rings;for(let i=0;i<Math.max(R.length,ZCHO.mesh.length);i++){let m=ZCHO.mesh[i];if(i<R.length){if(!m){m=new THREE.Mesh(ZCHO.ringGeo,ZCHO.ringMat);m.frustumCulled=false;scene.add(m);ZCHO.mesh[i]=m;}
@@ -8798,7 +8802,7 @@ function zcUI(){const el=$('zrweeks');if(!el)return;const mk=(t,c,x)=>{const n=d
     const mm=t=>Math.floor(t/60)+':'+String(Math.round(t)%60).padStart(2,'0')/* fmt is declared further down; this runs at startup */,st=!open?`Clear Week ${n-1} to unlock`:!W0.built?'Unlocked · coming soon':w.c?`Cleared${w.hd!=null&&w.hd!==1&&ZDIFF[w.hd]?' on '+ZDIFF[w.hd].n:''}${w.best.full?' · Full '+mm(w.best.full):''}${w.best.short?' · Short '+mm(w.best.short):''}`:w.runs?`${w.runs} run${w.runs>1?'s':''}, not cleared yet`:'Not played yet';
     b.title=`Week ${n}: ${W0.n} · ${st}`;b.append(mk('b','',`${n} · ${W0.n}`),mk('span','',(W0.pre&&open?'Preview · ':'')+st));
     b.addEventListener('click',()=>{if(!play)return;ZCAMP.sel=n;zcSave();zcUI();modeCap();blip(980,0.022,0.012,false,'ui');});return b;}),
-    (()=>{const b=mk('button','zwk zwintro');b.type='button';const w2=sel===2;b.append(mk('b','',w2?'Watch Week 2 intro':'Watch the intro'),mk('span','',w2?'Containment Week · cold open':'Draft Night · the broadcast opens'));b.addEventListener('click',()=>introStart(null,w2?2:1));return b;})());}
+    (()=>{const b=mk('button','zwk zwintro');b.type='button';const w=sel===2||sel===3?sel:1;b.append(mk('b','',w>1?`Watch Week ${w} intro`:'Watch the intro'),mk('span','',w===3?'Glass Cathedral · cold open':w===2?'Containment Week · cold open':'Draft Night · the broadcast opens'));b.addEventListener('click',()=>introStart(null,w));return b;})());}
 /* The run (phase 3: Week 1, Draft Night). A Full broadcast is four segments (home, home, away, home); a Short one is three
    (home, away, home). The away segment is on a random other map. Each segment is a few waves with 10 s breathers, then a finale:
    an elite surge you hold out against, or in the last segment the headliner, the Juggernaut. Between segments an intermission
@@ -9017,7 +9021,7 @@ function zrHome(p){const h=DM_HOME[p.s?2:0];let x=-h[0],z=-h[1];if(!freeAt(x,z))
   dmPlace(p,x,z,Math.atan2(-(Math.sign(x)*48.5-x),-(Math.sign(z)*9-z)));}
 function zrStart(){S.center={own:-1,cap:-1,p:0};S.armed=null;S.tickets=[0,0];S.sudden=false;
   const end=!!MATCH.zrEndless,wk=end?1:MATCH.zrWeek||1,short=!end&&MATCH.zrLen==='short',plan=end?MATCH.zrPlan||{m:0}:null;
-  S.timer=0;S.phase='buy';S.t=OPT.skipIntro?(net.mode!=='online'?4:Math.max(CFG.buy,CFG.buy1)):end?Math.max(CFG.buy,CFG.buy1):wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):wk===2&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,21):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1; the host's Skip intros cuts the hold to a beat and the countdown (solo) or the normal 8 s (online, so everyone has loaded) */
+  S.timer=0;S.phase='buy';S.t=OPT.skipIntro?(net.mode!=='online'?4:Math.max(CFG.buy,CFG.buy1)):end?Math.max(CFG.buy,CFG.buy1):wk===1?Math.max(CFG.buy,CFG.buy1,0.6+vxSeqLen(ZR_PA,ZR_PA_GAP)+3.4):(wk===2||wk===3)&&net.mode==='online'?Math.max(CFG.buy,CFG.buy1,22):Math.max(CFG.buy,CFG.buy1);S.last=null;/* room for the tunnel PA or Week 2 online cold open before 3-2-1; the host's Skip intros cuts the hold to a beat and the countdown (solo) or the normal 8 s (online, so everyone has loaded) */
   /* Week 2 (Containment Week) tours all four new stadiums: Full = Fallout -> Chronofield -> Low Orbit (away) -> Event Horizon; Short = Fallout -> Chronofield or Low Orbit -> Event Horizon */
   /* Week 1 (Draft Night) tours the first four stadiums the same way: Full = Yard -> Foundry -> Atrium (away) -> Warren; Short = Yard -> Foundry or Atrium -> Warren */
   const maps=end?null:wk===3?(short?['cathedral',Math.random()<0.5?'hive':'cryo','recital']:['cathedral','hive','cryo','recital']):/* Week 3 tour: Glass Cathedral, Hive Biome, Cryo Vault (away), The Recital (the Choir's hall) */
@@ -9353,7 +9357,7 @@ function vsubLines(keys,at,gap,subs){vsubClear();const el=$('vosub');let t=at||0
     t+=L+gap;}}
 function zrWatch(){const Z=S.zr,k=S.mid+':'+Z.seg+':'+Z.w+':'+Z.ph+':'+S.phase,was=ZW.k,fresh=!was.startsWith(S.mid+':');
   // a partner going down or getting up
-  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1&&!Z.endless&&!OPT.skipIntro){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&(Z.week|0)===2&&!Z.endless&&!INTRO.on&&introDue(2,true))introStart(null,2,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
+  if(fresh){ZW.st={};if(S.phase==='buy'&&Z.seg===1&&(Z.week||1)===1&&!Z.endless&&!OPT.skipIntro){introSay(ZR_PA,0.6,ZR_PA_GAP);vsubLines(ZR_PA,0.6,ZR_PA_GAP,ZR_PA_SUB);ZW.paEnd=performance.now()/1000+0.6+vxSeqLen(ZR_PA,ZR_PA_GAP);}else{ZW.paEnd=0;if(net.mode==='online'&&S.phase==='buy'&&Z.seg===1&&((Z.week|0)===2||(Z.week|0)===3)&&!Z.endless&&!INTRO.on&&introDue(Z.week|0,true))introStart(null,Z.week|0,true);}}for(const p of S.players){const o=ZW.st[p.s];ZW.st[p.s]=p.st;if(!o||S.phase!=='live')continue;
     if(o==='alive'&&p.st==='down')zrCap('Warrior down',p.name,'r9');else if(o==='down'&&p.st==='alive'&&Z.ph!=='inter')zrCap('Warrior revived',p.name,'r10');}
   if(k===was)return;ZW.k=k;
   if(fresh)return;
@@ -9361,10 +9365,10 @@ function zrWatch(){const Z=S.zr,k=S.mid+':'+Z.seg+':'+Z.w+':'+Z.ph+':'+S.phase,w
   else if(S.phase!=='live')return;
   else if(Z.ph==='pre'&&Z.endless)zrCap(`Stage ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:`${MAPS[MAP.id].name}${Z.seg%3===0?' · headliner tonight':''}`);
   else if(Z.ph==='pre')zrCap(`Segment ${Z.seg}`,Z.act&&ZDIR[Z.act]?`Directive: ${ZDIR[Z.act].n}. ${ZDIR[Z.act].d}. Double Favor`:Z.seg===Z.awaySeg?`Away broadcast from ${MAPS[MAP.id].name}`:Z.maps?`Stadium ${Z.seg}/${Z.segs}: ${MAPS[MAP.id].name}`:'The host world is watching');
-  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',Z.endless?'Endless · survive as long as you can':`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)>=2&&(Z.endless?Z.seg===2&&Z.w===1:Z.seg===1&&Z.w===2)?'Spitters in the field: shoot the glowing throat':Z.endless?`Stage ${Z.seg}`:`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
+  else if(Z.ph==='wave'){if(Z.w>1)sting('armed',0,0.04);if(Z.seg===1&&Z.w===1)zrCap('The Circuit presents',Z.endless?'Endless · survive as long as you can':`Week ${Z.week||1}: ${ZWEEKS[Z.week||1].n} · the host world is watching`);else zrCap(Z.w===Z.nw?'Final wave':`Wave ${Z.w}`,(Z.week|0)===3&&!Z.endless&&Z.seg===1&&Z.w===2?'Climbers in the field: watch the walls':(Z.week|0)===3&&!Z.endless&&Z.seg===2&&Z.w===1?'Cantors in the field: a head shot silences the song':(Z.week|0)>=2&&(Z.endless?Z.seg===2&&Z.w===1:Z.seg===1&&Z.w===2)?'Spitters in the field: shoot the glowing throat':Z.endless?`Stage ${Z.seg}`:`Segment ${Z.seg}`,Z.w===Z.nw?'r3':'r'+Z.w);}
   else if(Z.ph==='break'){crowdCheer('point',1);sting('win',0,0.04);}
   else if(Z.ph==='surge'){sting('armed',0,0.05);zrCap('Surge','Elites incoming. Hold the floor','r4');}
-  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if(zrBossT(Z)==='choir'){zrCap('Headliner incoming','The Hive Choir','r12');}else if(zrBossT(Z)==='matri'){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
+  else if(Z.ph==='boss'){crowdCheer('point',1);sting('armed',0,0.06);if(zrBossT(Z)==='choir'){zrCap('Headliner incoming','The Hive Choir','r12');announce('h3');}else if(zrBossT(Z)==='matri'){zrCap('Headliner incoming','The Matriarch','r12');announce('h2');}else{zrCap('Headliner incoming','The Juggernaut','r12');announce('h1');}}
   else if(Z.ph==='inter'){crowdCheer('win',0.8);zrCap('Intermission','The patrons are bidding','r5');announce('r6');}}
 /* the intermission: three patron cards. The first pick is free; then Favor buys the others or rerolls them. */
 const ZI={k:'',gift:false,seg:'',away:false,gk:''};
@@ -9788,6 +9792,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.11',d:'2026-12-16',t:'Week 3 cold open',n:[
+    'Week 3 now opens with a ~20 s skippable cold open at dawn in the Glass Cathedral. The Week 2 dossiers come back, and their RETAINED: 0 WEEKS stamps flicker to REASSIGNED: CHOIR, before the Hive Choir is named as the headliner. It plays once in solo and online co-op (during the tunnel hold), Skip intros skips it, and Watch Week 3 intro on the week picker replays it.',
+    'New captions in Week 3: Climbers in the field (segment 1, wave 2), Cantors in the field (segment 2), and the squad each Chorister was printed from as it falls. Voice slots w3_1, w3_2, w3_3 and h3 are ready for recorded lines; until then the cold open is captioned.']},
   {v:'0.19.10',d:'2026-12-16',t:'Week 3 hazard cards',n:[
     'Four new patron cards turn up in Week 3 intermissions. Noise Gate (Medica): Cantor shrieks and Choir Chords slow you 50%, 65% or 80% less. Spotter Lens (NOVA//OPTICS, Armoury): Revenants up on walls and cover tops, Climbers and hanging Choristers, get a cyan outline you can see through cover, and you deal 20%, 30% or 40% more damage to them. Ground Soles (Kinetics): Charged arcs and water lanes can\'t hurt you, and Magnet pulls are 40%, 60% or 80% weaker. Standing Ovation (Broadcast): Conductor hits and Cantor kills pay 2, 3 or 4 extra Favor.',
     'Sandbox: the Range tab has a Week 3 hazard cards section. Each press takes a card up a level, then off, so you can try them on a Climber, Cantor, Magnet or the Choir.']},
@@ -11730,10 +11737,24 @@ const INTRO_W2_SHOTS=[
   {v:'w2_2',d:6.5,u:[0.18,0.44],reel:1,line:'Four live anomaly arenas: Fallout, Chronofield, Low Orbit, and Event Horizon. Welcome to the Reach.'},
   {v:'w2_3',d:4.5,u:[0.55,0.74],l3:['Survival record','0 teams retained'],line:'Every squad drafted before you broke before the tour ended. No team before you has seen week three.'},
   {v:'h2',d:4.8,u:[0.36,0.44],dark:1,acid:1,out:1,line:'And waiting at the end of the tour... The Matriarch.'}];
+/* Week 3 (Glass Cathedral) cold open (~20 s, skippable, solo and online co-op). Dawn through the stained glass; the Week 2 dossiers come
+   back and their stamps flicker from RETAINED: 0 WEEKS to REASSIGNED: CHOIR. Voice slots w3_1, w3_2, w3_3, h3 (captions until Joe records them).
+   The same five squads are named, in order, as each Chorister falls (CHOIR_SQUADS). */
+const INTRO_W3_REEL=[
+  {tag:'Archived dossier · Season 100',name:'Squad 07 · Iron Vultures',meta:'Drafted: Week 1 · Lost: Fallout',stamp:'RETAINED: 0 WEEKS',stamp2:'REASSIGNED: CHOIR'},
+  {tag:'Archived dossier · Season 100',name:'Squad 14 · Redline',meta:'Drafted: Week 1 · Lost: Chronofield',stamp:'RETAINED: 0 WEEKS',stamp2:'REASSIGNED: CHOIR'},
+  {tag:'Archived dossier · Season 100',name:'Squad 19 · Glass Jacks',meta:'Drafted: Week 1 · Lost: Event Horizon',stamp:'RETAINED: 0 WEEKS',stamp2:'REASSIGNED: CHOIR'}];
+const CHOIR_SQUADS=['Squad 07 · Iron Vultures','Squad 14 · Redline','Squad 19 · Glass Jacks','Squad 22 · Lantern Kids','Squad 31 · Sable Choir'];
+const INTRO_W3_SHOTS=[
+  {v:'w3_1',d:4.5,u:[0.02,0.16],sigil:1,l3:['Glass Cathedral','Week 3 · Season 100'],line:'Week three: the Glass Cathedral. Dawn over the host house\'s showpiece.'},
+  {v:'w3_2',d:7,u:[0.18,0.44],reel:1,line:'You remember the squads that were never retained. The Circuit never wastes a pattern.'},
+  {v:'w3_3',d:4.8,u:[0.55,0.74],l3:['Reassigned','The Hive Choir'],line:'Every voice in the Choir once stood where you stand.'},
+  {v:'h3',d:4.8,u:[0.36,0.44],dark:1,choir:1,out:1,line:'And singing at the end of the tour... The Hive Choir.'}];
 const INTRO={on:false,wk:1,inMatch:false,shots:INTRO_SHOTS,ph:'',t:0,i:-1,reelI:-1,shotT:0,dur:0,then:null,el:null,arm:0,crawlD:28,finalD:3.2,staticD:0.9,voice:[],drone:null,stc:null};
-function introDue(wk,online){if(OPT.skipIntro)return 0;/* Settings > Sound: Skip intros ("Watch the intro" still plays it) */if(!online&&$('modesel').value!=='zr')return 0;const w=wk||zcSel();if(w!==1&&w!==2)return 0;if(w===1&&online)return 0;
+function introKey(w){return w===1?'za-intro':'za-intro'+w;}
+function introDue(wk,online){if(OPT.skipIntro)return 0;/* Settings > Sound: Skip intros ("Watch the intro" still plays it) */if(!online&&$('modesel').value!=='zr')return 0;const w=wk||zcSel();if(w!==1&&w!==2&&w!==3)return 0;if(w===1&&online)return 0;
   try{const cw=ZCAMP.w&&ZCAMP.w[w];if(cw&&cw.c)return 0;}catch(e){}/* never once that week is cleared */
-  try{return localStorage.getItem(w===2?'za-intro2':'za-intro')!=='1'?w:0;}catch(e){return w;}}
+  try{return localStorage.getItem(introKey(w))!=='1'?w:0;}catch(e){return w;}}
 function introBuild(){if(INTRO.el)return;const el=$('intro'),mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
   const cr=mk('div','icrawl'),cin=mk('div','icin');cin.append(...INTRO_CRAWL.map(t=>mk('p','',t)));cr.append(cin);
   const st=mk('canvas','istatic');st.width=192;st.height=108;INTRO.stc=st;
@@ -11754,23 +11775,23 @@ function introDrone(on){if(!actx||!AU.bus)return;const now=actx.currentTime;
     const os=[[55,'sawtooth',0.5],[82.4,'triangle',0.7],[110.3,'sine',0.4]].map(([f,w,v])=>{const o=actx.createOscillator(),og=actx.createGain();o.type=w;o.frequency.value=f;og.gain.value=v;o.connect(og);og.connect(lp);o.start(now);return o;});
     const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=0.07;lg.gain.value=160;lfo.connect(lg);lg.connect(lp.frequency);lfo.start(now);os.push(lfo);INTRO.drone={g,os};return;}
   const d=INTRO.drone;if(!d)return;INTRO.drone=null;d.g.gain.setTargetAtTime(0.0001,now,0.25);for(const o of d.os)try{o.stop(now+1.5);}catch(e){}}
-function introReelSet(ri){const el=INTRO.el,r=INTRO_W2_REEL[ri];if(!el||!r||INTRO.reelI===ri)return;INTRO.reelI=ri;
+function introReelSet(ri){const el=INTRO.el,r=(INTRO.wk===3?INTRO_W3_REEL:INTRO_W2_REEL)[ri];if(!el||!r||INTRO.reelI===ri)return;INTRO.reelI=ri;
   const bx=el.querySelector('.ireel');bx.querySelector('small').textContent=r.tag;bx.querySelector('b').textContent=r.name;bx.querySelector('em').textContent=r.meta;
-  const st=bx.querySelector('.istamp');st.textContent=r.stamp;for(const q of [bx,st]){q.style.animation='none';void q.offsetWidth;q.style.animation='';}
+  const st=bx.querySelector('.istamp');st.textContent=r.stamp;st.classList.remove('flip');INTRO.flip=0;for(const q of [bx,st]){q.style.animation='none';void q.offsetWidth;q.style.animation='';}
   blip(220,0.08,0.05,false,'ui');}
 function introStart(then,wk,inMatch){wk=wk||1;if(INTRO.on||(S&&!inMatch))return;audioInit();sfxInit();introBuild();dioHide();
   if(!inMatch){if(MS.open){MS.open=false;isoScene(false);TOD.cur='';}$('mapscr').hidden=true;$('menu').classList.remove('mapon');$('menu').hidden=true;
-    const targetMap=wk===2?'fallout':wk===1?'yard':MATCH.map;if(targetMap!==MAP.id&&setMap(targetMap))SHOW.map=MAP_IDS.indexOf(MAP.id);SHOW.want=-1;SHOW.fade=0;$('flyfade').style.opacity=0;}
+    const targetMap=wk===3?'cathedral':wk===2?'fallout':wk===1?'yard':MATCH.map;if(targetMap!==MAP.id&&setMap(targetMap))SHOW.map=MAP_IDS.indexOf(MAP.id);SHOW.want=-1;SHOW.fade=0;$('flyfade').style.opacity=0;}
   else if(locked)try{document.exitPointerLock();}catch(e){}
-  if(TOD.force!=='night'){TOD.force='night';applyGfx();}
-  const w2=wk===2;
-  Object.assign(INTRO,{on:true,wk,inMatch:!!inMatch,shots:w2?INTRO_W2_SHOTS:INTRO_SHOTS,ph:w2?'static':'crawl',t:0,i:-1,reelI:-1,then,arm:performance.now()+900,last:performance.now(),staticD:w2?0.6:0.9});
+  {const tod=wk===3?'day':'night';/* Week 3: dawn light through the stained glass */if(TOD.force!==tod){TOD.force=tod;applyGfx();}}
+  const w2=wk>=2;
+  Object.assign(INTRO,{on:true,wk,inMatch:!!inMatch,shots:wk===3?INTRO_W3_SHOTS:w2?INTRO_W2_SHOTS:INTRO_SHOTS,ph:w2?'static':'crawl',t:0,i:-1,reelI:-1,then,arm:performance.now()+900,last:performance.now(),staticD:w2?0.6:0.9});
   const el=INTRO.el;el.hidden=false;el.className=INTRO.ph;
   if(w2){snd({noise:true,f:2600,type:'bandpass',q:0.6,dur:INTRO.staticD,vol:0.14,bus:'ui'});}
   else{const c=el.querySelector('.icin');c.style.animation='none';void c.offsetWidth;c.style.animation=`icrawl ${INTRO.crawlD}s linear forwards`;introDrone(true);introSay(['i7'],1);}}
 function introShot(i){const s=INTRO.shots[i],el=INTRO.el;INTRO.i=i;INTRO.shotT=0;INTRO.reelI=-1;const said=introSay([s.v],0.25);INTRO.dur=Math.max(s.d,said?said-0.75:0);/* 2 s after the words before the next shot speaks, so the echo clears */INTRO.vEnd=said?said-3.5:Math.min(2.6,s.d*0.55);INTRO.roar=false;INTRO.cheerT=0;/* a recorded line carries ~2.4 s of PA echo after the words */
   const l3=s.l3==='live'?[`Live from the ${MAPS[MAP.id].theme.title}`,'Monday Night Zombie Rumble']:s.l3;
-  el.className='bc'+(s.sigil?' sigil':'')+(s.bump?' bump':'')+(s.reel?' reel':'')+(s.dark?' dark':'')+(s.acid?' acid':'')+(l3?' l3':'')+(performance.now()>INTRO.arm?' armed':'');
+  el.className='bc'+(s.sigil?' sigil':'')+(s.bump?' bump':'')+(s.reel?' reel':'')+(s.dark?' dark':'')+(s.acid?' acid':'')+(s.choir?' choir':'')+(l3?' l3':'')+(performance.now()>INTRO.arm?' armed':'');
   if(l3){el.querySelector('.il3 b').textContent=l3[0];el.querySelector('.il3 span').textContent=l3[1];}
   if(s.reel)introReelSet(0);
   for(const q of el.querySelectorAll('.isub,.il3,.isig,.ibump,.ieyes i')){q.style.animation='none';void q.offsetWidth;q.style.animation='';}
@@ -11788,7 +11809,8 @@ function introTick(dt){const el=INTRO.el;INTRO.t+=dt;if(performance.now()>INTRO.
     for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(im,0,0);
     if(INTRO.t>=INTRO.staticD){INTRO.ph='bc';introShot(0);}}
   else if(INTRO.ph==='bc'){INTRO.shotT+=dt;const s=INTRO.shots[INTRO.i];introCrowd(dt);
-    if(s.reel){const ri=Math.min(INTRO_W2_REEL.length-1,Math.floor(INTRO.shotT/Math.max(0.5,INTRO.dur/INTRO_W2_REEL.length)));introReelSet(ri);}
+    if(s.reel){const RL=INTRO.wk===3?INTRO_W3_REEL:INTRO_W2_REEL,per=Math.max(0.5,INTRO.dur/RL.length),ri=Math.min(RL.length-1,Math.floor(INTRO.shotT/per));introReelSet(ri);
+      const r=RL[ri];if(r.stamp2&&!INTRO.flip&&INTRO.shotT-ri*per>per*0.5){INTRO.flip=1;const st=el.querySelector('.ireel .istamp');st.textContent=r.stamp2;st.classList.add('flip');blip(140,0.12,0.05,false,'ui');}}
     if(s.out&&INTRO.shotT>INTRO.dur-1.3)el.classList.add('out');
     if(INTRO.shotT>=INTRO.dur){if(INTRO.i+1<INTRO.shots.length)introShot(INTRO.i+1);else introEnd();}}}
 function introView(){const now=performance.now(),dt=Math.min(0.25,(now-INTRO.last)/1000);INTRO.last=now;introTick(dt);if(!INTRO.on)return;const s=INTRO.shots[Math.max(0,INTRO.i)],k=INTRO.ph==='bc'?clamp(INTRO.shotT/INTRO.dur,0,1):0;
@@ -11796,7 +11818,7 @@ function introView(){const now=performance.now(),dt=Math.min(0.25,(now-INTRO.las
   camera.position.copy(flyP);flyLs.copy(flyL);camera.lookAt(flyLs);if(Math.abs(camera.fov-62)>0.05){camera.fov=62;camera.updateProjectionMatrix();}vm.visible=false;}
 function introSkip(){if(INTRO.on&&performance.now()>INTRO.arm)introEnd();}
 function introEnd(){if(!INTRO.on)return;const wasMatch=INTRO.inMatch,wk=INTRO.wk;INTRO.on=false;INTRO.inMatch=false;INTRO.el.hidden=true;INTRO.el.className='';introHush();introDrone(false);
-  try{localStorage.setItem(wk===2?'za-intro2':'za-intro','1');}catch(e){}
+  try{localStorage.setItem(introKey(wk),'1');}catch(e){}
   const f=INTRO.then;INTRO.then=null;if(wasMatch){TOD.force='';applyGfx();if(!TOUCH.on&&!PAD.on)requestLock();}
   else if(f){TOD.force='';applyGfx();f();}
   else{$('menu').hidden=false;if(!$('mpanel').hidden)dioShow($('modesel').value);}}
@@ -12014,7 +12036,7 @@ warmUI(0,'Compiling shaders…');
   const TOKEN='za-cloud-token',CLOUD_AT='za-cloud-at';
   /* Deliberately excludes za-relay (a shared link could repoint it at a third-party relay), dev/sandbox
      switches and the release cache. Values are strings because that is what localStorage stores. */
-  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-updseen','za-kh'];
+  const KEYS=['za-zr','za-prog','za-name','za-w','za-binds','za-opt','za-tlayout','za-hudlay','za-map','za-mode','za-zrcarry','za-zrlen','za-zrdif','za-settab','za-intro','za-intro2','za-intro3','za-updseen','za-kh'];
   let me=null,baseline='',busy=false,conflict=null;
   /* `at` of the cloud save this browser last synced with; uploads send it as `base` so the relay refuses (409) if another
      device saved since, instead of one device silently overwriting newer progress from another */
