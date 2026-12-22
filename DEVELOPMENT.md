@@ -273,5 +273,7 @@ The game is GPU-bound on integrated graphics at high resolutions, so most of the
 - **The sun shadow map** is redrawn only when cover changes, because only static geometry casts. Soldiers get soft blob shadows.
 - **Draw calls:** `mergeChildren` merges sibling meshes that share a material, which takes about 650 draws per frame down to about 250. Anything that changes at runtime has its own material, so it is never merged.
 - **No mid-match shader compiles:** every shader is compiled with `compileAsync` before the first frame, tracers are a fixed pool, and the muzzle light lives on the camera so the light count never changes.
-- **Post-processing:** the film pass also does the sRGB output, and the canvas has no MSAA, because FXAA handles anti-aliasing. The Low preset skips post-processing entirely, so it has no anti-aliasing.
+- **Crowd:** the fans are one `InstancedMesh` per stand section (16) with a padded bounding sphere, so sections outside the view are frustum-culled. The crowd is most of the scene's triangles, and every fan vertex runs the animation shader. Crowd size sets each section's `count` (`crowd.setSize(k)`).
+- **Garbage:** hot per-ray and per-cell code (`rayBox`, `freeAt`, `rebuildGrid`, `lxAmp`) allocates nothing; keep it that way. `rebuildGrid` marks each box's padded footprint instead of testing every cell against every box.
+- **Post-processing:** the bloom pass's final additive blend is skipped; the film pass adds the bloom composite (`tBloom`, `uBloomK`). The film pass also does the sRGB output, and the canvas has no MSAA, because FXAA handles anti-aliasing. The Low preset skips post-processing entirely, so it has no anti-aliasing.
 
