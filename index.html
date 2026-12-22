@@ -8923,7 +8923,9 @@ function zrWMod(w,k){if(!S||S.mode!=='zr')return w;const o={...w};{const sw=zrMy
   {const v=1-zrMyV('sa');o.spread*=v;o.recoil*=v;o.cone*=v;}o.move*=1+zrMyV('fl')+((S.players[mySlot()]||{}).shT>zClk()?(S.players[mySlot()].shV||0):0);return o;}
 function myDashN(){return Math.max(1,CFG.dashN|0)+zrMyV('tc')+lkLocal('x');}
 function myDashCd(){return CFG.dashCd*(1-zrMyV('ad'))*(1-0.08*lkLocal('g'))*(zrMySet('kin')>1?0.8:1);}
-function zrFavor(p,n,why){if(!p||!S||S.mode!=='zr'||!(n>0))return;p.fv=(p.fv|0)+Math.round(n*(1+0.1*zlv(p,'s'))*[1,1.25,1.5][zrSet(p,'brd')]*(S.zr&&S.zr.act?(zrHas(p,'ps')?3:2):1)*(zrHas(p,'rg')?2:1));}
+/* Signal boost adds 10% a level. Kills pay only 1 or 2 Favor, so the fraction is carried to the next payment instead of being rounded away */
+const ZFVR=new WeakMap();
+function zrFavor(p,n,why){if(!p||!S||S.mode!=='zr'||!(n>0))return;const b=Math.round(n*[1,1.25,1.5][zrSet(p,'brd')]*(S.zr&&S.zr.act?(zrHas(p,'ps')?3:2):1)*(zrHas(p,'rg')?2:1)),x=(ZFVR.get(p)||0)+b*zlv(p,'s'),a=Math.floor(x/10);ZFVR.set(p,x-a*10);p.fv=(p.fv|0)+b+a;}
 /* ---------- Revenant drops: Credits piles and special weapons ----------
    The host rolls drops on a kill and keeps them in S.zr.drops ({i,t:'c'|'w',x,z,e: expiry on S.timer, v: Credits, sw: {k,r,s}}), so they ride
    in the state packet. Credits are shared: anyone walking over a pile adds it to S.zr.crT, and every client banks the rise in its own Locker.
@@ -9798,6 +9800,8 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.13',d:'2026-12-22',t:'Signal boost fix',n:[
+    'Signal boost now counts on every kill. Kills pay only 1 or 2 Favor, and the extra 10% per level was being rounded away on those.']},
   {v:'0.19.12',d:'2026-12-22',t:'Week 3 Locker shelf',n:[
     'Clearing Week 3 opens the Week 3 Locker shelf. Signal boost: earn 10% more Favor per level (2 levels). Wall sense: Revenants up on walls and cover show on your minimap as pulsing cyan rings (1 level). Cold blood: slows from Cantor shrieks, Choir Chords and Flash Freeze wear off 25% sooner per level (2 levels). Like every Locker upgrade, each level is earned with a kill house gold.']},
   {v:'0.19.11',d:'2026-12-16',t:'Week 3 cold open',n:[
