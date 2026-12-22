@@ -9875,6 +9875,8 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.15',d:'2026-12-22',t:'Smoother frame rate',n:[
+    'The stadium crowd now only draws the stands you can see, which cuts the triangles drawn each frame by about 40% in a normal view. The glow effect takes one less full-screen step. Bots and Revenants rebuild their paths around broken cover much faster, aiming and sight checks no longer create garbage for the browser to clean up, and the Zombie Rumble captions stop forcing a page re-layout every frame. Auto resolution steps back up more calmly, so it no longer resizes several times a second on a GPU near its limit.']},
   {v:'0.19.14',d:'2026-12-22',t:'Week 3 sounds',n:[
     'Week 3 has its own sounds: Climbers skitter along the walls and hiss as they pounce, Cantors chant and shriek, and the Hive Choir sings its Chord and hums a hymn while it heals.',
     'The stadiums too: crystal pillars ring when they stun and shatter when they burst, ice walls and frozen Revenants crack, and Thaw Vents hiss.']},
