@@ -6141,7 +6141,7 @@ function cgTick(dt){const V=MFV.cg,C=MF.cry;if(!V||!C)return;const now=performan
   C.slots.forEach((q,i)=>{const v=V.sl[i],b=q.b,up=cgUp(i),y=up?C.h:0,glow=!!G&&G.st===1&&G.k===q.pr,dl=G?G.dl[i]||0:0;
     if(b.y1!==y){b.y1=y;nav=true;if(up)mfPushOut(b);}
     if(v.up&&!up){v.k=0;if(G&&G.st===2){spawnSparks(q.x,1.2,q.z,0xffffff,16,0,1,0);spawnSparks(q.x,2.4,q.z,0xff8ad0,14,0,1,0);spawnSparks(q.x,0.5,q.z,0xbfe8ff,12,0,1,0);
-        if(i%2===0){mfSfx(Math.random()<0.5?'glass1':'glass2',q.x,q.z,0.9,{rate:0.8});mfSfx(Math.random()<0.5?'glass1':'glass2',-q.x,-q.z,0.9,{rate:0.85});}}}
+        if(i%2===0&&!(w3Sfx('shatter',q.x,q.z,0.9)&&w3Sfx('shatter',-q.x,-q.z,0.9,{rate:0.94}))){mfSfx(Math.random()<0.5?'glass1':'glass2',q.x,q.z,0.9,{rate:0.8});mfSfx(Math.random()<0.5?'glass1':'glass2',-q.x,-q.z,0.9,{rate:0.85});}}}
     if(!v.up&&up&&live){spawnSparks(q.x,0.3,q.z,0xbfe8ff,10,0,1,0);if(i%2===0)mfSfx('ghit2',q.x,q.z,0.5,{rate:0.6});}
     v.up=up;v.k=up?Math.min(1,v.k+dt/0.6):0;v.g.visible=v.fl.visible=v.k>0.01;
     if(v.g.visible){const e=v.k<1?1-Math.pow(1-v.k,3):1;v.g.scale.set(0.6+0.4*e,e,0.6+0.4*e);
@@ -6149,7 +6149,7 @@ function cgTick(dt){const V=MFV.cg,C=MF.cry;if(!V||!C)return;const now=performan
       if(glow){const f=0.5+0.5*Math.sin(now*28);v.M.emissive.setRGB(1,1,1);v.M.emissiveIntensity=1+2.2*f;v.cm.opacity=1;v.fl.material.opacity=0.9;v.fl.material.color.setRGB(1,1,1);}
       else if(dl>0){const r=1-clamp(dl/CFG.cgDull,0,1);v.M.emissive.copy(lin(0x8a90b8));v.M.emissiveIntensity=0.06+0.25*r;v.cm.opacity=0.08+0.3*r;v.fl.material.opacity=0.12;v.fl.material.color.copy(lin(0x9aa4d0));}
       else{v.M.emissive.copy(lin(0xff8ad0));v.M.emissiveIntensity=0.4+0.12*Math.sin(now*1.7+i);v.cm.opacity=0.6+0.15*Math.sin(now*2.3+i);v.fl.material.opacity=0.45;v.fl.material.color.copy(lin(0xff8ad0));}}
-    if(dl>v.dl+1&&up){v.rt=0;mfSfx('ghit1',q.x,q.z,0.75,{rate:1.85});mfSfx('ghit2',q.x,q.z,0.45,{rate:2.2});spawnSparks(q.x,2,q.z,0xe8f4ff,12,0,1,0);}
+    if(dl>v.dl+1&&up){v.rt=0;if(!w3Sfx('ring',q.x,q.z,0.85)){mfSfx('ghit1',q.x,q.z,0.75,{rate:1.85});mfSfx('ghit2',q.x,q.z,0.45,{rate:2.2});}spawnSparks(q.x,2,q.z,0xe8f4ff,12,0,1,0);}
     v.dl=dl;
     if(v.rt>=0){v.rt+=dt;const k=v.rt/0.55;if(k>=1){v.rt=-1;v.ring.visible=false;}else{v.ring.visible=true;const r=0.6+(CFG.cgR-0.6)*(1-Math.pow(1-k,2));v.ring.scale.set(r,r,1);v.ring.material.opacity=0.9*(1-k);}}});
   {const on=live&&zsOn('lance'),B=on?lanceAt(zsT()):null;
@@ -6199,7 +6199,7 @@ function w3Tick(dt){const V=MFV.w3;if(!V)return;const now=performance.now()/1000
     if(live&&ph===1&&V.hph!==1&&MF.holo.length){mfSfx('ghit2',0,0,0.18,{rate:1.9});}V.hph=ph;}
   // membranes and ice walls
   for(let i=0;i<V.brk.length;i++){const v=V.brk[i],b=v.b,up=brkUp(i),y=up?b.h0:0;if(b.y1!==y){if(!up&&b.y1>0){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;spawnSparks(cx,1.2,cz,b.bk==='ice'?0xdff6ff:0xb8ff3a,16,0,1,0);
-        mfSfx(b.bk==='ice'?(Math.random()<0.5?'glass1':'glass2'):'roll',cx,cz,b.bk==='ice'?0.7:0.35,{rate:b.bk==='ice'?1.1:1.7});}
+        if(b.bk!=='ice'||!w3Sfx('ice',cx,cz,0.85))mfSfx(b.bk==='ice'?(Math.random()<0.5?'glass1':'glass2'):'roll',cx,cz,b.bk==='ice'?0.7:0.35,{rate:b.bk==='ice'?1.1:1.7});}
       b.y1=y;if(!b.nonav)nav=true;if(up)pushed.push(b);}
     v.k=up?Math.min(1,v.k+dt/(b.bk==='ice'?0.5:0.9)):0;v.m.visible=v.k>0.01;if(v.m.visible){v.m.scale.set(1,0.15+0.85*v.k,1);const hp=S&&S.brk?S.brk[i]/brkMax(b):1;v.M.opacity=(b.bk==='ice'?0.5+0.25*hp:0.55+0.33*hp);if(b.bk==='mem')v.M.emissiveIntensity=0.35+0.15*Math.sin(now*1.6+i);}
     if(v.wat)v.wat.visible=!!(S&&S.brkW&&S.brkW[i]);}
@@ -6223,13 +6223,14 @@ function w3Tick(dt){const V=MFV.w3;if(!V)return;const now=performance.now()/1000
   // Flash Freeze
   if(V.frz.length){const on=live&&zsOn('freeze'),f=on?frzAt(t):null,sp=f&&f.ph>0?frzSpots(f):[];
     V.frz.forEach((v,i)=>{const q=MF.zs.frz[i],act=sp.includes(q);v.r.visible=act&&f.ph===1;v.d.visible=act;if(act){if(f.ph===1){v.r.material.opacity=0.4+0.5*(Math.sin(now*(10+10*(f.u-10)))>0?1:0.3);v.d.material.opacity=0.2;}else v.d.material.opacity=0.55*clamp((15-f.u)/1,0,1);}});
+    if(!host)for(const z of ZB.list){if(z.st==='dead'){if(z.iced){z.iced=0;w3Sfx('ice',z.x,z.z,0.8,{rate:1.1});}}else z.iced=f&&f.ph===2&&!ZTYPES[z.t].boss&&sp.some(q=>hyp(z.x,z.z,q.x,q.z)<FRZ_R)?1:0;}/* a guest hears a frozen Revenant shatter too */
     let ci=0;if(f&&f.ph===2)for(const z of ZB.list){if(ci>=V.cubes.length)break;if(z.st==='dead'||ZTYPES[z.t].boss||!sp.some(q=>hyp(z.x,z.z,q.x,q.z)<FRZ_R))continue;const c=V.cubes[ci++];c.visible=true;c.position.set(z.x,0,z.z);c.scale.setScalar(zSize(z));}
     for(;ci<V.cubes.length;ci++)V.cubes[ci].visible=false;
     if(f&&V.fN!==f.n*4+f.ph){V.fN=f.n*4+f.ph;if(f.ph===1)for(const q of sp)if(q===sp[0])mfSfx('alarm',q.x,q.z,0.3,{rate:1.5});if(f.ph===2)for(const q of sp){spawnSparks(q.x,0.4,q.z,0xdff6ff,14,0,1,0);if(q===sp[0]||q===sp[2])mfSfx('glass1',q.x,q.z,0.6,{rate:0.7});}}}
   // Thaw Vents
   if(V.thaw.length){const on=live&&zsOn('thaw'),h=on?thawAt(t):null;V.thaw.forEach((v,i)=>{v.g.visible=on;const act=!!h&&(i>>1)===h.pr&&h.ph>0;v.st.visible=act;
       if(act){if(h.ph===1){v.st.scale.set(0.5,0.25+0.1*Math.sin(now*30),0.5);v.st.material.opacity=0.12;}else{v.st.scale.set(1,1+0.05*Math.sin(now*25+i),1);v.st.material.opacity=0.24+0.06*Math.sin(now*17+i);}}});
-    if(h&&V.thN!==h.n*4+h.ph){V.thN=h.n*4+h.ph;const q=MF.zs.thaw[h.pr*2];if(h.ph===1)mfSfx('roll',q.x,q.z,0.35,{rate:2.2});else if(h.ph===2){mfSfx('roll',q.x,q.z,0.6,{rate:1.3});mfSfx('roll',-q.x,-q.z,0.6,{rate:1.35});}}}
+    if(h&&V.thN!==h.n*4+h.ph){V.thN=h.n*4+h.ph;const q=MF.zs.thaw[h.pr*2];if(h.ph===1)mfSfx('roll',q.x,q.z,0.35,{rate:2.2});else if(h.ph===2&&!(performance.now()-V.thS<4000)){V.thS=performance.now();/* a guest's clock can step back over the start */if(!(w3Sfx('steam',q.x,q.z,0.7)&&w3Sfx('steam',-q.x,-q.z,0.7,{rate:1.04}))){mfSfx('roll',q.x,q.z,0.6,{rate:1.3});mfSfx('roll',-q.x,-q.z,0.6,{rate:1.35});}}}}
   for(const b of pushed)mfPushOut(b);
   if(nav){mfNav();ZB.grid=(ZB.grid|0)+1;if(host)for(const o of ZB.list)if(o.st!=='dead'&&!o.cl&&!freeAt(o.x,o.z)){const c=nearestFree(...cellOf(o.x,o.z));o.x=c[0]-50+0.5;o.z=c[1]-20+0.5;o.wp=null;}}
   // first-time captions
@@ -6455,7 +6456,7 @@ function mfTick(dt){mlTick(dt);const live=!!S,off0=!!(S&&S.range)||RG.stowed,off
   zsTick(dt);
   // caption
   if(MFV.capT>0){MFV.capT-=dt;}const el=$('mfcap');if(el){const show=MFV.capT>0&&!!S&&$('menu').hidden;el.hidden=!show;if(show&&el.textContent!==MFV.cap)el.textContent=MFV.cap;}
-  mfAudio(dt);}
+  mfAudio(dt);w3Snd(dt);}
 /* ---------- stage changes, every client: draw them, keep their collision in step, captions (the rules are with zsHost) ---------- */
 const ZSV={stg:'',drops:[],mag:null,vents:[],slabs:[],ptl:[],scan:null,hatch:[],marks:[],k:{},myMk:false};
 const PTL_FS=`varying vec2 vUv;uniform float uT,uA;uniform vec3 uC,uD;
@@ -6696,6 +6697,38 @@ const MF_BED={yard:['yardBed',0.55],foundry:['foundryBed',0.5],atrium:['atriumBe
 const MF_REV={yard:[1.8,2.6,0.75],foundry:[2.5,2.3,0.55],atrium:[3.4,2.0,0.9],warren:[0.85,3.4,0.6],fallout:[2.1,2.5,0.62],chrono:[2.8,2.2,0.78],orbit:[2.2,2.5,0.72],horizon:[3.0,2.1,0.5],cathedral:[4.2,1.8,0.95],recital:[3.6,1.9,0.85],hive:[1.4,2.8,0.55],cryo:[2.6,2.2,0.8]};/* seconds, decay power, brightness */
 function mfIR(k){const R=MF_REV[k]||MF_REV.yard,sr=actx.sampleRate,n=Math.floor(sr*R[0]),ir=actx.createBuffer(2,n,sr);
   for(let c=0;c<2;c++){const b=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;lp+=(w-lp)*(R[2]-0.5*R[2]*i/n);b[i]=lp*Math.pow(1-i/n,R[1])*(i<400?i/400:1)*1.6;}}return ir;}
+/* ---------- Week 3 sounds ----------
+   Joe's picks (2026-12-22) from CC0 recordings on OpenGameArt, credits in the README. They load the first time a Week 3 stadium, a
+   Week 3 run or the Sandbox is up; until then (or if one fails) w3Sfx returns false and the caller plays the older sound. */
+const W3_MP3={"skitter": "a/6f5c8eb39c.mp3", "pounce": "a/59ac913654.mp3", "chant": "a/e1f08dfde0.mp3", "shriek": "a/22b59c779d.mp3", "chord": "a/88c5b6d58e.mp3", "hymn": "a/6595f2fd76.mp3", "ring": "a/c49639a0ab.mp3", "shatter": "a/b8686ce8fa.mp3", "ice": "a/78423b38e4.mp3", "steam": "a/06f24f50df.mp3"};
+const W3S={buf:{},loading:false,loops:{},hy:null,chT:-9};
+function w3Sfx(k,x,z,vol,o){const b=W3S.buf[k];if(!b||!actx)return false;const s=spat(x,z),v=vol*s.vol;if(v>=0.004)playBuf(b,Object.assign({bus:'fx',tk:'mf',pan:s.pan,vol:v,lp:Math.max(1500,18000*Math.exp(-s.d/35)),at:s.d/343,wet:0.12+0.25*clamp(s.d/40,0,1)},o||{}));return true;}
+/* one looping voice per name that follows a point; at = null fades it out */
+function w3Loop(k,at,vol){let L=W3S.loops[k];const t=actx.currentTime;
+  if(!at){if(L){delete W3S.loops[k];L.g.gain.setTargetAtTime(0,t,0.06);setTimeout(()=>{try{L.s.stop();}catch(e){}L.s.disconnect();L.g.disconnect();L.p.disconnect();},500);}return;}
+  if(!L){if(!W3S.buf[k])return;const s=actx.createBufferSource(),g=actx.createGain(),p=actx.createStereoPanner?actx.createStereoPanner():actx.createGain();s.buffer=W3S.buf[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(p);p.connect(AU.bus.fx);s.start(0,Math.random()*s.buffer.duration);L=W3S.loops[k]={s,g,p};}
+  const q=spat(at.x,at.z);L.g.gain.setTargetAtTime(vol*q.vol,t,0.15);if(L.p.pan)L.p.pan.setTargetAtTime(q.pan,t,0.1);}
+/* every frame on every client, from state both the host and a guest have, so nothing extra is sent (bar the hymn's counter, S.hymN) */
+function w3Snd(dt){if(!actx||!AU.bus||!AU.bus.fx)return;
+  if(!W3S.loading){if(!S||!(S.range||MAPS[MAP.id].week===3||(S.zr&&(S.zr.week|0)===3)))return;W3S.loading=true;
+    for(const k in W3_MP3)b64Audio(W3_MP3[k]).then(b=>{W3S.buf[k]=k==='chant'?seamless(b,1):b;}).catch(e=>{AU.err='week 3 '+k+': '+String(e&&e.message);});}
+  const live=!!S&&S.phase==='live';let sing=null,sd=40;
+  if(live)for(const z of ZB.list){const T=ZTYPES[z.t];
+    if(T.sing&&z.sing&&z.st==='walk'&&!(z.stun>0)){const d=hyp(z.x,z.z,camera.position.x,camera.position.z);if(d<sd){sd=d;sing=z;}}
+    if(!T.climb)continue;if(z.st==='dead'){z.sClA=z.sWind=0;continue;}
+    // the leap: off the wall or cover straight out of the windup (being shot off has no windup, a hop off a top has none either)
+    if(z.clA&&!z.sClA&&z.sWind>0&&z.cl!==5&&!w3Sfx('pounce',z.x,z.z,0.75,{rate:0.95+Math.random()*0.1}))zVoice(z,'zSnarl',1.4);
+    z.sClA=z.clA?1:0;z.sWind=z.wind>0?0.3:Math.max(0,(z.sWind||0)-dt);
+    // the skitter: one 1.3 s burst after another while it moves on a wall
+    if(z.clW){const m=Math.hypot(z.x-(z.sX==null?z.x:z.sX),(z.y||0)-(z.sY||0),z.z-(z.sZ==null?z.z:z.sZ))/Math.max(dt,1e-3);z.sMv=(z.sMv||0)+(m-(z.sMv||0))*Math.min(1,dt*8);z.sSk=(z.sSk||0)-dt;
+      if(z.sSk<=0&&z.sMv>0.4&&w3Sfx('skitter',z.x,z.z,0.45,{rate:0.93+Math.random()*0.14}))z.sSk=1.3+Math.random()*0.3;}else z.sSk=z.sMv=0;
+    z.sX=z.x;z.sY=z.y||0;z.sZ=z.z;}
+  w3Loop('chant',sing,0.5);
+  // the hymn: the host counts them; the drone sits low under the whole arena
+  const hy=live?S.hymN|0:null;if(hy!=null&&W3S.hy!=null&&hy>W3S.hy&&W3S.buf.hymn)W3S.hyS=playBuf(W3S.buf.hymn,{bus:'fx',tk:'mf',vol:0.4,wet:0.15});
+  if(!live&&W3S.hyS){try{W3S.hyS.g.gain.setTargetAtTime(0,actx.currentTime,0.2);}catch(e){}W3S.hyS=null;}W3S.hy=hy;}
+/* the Chord: every Chorister rings at once, so it plays once, near full volume anywhere in the arena */
+function w3Chord(x,z){const n=performance.now()/1000;if(n-W3S.chT<1||!W3S.buf.chord)return;W3S.chT=n;const s=spat(x,z);playBuf(W3S.buf.chord,{bus:'fx',tk:'mf',vol:0.45+0.2*s.vol,pan:s.pan*0.4,wet:0.2});}
 function mfAudio(dt){if(!actx||!AU.master)return;
   if(!MFA.loading){MFA.loading=true;AU.mapG=actx.createGain();AU.mapG.gain.value=OPT.vMap;AU.mapG.connect(AU.master);
     for(const k in MF_MP3)b64Audio(MF_MP3[k]).then(b=>{MFA.buf[k]=/Bed$|lava/.test(k)?seamless(b,0.8):b;}).catch(e=>{AU.err='map '+k+': '+String(e&&e.message);});}
@@ -7946,10 +7979,11 @@ function zChoHost(dt){const C=ZB.cho;if(!C){if(ZB.rings.length)ZB.rings.length=0
   if(L.every(o=>o.st==='rise'))return;
   C.quiet+=dt;if(C.quiet>=CFG.zChoHymnT){C.quiet=0;const add=C.max*CFG.zChoHymnK/L.length;let any=0;
     for(const o of L){const R=o.reg.torso;if(R.hp<R.max){R.hp=Math.min(R.max,R.hp+add);o.hp=Math.round(R.hp);any=1;}for(let i=0;i<8;i++)zPix(o.x,(o.y||0)+0.5+Math.random()*2,o.z,(Math.random()-.5)*0.6,1+Math.random(),(Math.random()-.5)*0.6,0.05,1.7,1.25,0.4,true,1.1);}
+    if(any)S.hymN=(S.hymN|0)+1;
     if(any)feed('The Choir sings a hymn and heals. Keep the pressure on the Conductor');}
   if(ZB.hunt){C.chord-=dt;if(C.chord<=0){C.chord=CFG.zChoChordCd;for(const o of L)if(o.cho===0&&o.st==='walk')o.sw=CFG.zChoInhale;zVoice(L[0],'zCall',0.55);}}
   zChoRings(dt,true);}
-function zChoRing(z){if(ZB.rings.length>=10)ZB.rings.shift();ZB.rings.push({x:z.x,z:z.z,r:0.6,hit:{}});}
+function zChoRing(z){w3Chord(z.x,z.z);if(ZB.rings.length>=10)ZB.rings.shift();ZB.rings.push({x:z.x,z:z.z,r:0.6,hit:{}});}
 function zDashSeq(p){if(p.bot)return p.ds|0;if(p.s===mySlot())return(me.dashSeq|0)%1000;const pr=net.mode==='online'?presenceOf(p.peer):null;return pr&&pr.ds!=null?pr.ds|0:0;}
 function zChoRings(dt,host){const R=ZB.rings,clk=zClk();
   if(host)for(const p of S.players){const d=zDashSeq(p);if(p.choDs!==d){if(p.choDs!=null)p.choDsAt=clk;p.choDs=d;}}
@@ -8072,7 +8106,7 @@ function zClFall(z,dt){z.vy=(z.vy||0)-ZCL_G*dt;const ny=(z.y||0)+z.vy*dt,g=zClGr
 function zClLeap(z,tg,fx,fz){let tx,tz,ty;
   if(tg){tx=tg.x+(tg.vx||0)*0.25;tz=tg.z+(tg.vz||0)*0.25;ty=tg.y||0;}else{tx=fx;tz=fz;ty=zClGround(fx,fz,z.y||0);}
   const d=hyp(tx,tz,z.x,z.z),T=clamp(d/7,0.35,0.75);z.vx=(tx-z.x)/T;z.vz=(tz-z.z)/T;z.vy=(ty-(z.y||0)+0.5*ZCL_G*T*T)/T;
-  z.cl=4;z.lpHit=0;z.lp=0;z.wind=0;zClTurn(z,tx,tz,0,0);zVoice(z,'zSnarl',1.4);}
+  z.cl=4;z.lpHit=0;z.lp=0;z.wind=0;zClTurn(z,tx,tz,0,0);if(!tg)zVoice(z,'zSnarl',1.4);}/* the pounce sound is w3Snd's */
 function zClHit(z,p){z.lpHit=1;z.atkK=1;zHurt(p,Math.max(1,Math.round(CFG.zClDrop*[0.35,0.6,1][zLimbs(z).arms])),z);
   if(p.st==='alive'){p.slT=zClk()+CFG.zClStag;p.slK=0.45;}zSwipeSound(z,true);}
 function zClLand(z,T){const gy=z.y||0;
@@ -8178,7 +8212,7 @@ function zCantShriek(z){const R=CFG.zCaR,c=Math.cos(CFG.zCaCone*Math.PI/180),fx=
     const k=1-CFG.zCaSlow*(1-zrV(p,'ng')),on=(p.slT||0)>clk;p.slK=on?Math.min(p.slK||1,k):k;p.slT=Math.max(on?p.slT:0,clk+CFG.zCaSlowT*zrColdK(p));p.slC=clk;
     if(p.s===mySlot())ZB.shrF=1;}}
 /* the shriek: a violet cone of sound rings from its mouth (both sides; a guest calls this when the windup bit drops) */
-function zCantFx(z){const s=zSize(z),hx=z.x-Math.sin(z.yaw)*0.3*s,hy=1.7*s,hz=z.z-Math.cos(z.yaw)*0.3*s;zVoice(z,'zCall',1.5);
+function zCantFx(z){const s=zSize(z),hx=z.x-Math.sin(z.yaw)*0.3*s,hy=1.7*s,hz=z.z-Math.cos(z.yaw)*0.3*s;if(!w3Sfx('shriek',z.x,z.z,0.95,{rate:0.97+Math.random()*0.06}))zVoice(z,'zCall',1.5);
   for(let i=0;i<46;i++){const a=z.yaw+Math.PI+(Math.random()-0.5)*2*CFG.zCaCone*Math.PI/180,sp=7+Math.random()*7,up=(Math.random()-0.35)*2.2;
     zPix(hx,hy,hz,Math.sin(a)*sp,up,Math.cos(a)*sp,0.06+Math.random()*0.05,0.95,0.42,1.7,true,0.45+Math.random()*0.4);}
   if(hyp(z.x,z.z,me.x,me.z)<CFG.zCaR+4)ZB.shrS=Math.max(ZB.shrS||0,0.35);}
@@ -8360,7 +8394,7 @@ function zKill(z,head,by,remote){z.hp=0;z.st='dead';z.deadT=0;z.wind=0;z.fallDir
   if(ZTYPES[z.t].bloat)zBurst(z,by);else if(head)zHeadPop(z);else zVoice(z,'zDie',0.9);}/* no "X down" text for Revenants (Joe): the kill cue and hitmarker say it */
 /* one shooter's hits on one Revenant this shot (by: the player who fired; numbers and the kill call only show for your own) */
 function zApply(z,e,by,pred){if(z.st==='dead')return false;
-  if(!pred&&!zGuest()&&z.frz>S.clock&&!ZTYPES[z.t].boss){z.frz=0;spawnSparks(z.x,1,z.z,0xdff6ff,18,0,1,0);mfSfx(Math.random()<0.5?'glass1':'glass2',z.x,z.z,0.7,{rate:1.2});zKill(z,false,by);return true;}/* Flash Freeze: a frozen Revenant shatters from any hit */
+  if(!pred&&!zGuest()&&z.frz>S.clock&&!ZTYPES[z.t].boss){z.frz=0;spawnSparks(z.x,1,z.z,0xdff6ff,18,0,1,0);if(!w3Sfx('ice',z.x,z.z,0.8,{rate:1.1}))mfSfx(Math.random()<0.5?'glass1':'glass2',z.x,z.z,0.7,{rate:1.2});zKill(z,false,by);return true;}/* Flash Freeze: a frozen Revenant shatters from any hit */
   if(ZTYPES[z.t].choir&&!z.cond){spawnSparks(e.x,e.y,e.z,0xffd060,3,0,1,0);if(by&&by.s===mySlot()&&rgOn()){RG.hits++;RG.read='The Hive Choir · immune: only the Conductor (gold throat) can be hurt';}return false;}/* the Choir: only the Conductor */
 const onW=zOnWall(z);if(ZTYPES[z.t].climb&&!pred&&!zGuest()&&(z.cl===1||z.cl===2))zClDrop(z,true);const boss=!!ZTYPES[z.t].boss,l=Math.hypot(e.dx,e.dz)||1,ux=e.dx/l,uz=e.dz/l;
     // run cards (Heavy Rounds, Hollow Points) and the Juggernaut's plating: 30% from the front, 160% in the back
@@ -9800,6 +9834,9 @@ zcUI();modeCap();segSync();
    UPDATES below is the offline fallback and the minimum version; release notes are cached in localStorage and refreshed
    in the background, so the menu works offline and stays inside GitHub's API rate limit. Drafts and prereleases are skipped. */
 const UPDATES=[
+  {v:'0.19.14',d:'2026-12-22',t:'Week 3 sounds',n:[
+    'Week 3 has its own sounds: Climbers skitter along the walls and hiss as they pounce, Cantors chant and shriek, and the Hive Choir sings its Chord and hums a hymn while it heals.',
+    'The stadiums too: crystal pillars ring when they stun and shatter when they burst, ice walls and frozen Revenants crack, and Thaw Vents hiss.']},
   {v:'0.19.13',d:'2026-12-22',t:'Signal boost fix',n:[
     'Signal boost now counts on every kill. Kills pay only 1 or 2 Favor, and the extra 10% per level was being rounded away on those.']},
   {v:'0.19.12',d:'2026-12-22',t:'Week 3 Locker shelf',n:[
@@ -12238,6 +12275,6 @@ warmUI(0,'Compiling shaders…');
     calm=menuIdle()?calm+1:0;if(calm>=3){clearInterval(t);firstAsk();}},500);}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!busy&&!conflict&&serial()!==baseline)upload();});
 })();
-window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt),cgRing:i=>cgRing(i),sendCry:i=>sendCry(i),cgUp:i=>cgUp(i),lanceAt:t=>lanceAt(t),shatAt:t=>shatAt(t),lxHaz:()=>lxHaz(),w3:{holoAt,holoUp,spotsAt,inSpot,organAt,sporeAt,sporeLive,inSpore,frzAt,frzSpots,thawAt,iceAt,brkUp:i=>brkUp(i),damageBrk:(i,d)=>damageBrk(i,d),sendBrk:i=>sendBrk(i),podHit:(i,p)=>podHit(i,p),sendPod:i=>sendPod(i),inWater:(x,z)=>inWater(x,z),ovgSet:()=>ovgSet(),memAt:(x,z)=>memAt(x,z),zsMarkK:p=>zsMarkK(p)}},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zOnWall:z=>zOnWall(z),zrColdK:p=>zrColdK(p),lkLocal:k=>lkLocal(k),zClOnWall:()=>zClOnWall(),zChoirRange:()=>zChoirRange(),zChoHost:dt=>zChoHost(dt),zChoSlots:()=>zChoSlots(),zMagPull:(x,z)=>zMagPull(x,z),zMagLocal:(d,P)=>zMagLocal(d,P),zChBurst:(z,b,r)=>zChBurst(z,b,r),zChHit:(z,p)=>zChHit(z,p),zStat:(z,k)=>zStat(z,k),zCantPack:()=>zCantPack(),zCantShriek:z=>zCantShriek(z),zBufTick:dt=>zBufTick(dt),zClStart:(z,f,m)=>zClStart(z,f,m),zClFace:(x,q,b)=>zClFace(x,q,b),zClNear:(z,r,w)=>zClNear(z,r,w),zPerch:p=>zPerch(p),mySlowK:()=>mySlowK(),BOXES:()=>BOXES,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
+window.__za={localTick:dt=>localTick(dt),showWeapon:k=>showWeapon(k),trigger:v=>{mouseDown=!!v;dragMode=true;},wheelKeys:()=>wheelKeys(),GLS,avatars,frame:t=>frameBody(t),BEAMP,intro:INTRO,ml:ML,sites:siteGrp,mf:{MF,MFV,MFA,W3S,W3_MP3,ZS,ZSV,ZST,RG,EHH,ehPull:(x,z,m)=>ehPull(x,z,m),pulseAt:t=>pulseAt(t),orbAt:t=>orbAt(t),radAt:(x,z)=>radAt(x,z),coreAt:t=>coreAt(t),scAt:t=>scAt(t),shearAt:t=>shearAt(t),orbFly:(b,o)=>orbFly(b,o),nullAt:t=>nullAt(t),chBubPos:(q,i,t)=>chBubPos(q,i,t),chClock:()=>chClock(),rainAt:t=>rainAt(t),zMutate:o=>zMutate(o),shotDmg:(k,h,d)=>shotDmg(k,h,d,wOf(k)),zsWant:Z=>zsWant(Z),zsOn:k=>zsOn(k),dropAt,magAt,ventAt,doorAt,ptlAt,scanAt,shutAt,zsT:()=>zsT(),zsLinks:()=>zsLinks(),rebuildGrid:()=>rebuildGrid(),craneAt:t=>craneAt(t),pourAt:t=>pourAt(t),mfT:()=>mfT(),damagePane:(i,d)=>damagePane(i,d),setMap:id=>setMap(id),tick:dt=>mfTick(dt),cgRing:i=>cgRing(i),sendCry:i=>sendCry(i),cgUp:i=>cgUp(i),lanceAt:t=>lanceAt(t),shatAt:t=>shatAt(t),lxHaz:()=>lxHaz(),w3:{holoAt,holoUp,spotsAt,inSpot,organAt,sporeAt,sporeLive,inSpore,frzAt,frzSpots,thawAt,iceAt,brkUp:i=>brkUp(i),damageBrk:(i,d)=>damageBrk(i,d),sendBrk:i=>sendBrk(i),podHit:(i,p)=>podHit(i,p),sendPod:i=>sendPod(i),inWater:(x,z)=>inWater(x,z),ovgSet:()=>ovgSet(),memAt:(x,z)=>memAt(x,z),zsMarkK:p=>zsMarkK(p)}},dio:DIO,lx:LX,opt:OPT,zr:{ZB,ZR,ZCARDS,ZCAMP,zOnWall:z=>zOnWall(z),zrColdK:p=>zrColdK(p),lkLocal:k=>lkLocal(k),zClOnWall:()=>zClOnWall(),zChoirRange:()=>zChoirRange(),zChoHost:dt=>zChoHost(dt),zChoSlots:()=>zChoSlots(),zMagPull:(x,z)=>zMagPull(x,z),zMagLocal:(d,P)=>zMagLocal(d,P),zChBurst:(z,b,r)=>zChBurst(z,b,r),zChHit:(z,p)=>zChHit(z,p),zStat:(z,k)=>zStat(z,k),zCantPack:()=>zCantPack(),zCantShriek:z=>zCantShriek(z),zBufTick:dt=>zBufTick(dt),zClStart:(z,f,m)=>zClStart(z,f,m),zClFace:(x,q,b)=>zClFace(x,q,b),zClNear:(z,r,w)=>zClNear(z,r,w),zPerch:p=>zPerch(p),mySlowK:()=>mySlowK(),BOXES:()=>BOXES,zrEnd:(w,y)=>zrEnd(w,y),zcCarryCode:()=>zcCarryCode(),zrCardSend:c=>zrCardSend(c),zrCardAct:(p,c)=>zrCardAct(p,c),zrSeg:n=>zrSeg(n),zrInter:()=>zrInter(),zAoe:(...a)=>zAoe(...a),zSpawn:(...a)=>zSpawn(...a),zTick:dt=>zTick(dt),zRender:dt=>zRender(dt),zClear:()=>zClear(),zRay:(...a)=>zRay(...a),zHorde:()=>zHorde(),rgOn:()=>rgOn(),zBurst:(z,b)=>zBurst(z,b),zPack:()=>zPack(),zApplyT:(z,e,b)=>zApply(z,e,b),zSync:(a,b)=>zSync(a,b),zrWave:n=>zrWave(n),zKill:(z,h,b)=>zKill(z,h,b),zHitAt:(...a)=>zHitAt(...a),zDeliver:()=>zDeliver(),ZD,zWallRay:(...a)=>zWallRay(...a),losPts:(...a)=>losPts(...a),zAcidPool:(x,z)=>zAcidPool(x,z),zAcidWall:(z,t)=>zAcidWall(z,t),zSpitFire:(z,t,o)=>zSpitFire(z,t,o),zAcidTick:dt=>zAcidTick(dt),zrSwRoll:(r,k)=>zrSwRoll(r,k),zrDrop:z=>zrDrop(z),zrDropTick:()=>zrDropTick(),zrDropFor:(d,s)=>zrDropFor(d,s),zrMaxHp:p=>zrMaxHp(p),zrDashHit:(p,dt)=>zrDashHit(p,dt),zRemoteHit:(a,l)=>zRemoteHit(a,l),packState:()=>packState(),onRemoteState:m=>onRemoteState(m),onRemoteHit:m=>onRemoteHit(m),setS:v=>{S=v;}},sim:{hostTick:dt=>hostTick(dt),coverTick:dt=>coverTick(dt),newMatch:()=>newMatch(),MATCH,dmSpawnSpot:p=>dmSpawnSpot(p),findPath:(a,b,c,d)=>findPath(a,b,c,d),freeAt:(x,z)=>freeAt(x,z),losPts:(...a)=>losPts(...a),DM_PTS,BOXES},BL,fire:()=>{const s=mySlot();if(s>=0)fire(s);},damage:(t,d,a,h)=>damage(t,d,a,h),prog:{PROG,PARTS,myW,modW,progSave,progLoad,rebuildVW,lvlOf,XPR},LX,MU,MM,WM,VB,OPT,AU,dev:{DEV,TUNE,GUN,W,COVER0,TWIN,STEP_MODE,devCollect,devApply},damageCover,COVER,coverVis,WH,openWheel:m=>openWheel(m),closeWheel:c=>closeWheel(c),wheelMove:(x,y)=>wheelMove(x,y),gfx:{renderer,scene,camera,applyGfx,DR,render:()=>renderScene(),FREF,BEAMS,MB,me,get gtao(){return gtaoPass;}},openPause:()=>openPause(),closePause:()=>closePause(),leaveMatch:()=>leaveMatch(),get S(){return S;},me,net,DMGDIR,rg:{RG,rgAdd,rgRemove,rgClear,BOXES,KH,KHL:KH_LAYOUTS,khL:()=>khL(),khTrial:k=>khTrial(k),lockOpen:v=>lockOpen(v),ZLOCK,khStart:l=>khStart(l),khTick:dt=>khTick(dt),khLeft:r=>khLeft(r),khStop:()=>khStop()},maps:{MAPS,MAP,MATCH,setMap,SITES,DM_PTS,findPath,freeAt,simTick:dt=>netTick(dt),SHOW,showCut:i=>showCut(i),TOD,ISO},botMem,CFG,SB,OPT,AU,get actx(){return actx;},mySlot:()=>mySlot(),sfx:{hitCue,HITX,footstep,slideSound,dashRcSound,get dashRcBuf(){return dashRcBuf;},shotSound,stepSound,voicePlay,vxStretch,VQ,announce,vxGraph,vxOpt,VOICE_G,get VB(){return VB;},voiceInit,get stepBufs(){return stepBufs;},get slideBuf(){return slideBuf;},get gunBufs(){return gunBufs;}}};
 })();
 </script>

@@ -18,7 +18,7 @@ A browser-based 3D arena shooter. Play it solo against bots, co-op against waves
 | Zone | 2v2 objective | Attack and defend zones/sites. Includes the bomb arm/defuse mechanic. |
 | Deathmatch | 1v1 duel | |
 | Team Deathmatch | 2v2 or 4v4 | |
-| Zombie Rumble | 2-player co-op | Waves of Revenants between intermissions. Weeks 1–2 are playable (Weeks 3–4 coming soon). Enemies include Shamblers, Crawlers, Sprinters, Bloaters and Spitters, plus Shielded/Splitter elites and a different headliner each week. Full (25 min) or Short (10 min) broadcasts, plus a campaign intro. |
+| Zombie Rumble | 2-player co-op | Waves of Revenants between intermissions. Weeks 1–3 are playable (Week 4 coming soon). Enemies include Shamblers, Crawlers, Sprinters, Bloaters and Spitters, plus Shielded/Splitter elites and a different headliner each week. Full (25 min) or Short (10 min) broadcasts, plus a campaign intro. |
 
 Bot skill (Easy / Normal / Hard) and team (Auto / Blue / Orange) are chosen in the menu.
 
@@ -121,10 +121,11 @@ Because of the file's size, enable compression on your host (Vercel compresses t
 - Arena buzz bed (every map): "High energy buzzing ambience" by alex_jauk (Pixabay 195142, Pixabay Content License), looped.
 - Music credits as named in `MATCH_LIST`: loka_music, turtlebeats, echoes_of_lumen, kulakovka, EnergySound, SlimeyFox, fassounds. Check each track's licence before publishing.
 - Encore grenade burst: "Chunky Explosion" (OpenGameArt, CC0), trimmed. Credit pickup: coin.1 from "12 Coin Sound Effects" by starninjas (OpenGameArt, CC0).
+- Week 3 sounds, all from OpenGameArt (CC0), trimmed, pitched or layered: "80 CC0 creature SFX" (Climber skitter and pounce, Cantor shriek) and "75 CC0 breaking / falling / hit sfx" (crystal shatter, tap in the crystal ring) by rubberduck; "Creepy Incoherent Chanting" by OwlishMedia (Cantor chant, Choir Chord); "Ambient horror" by techiew (Choir hymn); "Bell dings/chimes" by PWL (crystal ring); "Ice spells" (ice crack) and "Steam release sounds" (steam hiss), both submitted by bart.
 
 ## Known gaps
 
-- Zombie Rumble Weeks 3 and 4 appear in the menu but are not built; only Weeks 1 and 2 play.
+- Zombie Rumble Week 4 appears in the menu but is not built; Weeks 1 to 3 play.
 - The relay has no join token for matches: anyone with a room code can join. Google sign-in is for saves, not match access.
 - Cloud saves need the Google Cloud project, KV namespaces and Worker secrets in `relay/README.md`; until then Settings > Account reports "not configured".
 - There is no automated test suite. The relay `/health` endpoint was checked live, but the game has not been played from this repo.
