@@ -1517,13 +1517,15 @@ function buildBoxes(id){const M=MAPS[id]||MAPS.yard;MAP.id=MAPS[id]?id:'yard';BO
 {let m0='yard';try{const v=localStorage.getItem('za-map');if(v&&MAPS[v])m0=v;}catch(e){}buildBoxes(m0);}
 const SHOW={seg:0,map:MAP_IDS.indexOf(MAP.id),fade:0,want:-1};const ISO={t:0,fade:0,on:false,z:1,zt:1,px:0,pz:0};/* map screen camera (isoView) *//* menu showcase state (see flyover) */
 
+/* slab test, one axis at a time with plain numbers (it runs for every box on every ray, so it allocates nothing) */
 function rayBox(ox,oy,oz,dx,dy,dz,b,maxT){
-  let tmin=0,tmax=maxT;const o=[ox,oy,oz],d=[dx,dy,dz],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];
-  for(let i=0;i<3;i++){
-    if(Math.abs(d[i])<1e-9){if(o[i]<lo[i]||o[i]>hi[i])return -1;continue;}
-    let t1=(lo[i]-o[i])/d[i],t2=(hi[i]-o[i])/d[i];if(t1>t2){const t=t1;t1=t2;t2=t;}
-    if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)return -1;
-  }
+  let tmin=0,tmax=maxT,t1,t2,t;
+  if(Math.abs(dx)<1e-9){if(ox<b.x0||ox>b.x1)return -1;}
+  else{t1=(b.x0-ox)/dx;t2=(b.x1-ox)/dx;if(t1>t2){t=t1;t1=t2;t2=t;}if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)return -1;}
+  if(Math.abs(dy)<1e-9){if(oy<b.y0||oy>b.y1)return -1;}
+  else{t1=(b.y0-oy)/dy;t2=(b.y1-oy)/dy;if(t1>t2){t=t1;t1=t2;t2=t;}if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)return -1;}
+  if(Math.abs(dz)<1e-9){if(oz<b.z0||oz>b.z1)return -1;}
+  else{t1=(b.z0-oz)/dz;t2=(b.z1-oz)/dz;if(t1>t2){t=t1;t1=t2;t2=t;}if(t1>tmin)tmin=t1;if(t2<tmax)tmax=t2;if(tmin>tmax)return -1;}
   return tmin;
 }
 let rayHitBox=null,rayNoPane=false,raySkip=null;/* raySkip: one box a shot ignores (the twin pane a portal shot comes out of) *//* rayNoPane: sight lines look through glass panes (bullets don't) */
@@ -1567,15 +1569,23 @@ function groundAt(x,z,feetY){let g=0;for(const b of BOXES){if(b.wall)continue;if
 /* nav grid for bots: 1 m cells */
 const GW=100,GD=40,blocked=new Uint8Array(GW*GD);
 let GRIDV=0;/* bumps whenever the nav grid is rebuilt */
-function rebuildGrid(){GRIDV++;for(let gx=0;gx<GW;gx++)for(let gz=0;gz<GD;gz++){const x=gx-50+0.5,z=gz-20+0.5;let bl=Math.abs(x)>49.2||Math.abs(z)>19.2;
-  if(!bl)for(const b of BOXES){if(b.y1<=0.2||b.nonav)continue;if(x>b.x0-0.75&&x<b.x1+0.75&&z>b.z0-0.75&&z<b.z1+0.75){bl=true;break;}}
-  if(!bl&&MF.block&&MF.pour&&inPour(x,z,0.6))bl=true;
-  if(!bl&&MF.eh&&Math.hypot(x-MF.eh.x,z-MF.eh.z)<2.2)bl=true;/* paths go round the black hole's core */blocked[gx*GD+gz]=bl?1:0;}}
+/* Each box marks only the cells its padded footprint covers (same test per cell as before), instead of every cell testing every
+   box: cover changes rebuild this often in Zombie Rumble, and the old 4,000 cells x every box loop showed up as frame hitches. */
+function rebuildGrid(){GRIDV++;blocked.fill(0);
+  for(let gx=0;gx<GW;gx++)for(let gz=0;gz<GD;gz++){const x=gx-50+0.5,z=gz-20+0.5;if(Math.abs(x)>49.2||Math.abs(z)>19.2)blocked[gx*GD+gz]=1;}
+  for(let i=0;i<BOXES.length;i++){const b=BOXES[i];if(b.y1<=0.2||b.nonav)continue;
+    const ga=Math.max(0,Math.floor(b.x0+48.75)),gb=Math.min(GW-1,Math.ceil(b.x1+50.25)),za=Math.max(0,Math.floor(b.z0+18.75)),zb=Math.min(GD-1,Math.ceil(b.z1+20.25));
+    for(let gx=ga;gx<=gb;gx++){const x=gx-50+0.5;if(!(x>b.x0-0.75&&x<b.x1+0.75))continue;
+      for(let gz=za;gz<=zb;gz++){const z=gz-20+0.5;if(z>b.z0-0.75&&z<b.z1+0.75)blocked[gx*GD+gz]=1;}}}
+  const pour=MF.block&&MF.pour,eh=MF.eh;if(!pour&&!eh)return;
+  for(let gx=0;gx<GW;gx++)for(let gz=0;gz<GD;gz++){if(blocked[gx*GD+gz])continue;const x=gx-50+0.5,z=gz-20+0.5;
+    if(pour&&inPour(x,z,0.6))blocked[gx*GD+gz]=1;
+    else if(eh&&Math.hypot(x-eh.x,z-eh.z)<2.2)blocked[gx*GD+gz]=1;/* paths go round the black hole's core */}}
 rebuildGrid();
 const cellOf=(x,z)=>[clamp(Math.floor(x+50),0,GW-1),clamp(Math.floor(z+20),0,GD-1)];
 /* true where only the Foundry pour (warning or molten) blocks the floor */
 function pourCell(x,z){return !!(MF.block&&MF.pour&&inPour(x,z,0.6));}
-function freeAt(x,z){const c=cellOf(x,z);return !blocked[c[0]*GD+c[1]];}
+function freeAt(x,z){return !blocked[clamp(Math.floor(x+50),0,GW-1)*GD+clamp(Math.floor(z+20),0,GD-1)];}
 function segClear(ax,az,bx,bz){const L=hyp(ax,az,bx,bz),n=Math.ceil(L/0.4);for(let i=1;i<=n;i++){const t=i/n;if(!freeAt(ax+(bx-ax)*t,az+(bz-az)*t))return false;}return true;}
 function nearestFree(gx,gz){if(!blocked[gx*GD+gz])return[gx,gz];for(let r=1;r<6;r++){let best=null,bd=1e9;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=gx+dx,z=gz+dz,d=dx*dx+dz*dz;if(x>=0&&z>=0&&x<GW&&z<GD&&!blocked[x*GD+z]&&d<bd){bd=d;best=[x,z];}}if(best)return best;}return[gx,gz];}
 /* A* over the 1 m grid. The search buffers are allocated once and reused (a generation stamp marks which cells this search
@@ -3552,11 +3562,14 @@ void main(){vec3 V=normalize(cameraPosition-vW);float ed=pow(abs(dot(normalize(v
   return{set,tick,list};
 })();
 let composer=null,bloomPass=null,fxaaPass=null,filmPass=null,gtaoPass=null,smaaPass=null;
-const FilmShader={uniforms:{tDiffuse:{value:null},amt:{value:0.6},time:{value:0}},
+/* The film pass also adds the glow: the bloom pass's own last step (an additive full-screen copy onto the scene) is skipped, which
+   saves one full-resolution read and write per frame. tBloom is the bloom pass's composite, uBloomK is 0 when Glow is off. */
+const FilmShader={uniforms:{tDiffuse:{value:null},tBloom:{value:null},uBloomK:{value:0},amt:{value:0.6},time:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:['uniform sampler2D tDiffuse;uniform float amt;uniform float time;varying vec2 vUv;',
+  fragmentShader:['uniform sampler2D tDiffuse;uniform sampler2D tBloom;uniform float uBloomK;uniform float amt;uniform float time;varying vec2 vUv;',
     'void main(){vec2 c=vUv-0.5;float r2=dot(c,c);vec2 o=c*r2*0.02*amt;',
-    'vec3 col=sRGBTransferOETF(vec4(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b,1.0)).rgb;',
+    'vec3 bl=uBloomK>0.5?texture2D(tBloom,vUv).rgb:vec3(0.0);',
+    'vec3 col=sRGBTransferOETF(vec4(vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b)+bl,1.0)).rgb;',
     'col*=1.0-amt*0.6*smoothstep(0.12,0.5,r2);',
     'float n=fract(sin(dot(vUv*vec2(1361.0,977.0)+fract(time)*37.0,vec2(12.9898,78.233)))*43758.5453)-0.5;col+=n*0.03*amt;',
     'gl_FragColor=vec4(col,1.0);}'].join('\n')};
@@ -3612,11 +3625,14 @@ void main(){float d=texture2D(tDepth,vUv).x;vec4 w=uInvVP*vec4(vUv*2.0-1.0,d*2.0
     // The film pass also encodes sRGB, so it always runs (at amt 0 it is a plain sRGB pass); FXAA then works on the sRGB image.
     try{composer.addPass(MB.make());}catch(e){}
     filmPass=new ShaderPass(FilmShader);composer.addPass(filmPass);
+    // bloom: skip the additive blend onto the scene; the film pass adds the composite instead (see FilmShader)
+    {const q=bloomPass._fsQuad,qr=q.render.bind(q),bm=bloomPass.blendMaterial,bp=bloomPass;filmPass.uniforms.tBloom.value=bp.renderTargetsHorizontal[0].texture;
+      q.render=function(r){if(q.material===bm&&!bp.renderToScreen)return;return qr(r);};}
     fxaaPass=new FXAAPass();composer.addPass(fxaaPass);}catch(e){composer=null;bloomPass=fxaaPass=filmPass=gtaoPass=smaaPass=null;}})();
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);if(composer)composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 function usePost(){return composer&&((OPT.mblur>0.01&&MB.pass&&MB.pass.enabled)||OPT.bloom>0.01||(OPT.fxaa&&fxaaPass)||OPT.film>0.01||(OPT.ao&&gtaoPass)||(OPT.smaa&&smaaPass));}
-function renderScene(){OUTLINE_U.uK.value=2.2*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,innerHeight);if(OPT.refl)FREF.render();const mb=MB.pre();if(mb)MB.render();if(usePost()||mb){filmPass.uniforms.time.value=(performance.now()/1000)%100;composer.render();}else renderer.render(scene,camera);}
+function renderScene(){OUTLINE_U.uK.value=2.2*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,innerHeight);if(OPT.refl)FREF.render();const mb=MB.pre();if(mb)MB.render();if(usePost()||mb){filmPass.uniforms.time.value=(performance.now()/1000)%100;filmPass.uniforms.uBloomK.value=bloomPass&&bloomPass.enabled?1:0;composer.render();}else renderer.render(scene,camera);}
 
 /* ---------- atmosphere: rain, hologram signs, glowing bullet marks ---------- */
 const RAIN_N=1600,rainPos=new Float32Array(RAIN_N*6),rainSeed=new Float32Array(RAIN_N*3);
@@ -3683,22 +3699,30 @@ const crowd=(function(){
   const part=(g,x,y,z,shade,id)=>{g.translate(x,y,z);const n=g.attributes.position.count;g.setAttribute('color',new THREE.Float32BufferAttribute(new Array(n*3).fill(shade),3));g.setAttribute('part',new THREE.Float32BufferAttribute(new Array(n).fill(id),1));return g;};
   const geo=mergeGeometries([part(new THREE.BoxGeometry(0.34,0.78,0.22),0,0.39,0,0.22,0),part(new THREE.BoxGeometry(0.46,0.6,0.27),0,1.08,0,1,0),
     part(new THREE.SphereGeometry(0.13,6,4),0,1.53,0.01,1,1),part(new THREE.BoxGeometry(0.11,0.58,0.11),-0.29,1.03,0,0.9,2),part(new THREE.BoxGeometry(0.11,0.58,0.11),0.29,1.03,0,0.9,2)]);
+  /* one InstancedMesh per stand section (16), so the sections behind the camera are frustum-culled. The crowd is ~90% of the
+     scene's triangles and every fan vertex runs the animation shader, so this skips about half of that work in a normal view. */
   const seats=[];
   for(let side=0;side<2;side++){const sz=side?1:-1;
     for(let r=0;r<ST.rows;r++)for(let sc=0;sc<8;sc++){const fan=(sc+side)%2;
       for(let i=0;i<17;i++){if(Math.random()<0.15)continue;
         seats.push({x:-ST.x+sc*ST.sec+0.75+i*0.62+(Math.random()-.5)*0.08,y:WALL_H+r*ST.dy,z:sz*(ST.z0+(r+0.55)*ST.dz),yaw:(side?Math.PI:0)+(Math.random()-.5)*0.5,
           team:Math.random()<0.8?fan:1-fan,sec:side*8+sc});}}}
-  for(let i=seats.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seats[i],seats[j]]=[seats[j],seats[i]];}
-  const N=seats.length,skin=new Float32Array(N*3),seed=new Float32Array(N*4);
   const SKIN=[0xffdbac,0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0x5c3a1e].map(lin),NEUTRAL=[0x1d1f26,0xd8dbe2,0x3a3f4a].map(lin);
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
-  const mesh=new THREE.InstancedMesh(geo,mat,N);mesh.frustumCulled=false;
-  const o=new THREE.Object3D(),c=new THREE.Color();
-  seats.forEach((st,i)=>{o.position.set(st.x,st.y,st.z);o.rotation.set(0,st.yaw,0);o.scale.setScalar(0.92+Math.random()*0.16);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);
-    if(Math.random()<0.15)c.copy(NEUTRAL[i%3]);else c.copy(lin(TEAMC[st.team])).multiplyScalar(0.55+Math.random()*0.45);mesh.setColorAt(i,c);
-    SKIN[Math.floor(Math.random()*SKIN.length)].toArray(skin,i*3);seed.set([Math.random(),st.team,st.sec,Math.random()],i*4);});
-  geo.setAttribute('aSkin',new THREE.InstancedBufferAttribute(skin,3));geo.setAttribute('aSeed',new THREE.InstancedBufferAttribute(seed,4));
+  const group=new THREE.Group(),o=new THREE.Object3D(),c=new THREE.Color(),secs=[];let gi=0;
+  for(let sec=0;sec<16;sec++){const list=seats.filter(st=>st.sec===sec);if(!list.length)continue;
+    // shuffled, so a lower Crowd size thins every section evenly
+    for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+    const n=list.length,g=new THREE.BufferGeometry(),skin=new Float32Array(n*3),seed=new Float32Array(n*4);
+    for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);
+    const mesh=new THREE.InstancedMesh(g,mat,n);
+    list.forEach((st,i)=>{o.position.set(st.x,st.y,st.z);o.rotation.set(0,st.yaw,0);o.scale.setScalar(0.92+Math.random()*0.16);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);
+      if(Math.random()<0.15)c.copy(NEUTRAL[gi%3]);else c.copy(lin(TEAMC[st.team])).multiplyScalar(0.55+Math.random()*0.45);mesh.setColorAt(i,c);gi++;
+      SKIN[Math.floor(Math.random()*SKIN.length)].toArray(skin,i*3);seed.set([Math.random(),st.team,st.sec,Math.random()],i*4);});
+    g.setAttribute('aSkin',new THREE.InstancedBufferAttribute(skin,3));g.setAttribute('aSeed',new THREE.InstancedBufferAttribute(seed,4));
+    // the shader lifts fans (jumps, the wave) and swings their arms overhead, so the cull sphere gets a margin
+    mesh.computeBoundingSphere();mesh.boundingSphere.radius+=1.5;mesh.userData.N=n;group.add(mesh);secs.push(mesh);}
+  const N=seats.length;
   mat.customProgramCacheKey=()=>'za-crowd';
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,CROWD_U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
@@ -3715,7 +3739,10 @@ vec3 crowdRot(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,v.y*c+v.z*
  transformed.y+=ex*max(0.,sin(uTime*(6.+r*3.)+ph))*0.32+wv*0.4+sin(uTime*(1.1+r)+ph)*0.02*(1.-ex);
  transformed.x+=sin(uTime*(0.8+r*0.5)+ph)*0.05*transformed.y*(1.-ex);}`)
     .replace('#include <color_vertex>','#include <color_vertex>\nif(part>0.5&&part<1.5)vColor.rgb=aSkin;');};
-  scene.add(mesh);mesh.userData.N=N;return mesh;})();
+  scene.add(group);group.userData.N=N;
+  // Crowd size (Settings): k of every section's fans are drawn
+  group.setSize=k=>{let tot=0;for(const m of secs){m.count=Math.round(m.userData.N*k);m.visible=m.count>0;tot+=m.count;}group.visible=tot>0;return tot;};
+  return group;})();
 /* crowd reactions: fans cheer for their team's downs, revives, captures, arms and round wins, and start a wave now and then */
 const CR={team:[0,0],sec:new Array(8).fill(0),prev:[],phase:'',armed:false,cown:-1,clock:0,waveT:6,wave:-99,roarT:0,murT:0};
 function cheer(team,x,amt){if(team>=0)CR.team[team]=Math.max(CR.team[team],amt);
@@ -3776,26 +3803,28 @@ const teamCol=t=>lin(TEAMC[t]);
 function lxCue(kind,o){if(!OPT.lights)return;LX.cues.push(Object.assign({kind,age:0,x:0,col:LXC.white},o));if(LX.cues.length>24)LX.cues.shift();}
 const gauss=(d,s)=>Math.exp(-(d*d)/(2*s*s));
 /* amplitude of one cue at light x (strobes become smooth pulses with reduced motion) */
-function lxAmp(c,x){const a=c.age,d=Math.abs(x-c.x),sq=f=>CALM?0.6:(((a*f)%1)<0.5?1:0);
+/* square-wave strobe at f Hz for a cue of age a (a plain function: lxAmp runs per light unit per cue every frame) */
+const lxSq=(a,f)=>CALM?0.6:(((a*f)%1)<0.5?1:0);
+function lxAmp(c,x){const a=c.age,d=Math.abs(x-c.x);
   switch(c.kind){
     case 'count':{if(a>1)return -1;/* the lit band closes in from both ends: 3 = outer third, 2 = two thirds, 1 = everything, strobing */
       const ax=Math.abs(x),edge=[0,0,17,34][c.n]||0,inb=ax>=edge?1:0,k=1.5+0.6*(3-c.n);
-      return inb*k*(Math.exp(-a*2.4)+(c.n===1&&a<0.36?1.2*sq(9):0))+2*gauss(ax-(52-a*(52-edge)/0.3),3.5)*(a<0.32?1:0)+(1-inb)*0.25*Math.exp(-a*5);}
+      return inb*k*(Math.exp(-a*2.4)+(c.n===1&&a<0.36?1.2*lxSq(a,9):0))+2*gauss(ax-(52-a*(52-edge)/0.3),3.5)*(a<0.32?1:0)+(1-inb)*0.25*Math.exp(-a*5);}
     case 'tick':return a<0.4?0.9*Math.exp(-a*7):-1;
     case 'multi':{const n=c.n,T=n===2?1.7:2.6;if(a>T)return -1;let v=0;/* one flash and one ring racing out from the kill per kill in the chain; a triple also strobes and leaves a chase */
       for(let i=0;i<n;i++){const b=a-i*0.2;if(b<0)continue;v+=2.2*Math.exp(-b*6)+2.4*gauss(d-b*70,5)*Math.exp(-b*1.3);}
-      if(n===3)v+=(a>0.6&&a<1.25?2.2*sq(10):0)+(a>1.25?Math.min(1,(T-a)*1.5)*(CALM?0.6:Math.max(0,Math.sin(x*0.4-a*16))):0);
+      if(n===3)v+=(a>0.6&&a<1.25?2.2*lxSq(a,10):0)+(a>1.25?Math.min(1,(T-a)*1.5)*(CALM?0.6:Math.max(0,Math.sin(x*0.4-a*16))):0);
       return v;}
-    case 'fight':{if(a>3.8)return -1;const ax=Math.abs(x),strobe=a<0.85?3.2*sq(9):0,front=50-(a-0.35)*55,ch=a>0.35?2.4*gauss(ax-front,4):0,
+    case 'fight':{if(a>3.8)return -1;const ax=Math.abs(x),strobe=a<0.85?3.2*lxSq(a,9):0,front=50-(a-0.35)*55,ch=a>0.35?2.4*gauss(ax-front,4):0,
       out=a>1.25?2*gauss(ax-(a-1.25)*60,5)*Math.exp(-(a-1.25)*0.8):0;/* white strobe, team colours rush in to the centre, then burst back out */
       return strobe+ch+out+1.4*Math.max(0,1-a/3.8)*(a>0.35?(CALM?0.8:0.6+0.4*Math.sin(x*0.3-a*12)):0);}
     case 'knock':return a<1.4?1.9*Math.exp(-a*3)*gauss(d,7)+1.4*gauss(d-a*45,3)*Math.exp(-a*2):-1;
-    case 'kill':return a<1.8?(a<0.4?1.7*sq(7)*gauss(d,14):0)+2*Math.exp(-a*2.2)*gauss(d,10)+1.6*gauss(d-a*55,4)*Math.exp(-a*1.6):-1;
+    case 'kill':return a<1.8?(a<0.4?1.7*lxSq(a,7)*gauss(d,14):0)+2*Math.exp(-a*2.2)*gauss(d,10)+1.6*gauss(d-a*55,4)*Math.exp(-a*1.6):-1;
     case 'revive':return a<1.2?1.1*Math.sin(Math.PI*a/1.2)*gauss(d,8):-1;
     case 'ring':return a<2?1.8*gauss(d-a*40,5)*Math.exp(-a*1.2)+0.5*Math.exp(-a*3):-1;
     case 'boom':return a<3?3.2*Math.exp(-a*1.6)*(0.4+0.6*gauss(d,20))+2*gauss(d-a*60,6)*Math.exp(-a):-1;
-    case 'round':return a<3.2?Math.min(1,(3.2-a)*1.5)*(0.5+(CALM?0.4:0.9*Math.max(0,Math.sin(x*0.35-a*14))))+(a<0.5?1.5*sq(5):0):-1;
-    case 'match':return a<6?Math.min(1,(6-a))*(0.5+(CALM?0.4:Math.max(0,Math.sin(x*0.25-a*10))*1.1))+(a<0.6?1.6*sq(5):0):-1;}
+    case 'round':return a<3.2?Math.min(1,(3.2-a)*1.5)*(0.5+(CALM?0.4:0.9*Math.max(0,Math.sin(x*0.35-a*14))))+(a<0.5?1.5*lxSq(a,5):0):-1;
+    case 'match':return a<6?Math.min(1,(6-a))*(0.5+(CALM?0.4:Math.max(0,Math.sin(x*0.25-a*10))*1.1))+(a<0.6?1.6*lxSq(a,5):0):-1;}
   return -1;}
 function lxEvents(dt){const Q=LX.st;
   if(!S){LX.armedOn=false;LX.darkT=0;Q.phase='';Q.prev=[];Q.sec=-1;Q.armed=false;Q.cown=-2;return;}
@@ -3900,7 +3929,9 @@ function setPixelRatio(){const pr=clamp(Math.min(window.devicePixelRatio||1,1.75
 function dynResTick(raw){if(!OPT.autoRes||raw>1)return;DR.acc+=raw;DR.n++;DR.hold-=raw;if(DR.acc<0.5)return;
   const ft=DR.acc/DR.n;DR.acc=DR.n=0;let s=DR.scale;
   if(ft>1/45)s=Math.max(0.5,s*clamp(Math.sqrt((1/50)/ft),0.7,0.95));else if(ft<1/48&&DR.hold<=0)s=Math.min(1,s+0.05);
-  s=Math.round(s*20)/20;if(s!==DR.scale){if(s<DR.scale)DR.hold=4;DR.scale=s;setPixelRatio();resize();}}
+  /* every change re-allocates every post-processing buffer, which is a hitch of its own, so step up at most every 1.5 s
+     (it used to climb every 0.5 s and could bounce up and down several times a second on a GPU near the limit) */
+  s=Math.round(s*20)/20;if(s!==DR.scale){DR.hold=s<DR.scale?5:1.5;DR.scale=s;setPixelRatio();resize();}}
 /* time of day: night is the neon look the arena was built for; day swaps the sky, sun, haze and towers and turns the neon down */
 const TOD={force:'',cur:'',emi:1,holo:1,exp:1.15,bloom:1,thr:0.8,fogN:45,fogF:145};
 const TODS={
@@ -3947,7 +3978,7 @@ function applyGfx(){
   {const an=OPT.aniso?renderer.capabilities.getMaxAnisotropy():Math.min(8,renderer.capabilities.getMaxAnisotropy());for(const t of ANISO)if(t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true;}}
   if(filmPass)filmPass.uniforms.amt.value=OPT.film;
   if(OPT.fog>0.01){scene.fog.near=TOD.fogN/Math.max(0.5,OPT.fog);scene.fog.far=TOD.fogN+TOD.fogF/OPT.fog;}else{scene.fog.near=9000;scene.fog.far=10000;}
-  crowd.count=Math.round(crowd.userData.N*OPT.crowd);crowd.visible=crowd.count>0;
+  crowd.setSize(OPT.crowd);
   rain.visible=!!OPT.rain;GLASS.U.uRain.value=OPT.rain?1:0;rainGeo.setDrawRange(0,Math.round(RAIN_N*0.7)*2);
   $('fps').hidden=!OPT.fps;
   resize();
@@ -9351,6 +9382,11 @@ function zRemoteHit(a,list){const aw=wOf(a.w),max=aw.head*(aw.pel||1)*(aw.proj?8
     const e=by.get(z)||{dmg:0,head:false,x:z.x,y:1,z:z.z,dist:l,dx,dz,hits:[]};by.set(z,e);e.dmg+=dmg;e.head=e.head||head;e.hits.push({p:h[1]|0,lx,ly,lz,dmg,dx,dy:0,dz});}
   for(const [z,e] of by)zApply(z,e,a);}
 /* ---------- the HUD ---------- */
+/* the bottom edge of a HUD element, re-measured at most 4 times a second: reading it every frame right after the HUD's style writes
+   forced a full page layout each frame (a cost that adds up on phones). A just-shown element is measured at once. */
+const RECTB={};
+function rectBottom(id){const el=$(id),now=performance.now(),c=RECTB[id]||(RECTB[id]={t:-1e9,v:0,h:null});
+  if(now-c.t>250||c.h!==el.hidden){c.t=now;c.h=el.hidden;c.v=el.getBoundingClientRect().bottom;}return c.v;}
 function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   /* the co-op board: wave (and segment) | Revenants left, or the countdown between waves | your Favor; a bar fills as the wave dies */
   const t=Math.ceil(Z.t),live=S.phase==='live',buy=S.phase==='buy',cd=buy?Math.ceil(S.t):t;
@@ -9365,9 +9401,9 @@ function zrHud(P){const Z=S.zr;if(!Z)return;const L=Z.left|0;
   $('zsB').style.width=(Z.ph==='wave'&&Z.total?100*clamp(1-L/Z.total,0,1):Z.ph==='break'||Z.ph==='inter'?100:0).toFixed(1)+'%';
   const rb=$('role'),dir=Z.act&&ZDIR[Z.act];rb.hidden=!dir;if(dir){rb.className='zd';rb.textContent=`${ZDIR[Z.act].n} · 2× Favor`;}
   $('objective').textContent=!live?'':Z.ph==='surge'?(Z.t>0?'Elites incoming. Hold the floor':`Drop the last ${L}`):'';
-  {const bb=$('zrboss'),on=S.phase==='live'&&Z.ph==='boss'&&!!Z.boss;bb.hidden=!on;const tb=$('topbar').getBoundingClientRect().bottom;
+  {const bb=$('zrboss'),on=S.phase==='live'&&Z.ph==='boss'&&!!Z.boss;bb.hidden=!on;const tb=rectBottom('topbar');
     if(on){$('zrbossF').style.width=(100*clamp(Z.boss.hp/(Z.boss.max||1),0,1)).toFixed(1)+'%';bb.style.top=(tb+6)+'px';zBossText(zrBossT(Z),Z.boss.n);}
-    $('zrcap').style.top=Math.max(innerHeight*0.28,(on?bb.getBoundingClientRect().bottom:tb)+12)+'px';}/* below everything up top */
+    $('zrcap').style.top=Math.max(innerHeight*0.28,(on?rectBottom('zrboss'):tb)+12)+'px';}/* below everything up top */
   // Favor the audience paid you, as toasts
   zrCredT(Z);zrWCard(P);
   if(P){if(ZW.fvK===S.mid&&(P.fv|0)>ZW.fv)xpToast(`+${(P.fv|0)-ZW.fv} Favor`);ZW.fvK=S.mid;ZW.fv=P.fv|0;}
@@ -9421,7 +9457,7 @@ function zrHint(key,pb){return TOUCH.on?'':PAD.on?(pb?' '+pk(pb):''):` (${key})`
 /* the intermission's floor strip: shown when you close the cards to look around. Everyone (bots at once) ends the series to move on */
 function zrGoUI(P,show){const el=$('zrgo');if(el.hidden===show){el.hidden=!show;ZI.gk='';}if(!show)return;
   const Z=S.zr,s=P.s,got=!!Z.picked[s],rd=!!Z.ready[s],hum=S.players.filter(p=>!p.bot),wait=hum.filter(p=>!Z.ready[p.s]);
-  el.style.top=Math.round($('topbar').getBoundingClientRect().bottom+8)+'px';
+  el.style.top=Math.round(rectBottom('topbar')+8)+'px';
   const key=[got,rd,wait.map(p=>p.s).join(','),hum.length,Z.go==null?'':Math.ceil(Z.go),TOUCH.on,PAD.on,Z.seg].join('|');if(key===ZI.gk)return;ZI.gk=key;
   /* one line: the keys sit in the text (on touch the key words are tappable) */
   const sp=$('zrgoS');sp.replaceChildren();const em=t=>{const e=document.createElement('em');e.textContent=t;return e;};
@@ -9538,10 +9574,15 @@ const PARTS={
     {id:'lgrip',n:'Light grips',d:'Quicker to draw and to move, more kick',ads:1.12,move:1.02,recoil:1.12,wl:7,only:NOAK}]};
 const MW_BAND={move:[0.9,1.1],recoil:[0.65,1.45],spread:[0.75,1.3],ads:[0.6,1.45],range:[0.75,1.3],reload:[0.6,1.5],mag:[0.75,1.8],zoom:[0.7,1.8],beam:[0.3,3]};
 /* the parts of slot sl that fit gun k (the first one is that slot's stock part) */
-const partsFor=(k,sl)=>PARTS[sl].filter(p=>(!p.only||p.only.includes(k))&&!(p.not&&p.not.includes(k)));
+/* PARTS and GSPEC never change at runtime, so partsFor and the stock parts are worked out once per gun (myW runs many times a frame) */
+const PFC=new Map();
+const partsFor=(k,sl)=>{const key=k+'|'+sl;let r=PFC.get(key);if(!r){r=PARTS[sl].filter(p=>(!p.only||p.only.includes(k))&&!(p.not&&p.not.includes(k)));PFC.set(key,r);}return r.slice();};
+const partsFit=(k,sl)=>{partsFor(k,sl);return PFC.get(k+'|'+sl);};
 const SLOTX={hc:{stock:'Loader'},mp:{sight:'Laser',stock:'Grips'},asg:{muzzle:'Choke'},lance:{muzzle:'Lens',mag:'Capacitor'}};
 const slotName=(k,sl)=>(SLOTX[k]&&SLOTX[k][sl])||SLOTN[sl];
-const defParts=k=>{const o={};for(const sl of SLOTS){const fit=partsFor(k,sl);o[sl]=sl==='sight'&&fit.some(p=>p.id===(GSPEC[k]||GSPEC.rifle).sight)?(GSPEC[k]||GSPEC.rifle).sight:(fit[0]||PARTS[sl][0]).id;}return o;};
+const DPC=new Map();
+const defPartsC=k=>{let o=DPC.get(k);if(o)return o;o={};for(const sl of SLOTS){const fit=partsFit(k,sl);o[sl]=sl==='sight'&&fit.some(p=>p.id===(GSPEC[k]||GSPEC.rifle).sight)?(GSPEC[k]||GSPEC.rifle).sight:(fit[0]||PARTS[sl][0]).id;}DPC.set(k,o);return o;};
+const defParts=k=>({...defPartsC(k)});
 const GLOWS=[{id:'',n:'Stock colour',pl:1},{id:'cy',n:'Cyan',hex:NEON.cy,pl:8},{id:'am',n:'Amber',hex:NEON.am,pl:11},{id:'mg',n:'Magenta',hex:NEON.mg,pl:14},
   {id:'vi',n:'Violet',hex:NEON.vi,pl:17},{id:'gr',n:'Toxic green',hex:0x4dff6a,pl:20},{id:'rd',n:'Crimson',hex:0xff3344,pl:25},{id:'wh',n:'White hot',hex:0xf4f6ff,pl:30}];
 const MAXL=30,WMAXL=10,WL_XP=400,BUILD_PL=[1,5,10];
@@ -9567,12 +9608,12 @@ function progLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('za-prog')|
 function progSave(){try{const {last,...o}=PROG;localStorage.setItem('za-prog',JSON.stringify(o));}catch(e){}}
 const plvl=()=>lvlOf(PROG.xp).L;
 /* why a part is locked for gun k, or null when you can use it */
-function partLock(k,sl,p){if(!partFits(k,sl,p))return'Does not fit';if((DEVMODE&&PROG.all)||p.id===defParts(k)[sl])return null;if(p.pl&&plvl()<p.pl)return'Level '+p.pl;if(p.wl&&wlvlOf(PROG.wxp[k])<p.wl)return W[k].name+' level '+p.wl;return null;}
+function partLock(k,sl,p){if(!partFits(k,sl,p))return'Does not fit';if((DEVMODE&&PROG.all)||p.id===defPartsC(k)[sl])return null;if(p.pl&&plvl()<p.pl)return'Level '+p.pl;if(p.wl&&wlvlOf(PROG.wxp[k])<p.wl)return W[k].name+' level '+p.wl;return null;}
 const glowLock=g=>(DEVMODE&&PROG.all)||plvl()>=g.pl?null:'Level '+g.pl;
 const buildLock=i=>(DEVMODE&&PROG.all)||plvl()>=BUILD_PL[i]?null:'Level '+BUILD_PL[i];
 function buildOf(k){const bs=PROG.builds[k]||[newBuild(k,0)];return bs[PROG.sel[k]]||bs[0];}
 /* the parts a build really uses: anything still locked (say, after turning "unlock everything" off) falls back to the stock part */
-function effParts(k,b){b=b||buildOf(k);const d=defParts(k),o={};for(const sl of SLOTS){const p=partBy(sl,b.p[sl]);o[sl]=p&&partFits(k,sl,p)&&!partLock(k,sl,p)?p.id:d[sl];}return o;}
+function effParts(k,b){b=b||buildOf(k);const d=defPartsC(k),o={};for(const sl of SLOTS){const p=partBy(sl,b.p[sl]);o[sl]=p&&partFits(k,sl,p)&&!partLock(k,sl,p)?p.id:d[sl];}return o;}
 function modW(k,parts){const w=wOf(k);const m={move:1,recoil:1,spread:1,ads:1,range:1,reload:1,mag:1,zoom:1,beam:1};const fl={};
   for(const sl of SLOTS){const p=partBy(sl,parts[sl]);if(!p||!partFits(k,sl,p))continue;for(const f in m)if(p[f])m[f]*=p[f];for(const f of ['supp','las','duck','hold','qc'])if(p[f])fl[f]=1;}
   for(const f in m)m[f]=clamp(m[f],MW_BAND[f][0],MW_BAND[f][1]);
